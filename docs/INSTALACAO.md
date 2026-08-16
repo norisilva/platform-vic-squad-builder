@@ -1,15 +1,15 @@
-﻿# Instalacao do squad-consultor
+# Instalacao do squad-consultor
 
-Este repositorio e a **fonte de verdade** do produto squad-consultor. A doutrina oficial e todas as evolucoes de arquivos (agente e skills) devem ser feitas exclusivamente aqui.
+Este repositorio e a **fonte de verdade** do produto `squad-consultor`. A doutrina oficial e todas as evolucoes de arquivos (agente e skills) devem ser feitas exclusivamente aqui.
 
-A camada pessoal do Claude Code (C:\Users\Windows 11\.claude) atua unicamente como **alvo de implantacao**. Nunca edite arquivos do consultor la diretamente; se o fizer, eles serao sobrescritos na proxima instalacao.
+A camada pessoal do Claude Code (`~/.claude`) atua unicamente como **alvo de implantacao**. Nunca edite arquivos do consultor la diretamente; se o fizer, eles serao sobrescritos na proxima instalacao.
 
 ## Como instalar localmente
 
-Para aplicar o agente e as skills deste repositorio em sua maquina, rode o script instalar.ps1 localizado na raiz do projeto:
+Para aplicar o agente e as skills deste repositorio em sua maquina, rode o script `instalar.py` localizado na raiz do projeto utilizando Python. Este formato garante portabilidade entre sistemas (Windows, macOS, Linux).
 
-`powershell
-.\instalar.ps1
-`
+```bash
+python instalar.py
+```
 
-Esse script copiara compulsoriamente os arquivos de gent/ e skills/ para as respectivas pastas em ~/.claude/.
+Esse script copiara compulsoriamente os arquivos de `agent/` e `skills/` para as respectivas pastas em `~/.claude/`.

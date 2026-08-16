@@ -1,4 +1,4 @@
-# Squad Consultor
+﻿# Squad Consultor
 
 O `squad-consultor` e um agente de IA composto por quatro skills especializadas do Claude Code que prestam consultoria na montagem, pre-selecao, validacao e diagnostico de squads agenticas.
 
@@ -24,3 +24,4 @@ Para testar:
 1. Navegue ate um dos repositorios em `fixtures/` (ex: `squad-com-desvios`).
 2. Execute o Claude Code e invoque a skill apropriada (ex: `squad-validation`).
 3. O consultor devera identificar os desvios plantados conforme documentado no README da respectiva fixture.
+
