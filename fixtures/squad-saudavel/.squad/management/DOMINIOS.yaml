@@ -1,0 +1,5 @@
+personas:
+  - id: alice-frontend
+    prefixos: ["src/ui/"]
+  - id: bob-backend
+    prefixos: ["src/api/"]

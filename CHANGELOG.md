@@ -1,0 +1,10 @@
+# Changelog
+
+## [1.0.0] - 2026-08-16
+
+### Adicionado
+- Criacao do repositorio `squad-consultor` como unica fonte de verdade.
+- Agente `squad-consultor.agent.md`.
+- Skills migradas: `squad-setup`, `squad-preselecao`, `squad-validation`, `squad-troubleshoot`.
+- Script de instalacao `instalar.ps1` e documentacao em `docs/INSTALACAO.md`.
+- Fixtures de teste sinteticas (`squad-saudavel`, `squad-com-desvios`, `squad-em-operacao`) para validacao.

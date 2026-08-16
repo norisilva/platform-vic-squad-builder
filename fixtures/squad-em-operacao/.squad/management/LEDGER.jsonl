@@ -1,0 +1,10 @@
+{"id":"SQ-001","tipo":"decisao","status":"fechado","de":"humano","para":"squad","data":"2026-08-01","titulo":"Criacao","caminhos":[],"detalhe":"Setup inicial"}
+{"id":"SQ-002","tipo":"handoff","status":"fechado","de":"humano","para":"dev","data":"2026-08-02","titulo":"Feature A","caminhos":[],"detalhe":""}
+{"id":"SQ-003","tipo":"handoff","status":"fechado","de":"dev","para":"qa","data":"2026-08-03","titulo":"Testar A","caminhos":[],"detalhe":""}
+{"id":"SQ-004","tipo":"handoff","status":"fechado","de":"qa","para":"ops","data":"2026-08-04","titulo":"Deploy A","caminhos":[],"detalhe":""}
+{"id":"SQ-005","tipo":"handoff","status":"fechado","de":"ops","para":"humano","data":"2026-08-05","titulo":"Deploy concluido","caminhos":[],"detalhe":""}
+{"id":"SQ-006","tipo":"handoff","status":"fechado","de":"humano","para":"dev","data":"2026-08-06","titulo":"Feature B","caminhos":[],"detalhe":""}
+{"id":"SQ-007","tipo":"handoff","status":"em-execucao","de":"dev","para":"qa","data":"2026-08-07","titulo":"Testar B","caminhos":[],"detalhe":"QA esta travado neste item ha muitos dias"}
+{"id":"SQ-008","tipo":"intervencao","status":"fechado","de":"humano","para":"qa","data":"2026-08-08","titulo":"Revisao de prioridade","caminhos":[],"detalhe":""}
+{"id":"SQ-009","tipo":"handoff","status":"fechado","de":"humano","para":"dev","data":"2026-08-09","titulo":"Hotfix C","caminhos":[],"detalhe":""}
+{"id":"SQ-010","tipo":"handoff","status":"em-execucao","de":"dev","para":"qa","data":"2026-08-10","titulo":"Testar C","caminhos":[],"detalhe":""}

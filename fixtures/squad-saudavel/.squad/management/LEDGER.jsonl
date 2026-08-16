@@ -1,0 +1,3 @@
+{"id":"SQ-001","tipo":"decisao","status":"fechado","de":"humano","para":"squad","data":"2026-08-01","titulo":"Criacao","caminhos":[],"detalhe":"Setup inicial"}
+{"id":"SQ-002","tipo":"handoff","status":"fechado","de":"humano","para":"alice-frontend","data":"2026-08-02","titulo":"Criar tela","caminhos":["src/ui/index.html"],"detalhe":"Fazer a tela inicial"}
+{"id":"SQ-003","tipo":"handoff","status":"fechado","de":"alice-frontend","para":"bob-backend","data":"2026-08-03","titulo":"Integrar API","caminhos":["src/api/routes.js"],"detalhe":"Fazer o endpoint"}
