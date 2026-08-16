@@ -12,10 +12,6 @@ A metodologia defendida pelo consultor baseia-se em:
 
 O consultor e capaz de ler repositorios, avaliar o nivel de aderencia a metodologia e propor ajustes.
 
-## Relacao com ultimate-apex-ia
-
-Nesta maquina, existe o repositorio `ultimate-apex-ia`. A relacao entre `squad-consultor` e `ultimate-apex-ia` e **estritamente de avaliador e avaliado**.
-O `ultimate-apex-ia` atua como um canario de mundo real (test bed) onde o consultor foi e continua sendo aplicado. **Nao ha nenhum acoplamento de codigo** entre eles. O consultor e universal e pode ser apontado para qualquer repositorio que siga a metodologia.
 
 ## Como Testar, Usar, Atualizar e Desinstalar
 
