@@ -17,9 +17,34 @@ O consultor e capaz de ler repositorios, avaliar o nivel de aderencia a metodolo
 Nesta maquina, existe o repositorio `ultimate-apex-ia`. A relacao entre `squad-consultor` e `ultimate-apex-ia` e **estritamente de avaliador e avaliado**.
 O `ultimate-apex-ia` atua como um canario de mundo real (test bed) onde o consultor foi e continua sendo aplicado. **Nao ha nenhum acoplamento de codigo** entre eles. O consultor e universal e pode ser apontado para qualquer repositorio que siga a metodologia.
 
-## Como Testar e Usar
+## Como Testar, Usar, Atualizar e Desinstalar
 
-Consulte `docs/INSTALACAO.md` para instalar o consultor na sua maquina ou em um projeto.
+O consultor opera exclusivamente como um **agente de projeto (workspace)** ou de forma global na maquina. Ele deve ser injetado no repositorio que voce deseja auditar, assegurando compatibilidade perfeita com Copilot e Claude Code.
+
+### Interface Grafica Automatica (Usuarios Windows)
+Se voce deseja uma experiencia visual e de facil utilizacao (recomendado para PMs e Executivos), simplesmente de um **duplo clique** no arquivo `iniciar_gui.bat`. Ele vai instalar o Python automaticamente (se voce ainda nao tiver) e abrira o painel da aplicacao web no seu navegador, permitindo fazer todas as operacoes com um clique.
+
+### Instalar
+Consulte `docs/INSTALACAO.md` para instalar o consultor no seu projeto local rodando o script:
+```bash
+python instalar.py --destino .
+```
+
+### Desinstalar
+Para remover os arquivos do agente do seu repositorio alvo, execute:
+```bash
+python instalar.py --uninstall --destino .
+```
+
+### Atualizar
+Para atualizar as fontes do consultor a partir do repositorio remoto do GitHub (usando o controle de versao `.version`), basta rodar:
+```bash
+python instalar.py --update
+```
+Voce tambem pode customizar o repositorio de onde a atualizacao e puxada, muito util se voce possuir um fork:
+```bash
+python instalar.py --update --repo-url https://github.com/seu-usuario/squad-consultor
+```
 
 O diretorio `fixtures/` contem repositorios sinteticos configurados para exercitar as capacidades do consultor.
 Para testar:

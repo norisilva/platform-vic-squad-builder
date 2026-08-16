@@ -267,25 +267,28 @@ Onde vive o template de conteudo real de cada entregavel.
 
 ## 8. Ordem de montagem recomendada
 
-1. Criar a arvore de diretorios da secao 1, incluindo as areas por papel.
-2. Escrever DOMINIOS.yaml e criar todos os caminhos que ele cita.
-3. Escrever a primeira linha do LEDGER.jsonl, a decisao de criacao.
+Para garantir conformidade deterministica, os artefatos base e as pastas sao gerados por um script, com parametros fornecidos pelas decisoes da entrevista.
+
+1. Gerar localmente um arquivo temporario `payload.json` com os dados semanticos:
+   ```json
+   {
+     "personas": ["nome-1", "nome-2"],
+     "dominios": [{"caminho": "pasta/", "dono": "nome-1"}],
+     "ledger_primeira_linha": {"de": "humano", "para": "squad", "titulo": "...", "detalhe": "..."}
+   }
+   ```
+2. Executar o scaffold para construir a base deterministica:
+   ```bash
+   python scripts/scaffold-squad.py --config payload.json
+   ```
+3. Excluir o `payload.json` temporario apos o sucesso.
 4. Escrever o ADR de criacao com Autor e ID.
-5. Escrever o documento de handoffs com ciclo, catracas, donos e
-   evidencias, template em referencias/templates-entregaveis.md.
-6. No modo de personas locais, escrever uma SKILL.md por persona com
-   fronteira, proibicoes e clausula de invocacao explicita. No modo de
-   papeis de fronteira, pular, papeis vivem no mapa e no ledger.
-7. Escrever ADVISORS.yaml com as entradas propostas pela skill
-   squad-preselecao, ou vazio de capabilities se a preselecao nao rodou.
-8. Escrever as instructions do projeto, geral, por area e orientacao para
-   agentes de codigo, templates em referencias/templates-entregaveis.md.
-9. Se o time usa board, escrever a skill de ferramenta de board da secao 6
-   com o provider declarado, GitHub Issues ou Jira.
-10. Guardioes. Reusar os validadores globais por padrao. Criar especifico
-    somente com justificativa registrada no ledger, criterio em
-    referencias/templates-entregaveis.md.
+5. Escrever o documento de handoffs com ciclo, catracas, donos e evidencias, template em referencias/templates-entregaveis.md.
+6. No modo de personas locais, escrever uma SKILL.md por persona com fronteira, proibicoes e clausula de invocacao explicita.
+7. Atualizar o ADVISORS.yaml (criado vazio pelo script) com as entradas propostas pela skill squad-preselecao.
+8. Escrever as instructions do projeto, geral, por area e orientacao para agentes de codigo.
+9. Se o time usa board, escrever a skill de ferramenta de board da secao 6.
+10. Guardioes. Reusar os validadores globais por padrao.
 11. Instalar validador e guarda de staging, hook de pre-commit e CI.
 12. Rodar o checklist de referencias/checklist-squad-inicial.md ate verde.
-13. Escolher o menor item real de produto e rodar um ciclo completo sob a
-    mecanica. Antes disso a squad e desenho, nao prova.
+13. Escolher o menor item real de produto e rodar um ciclo completo sob a mecanica.

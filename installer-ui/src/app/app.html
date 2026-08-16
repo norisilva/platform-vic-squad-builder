@@ -1,0 +1,81 @@
+<div class="container">
+  <header>
+    <div class="logo-area">
+      <span class="ai-icon">⎔</span>
+      <h1>Squad Consultor UI</h1>
+    </div>
+    <p class="subtitle">Neural setup for autonomous AI agents</p>
+  </header>
+
+  <main>
+    <div class="card panel">
+      <h2>1. Selecionar Escopo</h2>
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="targetType" value="global" [ngModel]="targetType()" (ngModelChange)="targetType.set($event)">
+          Perfil Global (Recomendado)
+        </label>
+        <label>
+          <input type="radio" name="targetType" value="project" [ngModel]="targetType()" (ngModelChange)="targetType.set($event)">
+          Projeto Especifico
+        </label>
+      </div>
+
+      <div *ngIf="targetType() === 'project'" class="input-group">
+        <label>Caminho do Projeto:</label>
+        <input type="text" [ngModel]="targetProject()" (ngModelChange)="targetProject.set($event)" placeholder="ex: C:/projetos/meu-app">
+      </div>
+    </div>
+
+    <div class="card panel">
+      <h2>2. Para qual IDE (Persona) instalar o Consultor?</h2>
+      <p class="warning">
+        As IDEs (como o VS Code) leem as configuracoes do Claude e Copilot. 
+        Se voce instalar em ambos, o chat pode gerar conflitos. O consultor e suas skills serao instalados na pasta selecionada abaixo:
+      </p>
+      <div class="radio-group vertical">
+        <label>
+          <input type="radio" name="agentSelection" value="1" [ngModel]="agentSelection()" (ngModelChange)="agentSelection.set($event)">
+          Formato Claude (Recomendado, funciona para Claude e Copilot)
+        </label>
+        <label>
+          <input type="radio" name="agentSelection" value="2" [ngModel]="agentSelection()" (ngModelChange)="agentSelection.set($event)">
+          Formato Copilot
+        </label>
+        <label>
+          <input type="radio" name="agentSelection" value="3" [ngModel]="agentSelection()" (ngModelChange)="agentSelection.set($event)">
+          Ambos (Nao recomendado)
+        </label>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" (click)="install()" [disabled]="isLoading()">
+        [ INICIAR INSTALACAO ]
+      </button>
+      <button class="btn secondary" (click)="uninstall()" [disabled]="isLoading()">
+        [ PURGAR (Desinstalar) ]
+      </button>
+    </div>
+
+    <div class="card panel update-panel">
+      <h2>3. Atualizacao Remota (Core)</h2>
+      <div class="input-group">
+        <label>URL do Repositorio (GitHub):</label>
+        <input type="text" [ngModel]="repoUrl()" (ngModelChange)="repoUrl.set($event)">
+      </div>
+      <button class="btn tertiary" (click)="update()" [disabled]="isLoading()">
+        [ ATUALIZAR ]
+      </button>
+    </div>
+
+    <div class="terminal" *ngIf="statusMessage()">
+      <div class="terminal-header">
+        <span>sys.log</span>
+      </div>
+      <div class="terminal-body">
+        > {{ statusMessage() }}
+      </div>
+    </div>
+  </main>
+</div>

@@ -78,18 +78,49 @@ A estrutura do projeto e dividida nos seguintes modulos.
 
 ### Arquitetura de Referencia e Fixtures
 
-- `example-squad/` - Template funcional demonstrando a disposicao correta de pastas e configuracoes.
+- `example-project/` - Template funcional demonstrando a disposicao correta de pastas e configuracoes.
 - `fixtures/` - Repositorios sinteticos estruturados para testar o comportamento do consultor.
 
-## Instalacao
+## Instalacao, Desinstalacao e Atualizacao
 
-Para instalar o agente e as skills no ambiente de trabalho, execute o script de instalacao.
+O consultor opera exclusivamente como um **agente de projeto (workspace)** ou de forma global na maquina. Ele e injetado no repositorio que voce deseja auditar, assegurando compatibilidade perfeita com Copilot e Claude Code.
+
+### Instalar com Interface Grafica (Recomendado para PMs/Executivos)
+Para usuarios Windows que preferem uma interface visual ou nao possuem o Python configurado na maquina, basta dar um **duplo clique** no arquivo `iniciar_gui.bat`.
+Ele verificara se o Python existe, instalara silenciosamente caso necessario, e abrira o painel web no seu navegador. No painel voce podera instalar, atualizar ou remover os agentes com facilidade.
+
+### Instalar
+Para injetar o agente e as skills no seu ambiente de trabalho, execute o script apontando para o seu repositorio alvo:
 
 ```bash
-python instalar.py
+python instalar.py --destino .
+```
+Ou instale globalmente com:
+```bash
+python instalar.py --global-install
 ```
 
-O comando copia o agente e as skills para o diretorio de configuracao local do Claude Code.
+### Desinstalar
+Para remover o agente e as skills de um projeto:
+```bash
+python instalar.py --uninstall --destino .
+```
+Ou remova globalmente:
+```bash
+python instalar.py --uninstall --global-install
+```
+
+### Atualizar
+O script de instalacao possui um mecanismo proprio de atualizacao por arquivo ZIP puxado direto do repositorio (baseado na versao do arquivo `.version`). Para atualizar a propria pasta onde o `squad-consultor` reside:
+```bash
+python instalar.py --update
+```
+Se voce fez um fork ou quiser baixar as atualizacoes de outro repositorio, basta informar a url:
+```bash
+python instalar.py --update --repo-url https://github.com/seu-usuario/squad-consultor
+```
+
+O comando criara a estrutura oculta da sua IDE localmente e copiara os arquivos do agente para dentro do projeto. Consulte `docs/INSTALACAO.md` para detalhes detalhados.
 
 ## Validacao e Testes
 

@@ -620,6 +620,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[FALHA] raiz informada nao existe, {raiz}")
         return 2
 
+    if not (raiz / ".squad").is_dir():
+        print(f"[FALHA] Estrutura base ausente. Execute a skill squad-setup primeiro para inicializar a squad em {raiz}")
+        return 1
+
     contexto = montar_contexto(raiz)
     selecionadas = argumentos.checagens or list(CHECAGENS)
     for nome in selecionadas:
