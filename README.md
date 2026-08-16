@@ -1,8 +1,8 @@
-﻿# Squad Consultor
+# Squad Consultor
 
-O `squad-consultor` e um agente de IA composto por quatro skills especializadas do Claude Code que prestam consultoria na montagem, pre-selecao, validacao e diagnostico de squads agenticas.
+O `squad-consultor` e um agente de IA composto por quatro skills especializadas que prestam consultoria na montagem, pre-selecao, validacao e diagnostico de squads agenticas. Ele e compativel nativamente com **Claude Code** e **GitHub Copilot**.
 
-Este repositorio e a **unica fonte de verdade** da doutrina de squads agenticas. Todo o conhecimento, regras, invariantes e desvios moram exclusivamente aqui. Nao ha outro local de definicao.
+Este repositorio e a **unica fonte de verdade** da doutrina de squads agenticas. Todo o conhecimento, regras, invariantes e desvios moram exclusivamente aqui (em `skills/` e `agent/`). Nao ha outro local de definicao. A pasta `targets/` prepara esses artefatos para o formato especifico de cada cliente suportado.
 
 ## Invariantes e Desvios
 
@@ -17,11 +17,12 @@ O consultor e capaz de ler repositorios, avaliar o nivel de aderencia a metodolo
 Nesta maquina, existe o repositorio `ultimate-apex-ia`. A relacao entre `squad-consultor` e `ultimate-apex-ia` e **estritamente de avaliador e avaliado**.
 O `ultimate-apex-ia` atua como um canario de mundo real (test bed) onde o consultor foi e continua sendo aplicado. **Nao ha nenhum acoplamento de codigo** entre eles. O consultor e universal e pode ser apontado para qualquer repositorio que siga a metodologia.
 
-## Como Testar
+## Como Testar e Usar
+
+Consulte `docs/INSTALACAO.md` para instalar o consultor na sua maquina ou em um projeto.
 
 O diretorio `fixtures/` contem repositorios sinteticos configurados para exercitar as capacidades do consultor.
 Para testar:
-1. Navegue ate um dos repositorios em `fixtures/` (ex: `squad-com-desvios`).
-2. Execute o Claude Code e invoque a skill apropriada (ex: `squad-validation`).
+1. Navegue ate um dos repositorios em `fixtures/` (ex: `squad-com-desvios` ou `squad-copilot`).
+2. Execute sua IA no terminal e invoque a skill apropriada (ex: `squad-validation`).
 3. O consultor devera identificar os desvios plantados conforme documentado no README da respectiva fixture.
-

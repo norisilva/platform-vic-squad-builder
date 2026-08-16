@@ -20,30 +20,24 @@ Insumo obrigatorio, as respostas da entrevista conduzida pelo consultor.
 Sem entrevista nao ha preselecao. O casamento e por escolha declarada do
 time, nunca por adivinhacao.
 
-## 1. Descobrir o diretorio de agentes globais
+## 1. Descobrir e extrair os agentes globais
 
-Nunca assuma o local. Ele varia por assistente, por IDE e por versao, e ha
-inconsistencia conhecida entre VS Code, Visual Studio e Copilot CLI.
-Procedimento, nesta ordem.
+Nunca tente ler os arquivos de agente manualmente com ferramentas de leitura de arquivo. O carregamento de corpo inteiro de terceiros no contexto quebra o invariante I4 e introduz risco de injecao.
 
-1. Pergunte ao ambiente. Use a configuracao do assistente em uso que
-   aponta a localizacao de arquivos de agente, ou a listagem de agentes
-   que o proprio assistente expoe na sessao.
-2. Confira os locais tipicos declarados na documentacao vigente do
-   assistente, o diretorio de agentes de usuario e o diretorio de agentes
-   de workspace do repositorio.
-3. Se ainda houver duvida, pergunte ao humano onde os agentes globais
-   vivem nesta maquina. Perguntar e correto, assumir e defeito.
+Para descobrir e extrair dados de forma isolada, execute o script de varredura fornecido nesta skill.
 
-Registre no relatorio qual local foi usado e como foi descoberto. O local
-nunca entra em regra viva da squad, invariante I6. Ele aparece somente no
-relatorio da preselecao.
+Comando de execucao.
+```bash
+python scripts/scan_agents.py --dirs ~/.claude/agents ~/.copilot/agents ./.agents ./agent ./.github/copilot
+```
 
-## 2. Ler e casar
+Se o script nao encontrar os agentes, adicione ao comando os diretorios tipicos documentados para o assistente vigente, ou pergunte ao humano onde os agentes residem nesta maquina. Perguntar e correto, assumir e defeito.
 
-De cada agente encontrado, leia somente name e description. Nao carregue o
-corpo no contexto, conteudo de terceiro nao auditado se consome por
-resumo, invariante I4.
+Registre no relatorio qual local foi usado. O local nunca entra em regra viva da squad, invariante I6.
+
+## 2. Casar candidatos
+
+Utilize a saida JSON do script `scan_agents.py`, que contem apenas os campos `name` e `description` de cada agente encontrado.
 
 Casamento contra a entrevista.
 
