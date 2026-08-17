@@ -6,6 +6,8 @@ import os
 import pathlib
 import sys
 import argparse
+import subprocess
+import shutil
 
 # Add current directory to path so we can import instalar
 sys.path.append(str(pathlib.Path(__file__).parent.resolve()))
@@ -13,6 +15,50 @@ import instalar
 
 PORT = 8000
 WEB_DIR = pathlib.Path(__file__).parent / "installer-ui" / "dist" / "installer-ui" / "browser"
+
+def obter_clientes(base_path, is_global, escolha):
+    # escolha: "1" = claude, "2" = copilot, "3" = ambos
+    clientes = []
+    if escolha in ("1", "3"):
+        clientes.append(('claude', base_path / ".claude"))
+    if escolha in ("2", "3"):
+        if is_global:
+            clientes.append(('copilot', base_path / ".copilot"))
+        else:
+            clientes.append(('copilot', base_path / ".github"))
+    return clientes
+
+def desinstalar(clientes, is_global):
+    for cliente, target_base in clientes:
+        agent_dest_dir = target_base / "agents"
+        skills_dest_dir = target_base / "skills"
+        agent_file = agent_dest_dir / "squad-consultor.agent.md"
+        
+        if agent_file.exists():
+            agent_file.unlink()
+            print(f"Agente removido de {agent_file}")
+            
+        if skills_dest_dir.exists():
+            for d in skills_dest_dir.iterdir():
+                if d.is_dir() and d.name.startswith("squad-"):
+                    shutil.rmtree(d)
+                    print(f"Skill {d.name} removida de {skills_dest_dir}")
+        
+        if cliente == 'copilot' and not is_global:
+            copilot_instructions = target_base / "copilot-instructions.md"
+            if copilot_instructions.exists():
+                copilot_instructions.unlink()
+                print(f"copilot-instructions.md removido de {target_base}")
+    print("\nDesinstalacao concluida!")
+
+def atualizar(repo_url):
+    print("Atualizando squad-consultor do repositorio oficial...")
+    base_dir = pathlib.Path(__file__).parent.resolve()
+    try:
+        subprocess.run(["git", "pull"], cwd=base_dir, check=True)
+        print("Atualizado com sucesso!")
+    except Exception as e:
+        print(f"Erro ao atualizar via git pull: {e}")
 
 class GUIHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -38,31 +84,32 @@ class GUIHandler(http.server.SimpleHTTPRequestHandler):
                 with contextlib.redirect_stdout(f):
                     if self.path == "/api/install":
                         destino = data.get("destino", "global")
-                        escolha = str(data.get("agentes", "1")) # 1=Claude, 2=Copilot, 3=Ambos
+                        escolha = str(data.get("agentes", "3")) # 1=Claude, 2=Copilot, 3=Ambos
                         
                         if destino == "global":
                             home = pathlib.Path.home()
-                            clientes = instalar.obter_clientes(home, is_global=True, escolha=escolha)
+                            clientes = obter_clientes(home, is_global=True, escolha=escolha)
                             instalar.instalar(clientes, is_global=True)
                         else:
                             target_repo = pathlib.Path(destino).resolve()
-                            clientes = instalar.obter_clientes(target_repo, is_global=False, escolha=escolha)
+                            clientes = obter_clientes(target_repo, is_global=False, escolha=escolha)
                             instalar.instalar(clientes, is_global=False)
                             
                     elif self.path == "/api/uninstall":
                         destino = data.get("destino", "global")
+                        escolha = str(data.get("agentes", "3"))
                         if destino == "global":
                             home = pathlib.Path.home()
-                            clientes = [('claude', home / ".claude"), ('copilot', home / ".copilot")]
-                            instalar.desinstalar(clientes, is_global=True)
+                            clientes = obter_clientes(home, is_global=True, escolha=escolha)
+                            desinstalar(clientes, is_global=True)
                         else:
                             target_repo = pathlib.Path(destino).resolve()
-                            clientes = [('claude', target_repo / ".claude"), ('copilot', target_repo / ".github")]
-                            instalar.desinstalar(clientes, is_global=False)
+                            clientes = obter_clientes(target_repo, is_global=False, escolha=escolha)
+                            desinstalar(clientes, is_global=False)
                             
                     elif self.path == "/api/update":
                         repo_url = data.get("repo_url", "https://github.com/norisilva/squad-consultor")
-                        instalar.atualizar(repo_url)
+                        atualizar(repo_url)
                         
                     else:
                         self.send_error(404, "API not found")

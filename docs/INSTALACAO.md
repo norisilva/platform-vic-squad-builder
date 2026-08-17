@@ -3,11 +3,14 @@
 Este repositorio e a **fonte de verdade** do produto `squad-consultor`. A doutrina oficial e todas as evolucoes de arquivos (agente e skills) devem ser feitas exclusivamente aqui na pasta `skills/` e `agent/`. 
 
 O consultor suporta multiplos clientes de IA: **Claude Code** e **GitHub Copilot**. 
-O script de instalacao se encarrega de implantar os artefatos corretos da pasta `targets/` no seu ambiente.
+O script de instalacao se encarrega de ler a estrutura base e gerar dinamicamente os artefatos com as propriedades corretas no seu ambiente.
 
-## Paradigma Local (Workspace)
+## Modos de Operacao (Global vs Projeto)
 
-O `squad-consultor` opera estritamente no paradigma de agente de projeto (workspace). Ele nao e instalado de forma global na maquina do usuario. Em vez disso, ele e injetado dentro da pasta oculta da IDE correspondente (`.github/` ou `.claude/`) diretamente no repositorio alvo que deseja auditar. Isso elimina atritos de carregamento e garante que qualquer membro do time tera acesso ao agente ao clonar o repositorio.
+O `squad-consultor` opera em dois paradigmas de instalacao:
+
+1. **Instalacao Global (Recomendado):** O agente e injetado diretamente no perfil do seu usuario (ex: `~/.copilot` ou `~/.claude`). Com isso, o squad-consultor estara disponivel de forma onipresente em qualquer projeto que voce abra na IDE.
+2. **Instalacao Local (Workspace):** O agente e injetado dentro da pasta oculta da IDE correspondente (`.github/` ou `.claude/`) diretamente no repositorio alvo que deseja auditar. Isso garante que qualquer membro do time tera acesso ao agente ao clonar o repositorio, sem instalacao adicional.
 
 ## Instalacao via Interface Grafica (Windows - Recomendado para PMs/Executivos)
 
@@ -20,22 +23,33 @@ Esse script e responsavel por:
 
 ## Instalacao via Linha de Comando (CLI)
 
-Para desenvolvedores que preferem o terminal, basta rodar o script `instalar.py` passando o diretorio alvo.
+Para desenvolvedores que preferem o terminal, basta rodar o script `instalar.py` na raiz do projeto.
 
 ```bash
+python instalar.py
+```
+
+O script possui um menu interativo que lhe perguntara qual o modo desejado:
+```text
+Deseja instalar no perfil Global (recomendado) ou em um Projeto especifico?
+Digite G para Global ou P para Projeto [G/p]:
+```
+
+Se a opcao escolhida for **Global**, os arquivos serao criados na pasta de usuario (`~/.copilot` e `~/.claude`).
+Se a opcao escolhida for **Projeto**, ele perguntara o caminho do repositorio alvo (assumindo `projects/your-project` como padrao).
+
+Tambem e possivel automatizar passando flags diretamente:
+```bash
+# Para forcar instalacao global
+python instalar.py --global-install
+
+# Para instalar em um projeto especifico sem prompt
 python instalar.py --destino C:/caminho/para/seu/projeto
 ```
 
-Se executado sem argumentos, o script usara a pasta corrente como destino:
-
-```bash
-cd C:/caminho/para/seu/projeto
-python /caminho/do/squad-consultor/instalar.py
-```
-
 O script ira:
-1. Criar a estrutura `.github/agents/` e `.github/skills/` (para o Copilot).
-2. Criar a estrutura `.claude/agents/` e `.claude/skills/` (para o Claude Code).
-3. Copiar a identidade do agente consultor e todas as skills especializadas para ambas as pastas simultaneamente.
+1. Criar a estrutura correta de destino (`agents/` e `skills/`).
+2. Adaptar dinamicamente o arquivo do agente (ajustando `tools` e a opcao `infer` de acordo com a sintaxe exigida pelo Claude e Copilot).
+3. Copiar todas as skills especializadas para ambas as pastas simultaneamente.
 
-A partir desse momento, ao abrir a IDE na pasta do seu projeto, tanto o GitHub Copilot quanto o Claude Code reconhecerao o subagente e o carregarao de forma estavel e confiavel.
+A partir desse momento, ao abrir a IDE, tanto o GitHub Copilot quanto o Claude Code reconhecerao o subagente e o carregarao de forma estavel e confiavel.

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.0] - 2026-08-16
+
+### Adicionado
+- **Instalacao Global (User Profile)**: Suporte para instalar agentes globalmente em `~/.copilot` e `~/.claude`, os tornando onipresentes em todas as pastas da IDE.
+- Menu interativo CLI adicionado ao `instalar.py` para escolher entre instalacao Global ou em Projeto.
+
+### Modificado
+- Arquitetura Centralizada: Remocao completa da pasta intermediaria `targets/`. O instalador agora le o agente e skills fonte e gera dinamicamente os metadados (como `tools` e `infer`) baseando-se no cliente alvo em tempo real de execucao.
+- `instalar_gui.py` totalmente refatorado com injeccao de dependencia, corrigindo APIs quebradas e adicionando suporte a Desinstalacao, Atualizacao e Instalacao no novo paradigma Global.
+- `example-squad` renomeado para `example-project` para refletir melhor a estruturacao pratica de um repositorio de software.
+- Documentacao em `docs/INSTALACAO.md` e `README.md` atualizadas com as instrucoes corretas.
 ## [1.2.0] - 2026-08-16
 
 ### Adicionado

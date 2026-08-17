@@ -2,7 +2,7 @@
 
 O `squad-consultor` e um agente de IA composto por quatro skills especializadas que prestam consultoria na montagem, pre-selecao, validacao e diagnostico de squads agenticas. Ele e compativel nativamente com **Claude Code** e **GitHub Copilot**.
 
-Este repositorio e a **unica fonte de verdade** da doutrina de squads agenticas. Todo o conhecimento, regras, invariantes e desvios moram exclusivamente aqui (em `skills/` e `agent/`). Nao ha outro local de definicao. A pasta `targets/` prepara esses artefatos para o formato especifico de cada cliente suportado.
+Este repositorio e a **unica fonte de verdade** da doutrina de squads agenticas. Todo o conhecimento, regras, invariantes e desvios moram exclusivamente aqui (em `skills/` e `agent/`). Nao ha outro local de definicao. O script de instalacao adapta esses artefatos dinamicamente para o formato especifico de cada cliente suportado.
 
 ## Invariantes e Desvios
 
