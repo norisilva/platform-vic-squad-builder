@@ -1,0 +1,795 @@
+<title>Fabrica de Squads</title>
+<style>
+  :root {
+    --bg: #F2F5F8;
+    --surface: #FFFFFF;
+    --surface-2: #E8EEF3;
+    --ink: #142433;
+    --ink-soft: #4A5D6E;
+    --ink-faint: #7B8FA0;
+    --line: #C7D6E0;
+    --line-strong: #A9BFCE;
+    --accent: #B0621F;
+    --accent-ink: #7A4419;
+    --accent-soft: #F1E1CF;
+    --blueprint: #142E48;
+    --blueprint-2: #1B3A5C;
+    --blueprint-line: #6FA3C4;
+    --blueprint-ink: #DCEAF3;
+    --good: #2F7D5B;
+    --good-soft: #DCEEE4;
+    --pend: #9C5B12;
+    --pend-soft: #F3E4CE;
+    --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+    --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1A24;
+      --surface: #16283A;
+      --surface-2: #1D3348;
+      --ink: #E7EEF3;
+      --ink-soft: #A9BDC9;
+      --ink-faint: #718A9A;
+      --line: #2C4457;
+      --line-strong: #3C5A70;
+      --accent: #E0A659;
+      --accent-ink: #F3D6A8;
+      --accent-soft: #3A2A16;
+      --blueprint: #081522;
+      --blueprint-2: #0B2740;
+      --blueprint-line: #5FA0C7;
+      --blueprint-ink: #DCEAF3;
+      --good: #6FCBA0;
+      --good-soft: #163628;
+      --pend: #E0A659;
+      --pend-soft: #3A2A16;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1A24;
+    --surface: #16283A;
+    --surface-2: #1D3348;
+    --ink: #E7EEF3;
+    --ink-soft: #A9BDC9;
+    --ink-faint: #718A9A;
+    --line: #2C4457;
+    --line-strong: #3C5A70;
+    --accent: #E0A659;
+    --accent-ink: #F3D6A8;
+    --accent-soft: #3A2A16;
+    --blueprint: #081522;
+    --blueprint-2: #0B2740;
+    --blueprint-line: #5FA0C7;
+    --blueprint-ink: #DCEAF3;
+    --good: #6FCBA0;
+    --good-soft: #163628;
+    --pend: #E0A659;
+    --pend-soft: #3A2A16;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); color: var(--accent-ink); }
+
+  a { color: var(--accent-ink); }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  code, .mono { font-family: var(--font-mono); }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* ---------- Top nav ---------- */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    padding: 0.85rem 1.5rem;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .topnav .brand {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .topnav .brand .dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .topnav nav {
+    display: flex;
+    gap: 1.4rem;
+    flex: 1;
+  }
+  .topnav nav a {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 0.2rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  .topnav nav a:hover { color: var(--ink); border-color: var(--line-strong); }
+
+  /* ---------- Hero (blueprint band) ---------- */
+  .hero {
+    background: var(--blueprint);
+    background-image:
+      linear-gradient(var(--blueprint-2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--blueprint-2) 1px, transparent 1px);
+    background-size: 34px 34px;
+    color: var(--blueprint-ink);
+    padding: 4.5rem 1.5rem 3.5rem;
+  }
+  .hero-inner { max-width: 880px; margin: 0 auto; }
+  .hero .eyebrow { color: var(--blueprint-line); margin-bottom: 0.9rem; }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .hero p.lede {
+    max-width: 62ch;
+    margin-top: 1.3rem;
+    font-size: 1.1rem;
+    color: color-mix(in srgb, var(--blueprint-ink) 88%, transparent);
+  }
+  .title-block {
+    margin-top: 2.6rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--blueprint-line);
+    border-color: color-mix(in srgb, var(--blueprint-line) 45%, transparent);
+  }
+  .title-block div {
+    padding: 0.85rem 1.1rem;
+    border-left: 1px solid color-mix(in srgb, var(--blueprint-line) 45%, transparent);
+  }
+  .title-block div:first-child { border-left: none; }
+  .title-block .k {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blueprint-line);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .title-block .v { font-size: 0.92rem; font-family: var(--font-mono); }
+
+  /* ---------- Generic section shell ---------- */
+  section.page { max-width: 780px; margin: 0 auto; padding: 4.2rem 1.5rem; }
+  section.page.wide { max-width: 980px; }
+  section.page + section.page { border-top: 1px solid var(--line); }
+  .section-head { margin-bottom: 2.4rem; }
+  .section-head h2 {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    margin-top: 0.5rem;
+  }
+  .section-head p {
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin-top: 0.7rem;
+  }
+
+  p { max-width: 68ch; }
+  ul.plain, ol.plain { padding-left: 1.2rem; max-width: 66ch; }
+  ul.plain li, ol.plain li { margin-bottom: 0.5rem; }
+
+  /* ---------- Value grid ---------- */
+  .value-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .value-card {
+    background: var(--surface);
+    padding: 1.5rem 1.4rem;
+  }
+  .value-card .num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent-ink);
+    letter-spacing: 0.08em;
+  }
+  .value-card h3 {
+    font-size: 1.05rem;
+    margin-top: 0.6rem;
+  }
+  .value-card p {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    margin-top: 0.5rem;
+  }
+
+  /* ---------- Pipeline / esteira diagram ---------- */
+  .pipeline-wrap {
+    background: var(--blueprint);
+    background-image:
+      linear-gradient(var(--blueprint-2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--blueprint-2) 1px, transparent 1px);
+    background-size: 28px 28px;
+    padding: 3.4rem 1.5rem;
+  }
+  .pipeline {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+  .station {
+    flex: 1 0 150px;
+    position: relative;
+    padding: 0 0.9rem;
+    color: var(--blueprint-ink);
+  }
+  .station .rail {
+    height: 2px;
+    background: var(--blueprint-line);
+    position: relative;
+    margin-bottom: 1rem;
+  }
+  .station .rail::after {
+    content: "";
+    position: absolute;
+    right: -2px; top: -3px;
+    width: 8px; height: 8px;
+    background: var(--blueprint-line);
+    transform: rotate(45deg);
+  }
+  .station:last-child .rail::after { display: none; }
+  .station .mark {
+    width: 30px; height: 30px;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+    margin-bottom: 0.9rem;
+  }
+  .station h4 {
+    font-size: 0.92rem;
+    color: var(--blueprint-ink);
+  }
+  .station p {
+    font-size: 0.8rem;
+    color: color-mix(in srgb, var(--blueprint-ink) 72%, transparent);
+    margin-top: 0.4rem;
+  }
+  .station .who {
+    display: inline-block;
+    margin-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--blueprint-line);
+    color: var(--blueprint-line);
+  }
+
+  /* ---------- Role tabs ---------- */
+  .roles-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.8rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0;
+  }
+  .roles-tabs input { position: absolute; opacity: 0; pointer-events: none; }
+  .roles-tabs label {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.03em;
+    padding: 0.55rem 0.9rem;
+    cursor: pointer;
+    color: var(--ink-soft);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .role-panels { position: relative; }
+  .role-panel {
+    display: none;
+    animation: fadein 0.25s ease;
+  }
+  @media (prefers-reduced-motion: reduce) { .role-panel { animation: none; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .role-panel h3 { font-size: 1.15rem; margin-bottom: 0.3rem; }
+  .role-panel .tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 0.15rem 0.5rem;
+    display: inline-block;
+    margin-bottom: 0.9rem;
+  }
+  .role-panel dl { margin-top: 1.2rem; }
+  .role-panel dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin-top: 1rem;
+  }
+  .role-panel dd { margin: 0.3rem 0 0; color: var(--ink-soft); }
+
+  #r1:checked ~ .role-panels #p1,
+  #r2:checked ~ .role-panels #p2,
+  #r3:checked ~ .role-panels #p3,
+  #r4:checked ~ .role-panels #p4,
+  #r5:checked ~ .role-panels #p5 { display: block; }
+
+  #r1:checked ~ .roles-tabs label[for="r1"],
+  #r2:checked ~ .roles-tabs label[for="r2"],
+  #r3:checked ~ .roles-tabs label[for="r3"],
+  #r4:checked ~ .roles-tabs label[for="r4"],
+  #r5:checked ~ .roles-tabs label[for="r5"] {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+
+  /* ---------- Ceremony list ---------- */
+  .ceremony {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 0.4rem 1.6rem;
+    padding: 1.3rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .ceremony:last-child { border-bottom: 1px solid var(--line); }
+  .ceremony .when {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-top: 0.2rem;
+  }
+  .ceremony h4 { font-size: 1.02rem; margin-bottom: 0.4rem; }
+  .ceremony p { color: var(--ink-soft); font-size: 0.94rem; }
+
+  /* ---------- FAQ accordion ---------- */
+  .faq-item {
+    border-top: 1px solid var(--line);
+  }
+  .faq-item:last-child { border-bottom: 1px solid var(--line); }
+  .faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1.15rem 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary .q-mark {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+  .faq-item[open] summary .q-mark { transform: rotate(45deg); }
+  .faq-item .a {
+    padding: 0 0 1.4rem;
+    color: var(--ink-soft);
+    max-width: 66ch;
+  }
+  .faq-item .a p { margin: 0 0 0.85rem; }
+  .faq-item .a p:last-child { margin-bottom: 0; }
+  .faq-item .a code {
+    background: var(--surface-2);
+    padding: 0.1rem 0.35rem;
+    font-size: 0.86em;
+  }
+  .faq-item[open] { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+
+  /* ---------- Status pill ---------- */
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    padding: 0.1rem 0.5rem;
+    display: inline-block;
+    border: 1px solid currentColor;
+  }
+  .pill.ok { color: var(--good); background: var(--good-soft); border-color: transparent; }
+  .pill.pend { color: var(--pend); background: var(--pend-soft); border-color: transparent; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    padding: 3rem 1.5rem 4rem;
+    text-align: center;
+  }
+  footer p {
+    margin: 0 auto;
+    color: var(--ink-faint);
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+  }
+
+  table.doclinks {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+  }
+  table.doclinks td {
+    padding: 0.7rem 0.4rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.92rem;
+  }
+  table.doclinks td:first-child {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    padding-right: 1.2rem;
+    color: var(--accent-ink);
+  }
+
+  @media (max-width: 640px) {
+    .title-block { grid-template-columns: 1fr; }
+    .title-block div { border-left: none; border-top: 1px solid color-mix(in srgb, var(--blueprint-line) 45%, transparent); }
+    .title-block div:first-child { border-top: none; }
+    .pipeline { flex-direction: column; }
+    .station .rail { display: none; }
+    .ceremony { grid-template-columns: 1fr; }
+  }
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<div class="topnav">
+  <span class="brand"><span class="dot"></span>squad-agentic-builder</span>
+  <nav>
+    <a href="#entrega">O que entrega</a>
+    <a href="#dia-a-dia">Dia a dia</a>
+    <a href="#cerimonias">Planejamento</a>
+    <a href="#faq">Duvidas</a>
+    <a href="#docs">Documentacao</a>
+  </nav>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Guia do usuario</span>
+    <h1>Uma fabrica que constroi <em>squads</em> agenticas, nao um chat que da conselho.</h1>
+    <p class="lede">O squad-agentic-builder entrevista o seu time, monta cinco personas especializadas dentro do proprio repositorio e mantem boas praticas de engenharia como regra mecanica, TDD, revisao de codigo e teste automatizado, nunca como sugestao que alguem esquece de seguir.</p>
+    <div class="title-block">
+      <div><span class="k">Metodologia</span><span class="v">Agil, humano no loop</span></div>
+      <div><span class="k">Enforcement</span><span class="v">Guardrail deterministico</span></div>
+      <div><span class="k">Clientes suportados</span><span class="v">Claude Code, GitHub Copilot</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="page wide" id="entrega">
+  <div class="section-head">
+    <span class="eyebrow">01 — Proposito</span>
+    <h2>O que o ecossistema entrega</h2>
+    <p>Voce responde uma entrevista curta. A Fabrica devolve uma squad completa, ja com fronteiras, ledger e validador rodando dentro do seu repositorio, pronta pra time nenhum reinventar processo do zero.</p>
+  </div>
+  <div class="value-grid">
+    <div class="value-card">
+      <span class="num">01</span>
+      <h3>Cinco personas dedicadas</h3>
+      <p>PM, Tech Lead, Dev, Revisor e QA, cada uma com dominio de pastas e proibicoes proprias, nunca um agente generico fazendo tudo.</p>
+    </div>
+    <div class="value-card">
+      <span class="num">02</span>
+      <h3>Humano sempre no loop</h3>
+      <p>Cards, sync de board e conflito de advisor param e esperam aprovacao. Nada de automacao silenciosa decidindo por voce.</p>
+    </div>
+    <div class="value-card">
+      <span class="num">03</span>
+      <h3>Engenharia por guardrail</h3>
+      <p>TDD, revisao mecanica com Checkstyle, PMD, SpotBugs e ArchUnit, teste de carga automatizado com k6. Regra vira checagem, nunca paragrafo.</p>
+    </div>
+    <div class="value-card">
+      <span class="num">04</span>
+      <h3>Ledger como fonte unica</h3>
+      <p>Todo handoff entre personas vira linha auditavel em <code>LEDGER.jsonl</code>, append-only, verificado no commit.</p>
+    </div>
+    <div class="value-card">
+      <span class="num">05</span>
+      <h3>So git e python</h3>
+      <p>Hooks nativos, sem pacote externo. Roda em ambiente corporativo restrito sem instalar ferramenta nova.</p>
+    </div>
+    <div class="value-card">
+      <span class="num">06</span>
+      <h3>Compativel com o que voce ja usa</h3>
+      <p>Claude Code e GitHub Copilot nativamente, GitHub Issues ou Jira pro board.</p>
+    </div>
+  </div>
+</section>
+
+<div class="pipeline-wrap">
+  <span class="eyebrow" style="color:var(--blueprint-line); display:block; max-width:980px; margin:0 auto 1.6rem;">Montagem da squad, uma vez por projeto</span>
+  <div class="pipeline">
+    <div class="station">
+      <div class="rail"></div>
+      <div class="mark">01</div>
+      <h4>Triagem</h4>
+      <p>Voce diz o que quer. O dispatcher identifica e roteia.</p>
+      <span class="who">squad-triagem</span>
+    </div>
+    <div class="station">
+      <div class="rail"></div>
+      <div class="mark">02</div>
+      <h4>Entrevista</h4>
+      <p>Cinco blocos de pergunta, so o que muda o artefato gerado.</p>
+      <span class="who">squad-entrevistador</span>
+    </div>
+    <div class="station">
+      <div class="rail"></div>
+      <div class="mark">03</div>
+      <h4>Montagem</h4>
+      <p>Valida, instancia o template, instala hook de git.</p>
+      <span class="who">squad-montador</span>
+    </div>
+    <div class="station">
+      <div class="rail"></div>
+      <div class="mark">04</div>
+      <h4>Cards</h4>
+      <p>Extrai guardrails do catalogo, gera cards pra aprovacao.</p>
+      <span class="who">squad-cards</span>
+    </div>
+    <div class="station">
+      <div class="mark">05</div>
+      <h4>Guardrails</h4>
+      <p>Opcional, equipa revisao e QA sob demanda.</p>
+      <span class="who">squad-reviewer/qa-setup</span>
+    </div>
+  </div>
+</div>
+
+<section class="page wide" id="dia-a-dia">
+  <div class="section-head">
+    <span class="eyebrow">02 — Operacao</span>
+    <h2>Como funciona no dia a dia, por papel</h2>
+    <p>Depois de montada, a squad roda como cinco personas dentro da mesma sessao de chat. Cada uma so age no proprio dominio.</p>
+  </div>
+
+  <input type="radio" name="role" id="r1" checked>
+  <input type="radio" name="role" id="r2">
+  <input type="radio" name="role" id="r3">
+  <input type="radio" name="role" id="r4">
+  <input type="radio" name="role" id="r5">
+
+  <div class="roles-tabs">
+    <label for="r1">brad-pm</label>
+    <label for="r2">brad-arch</label>
+    <label for="r3">brad-dev</label>
+    <label for="r4">brad-reviewer</label>
+    <label for="r5">brad-qa</label>
+  </div>
+
+  <div class="role-panels">
+    <div class="role-panel" id="p1">
+      <span class="tag">/brad-pm</span>
+      <h3>Staff Product Manager</h3>
+      <p>Dona do backlog, do ROADMAP.md e das Issues. Alinha negocio, recorta escopo, decide o que entra na fase.</p>
+      <dl>
+        <dt>Invocacao</dt><dd>Sempre explicita, <code>/brad-pm</code> ou mencao direta ao nome. Nunca por inferencia de palavra-chave.</dd>
+        <dt>Dominio</dt><dd><code>.squad/planning/</code>, regras de negocio e recorte de escopo.</dd>
+        <dt>Nunca faz</dt><dd>Escrever codigo de producao.</dd>
+      </dl>
+    </div>
+    <div class="role-panel" id="p2">
+      <span class="tag">/brad-arch</span>
+      <h3>Tech Lead e Arquiteto</h3>
+      <p>Fiscal das catracas de fase, dono da decisao arquitetural. Garante que nenhuma fase avanca sem os criterios da anterior fechados.</p>
+      <dl>
+        <dt>Invocacao</dt><dd><code>/brad-arch</code> ou mencao direta.</dd>
+        <dt>Dominio</dt><dd><code>.squad/management/</code>, estado da squad, catracas, barragens.</dd>
+        <dt>Nunca faz</dt><dd>Implementar feature em <code>src/</code> no lugar do dev.</dd>
+      </dl>
+    </div>
+    <div class="role-panel" id="p3">
+      <span class="tag">/brad-dev</span>
+      <h3>Engenheiro de Software e Dados</h3>
+      <p>Implementa em <code>src/</code> com TDD. Vermelho antes de verde, sempre. Testes unitarios ficam junto do codigo, nunca em pasta separada.</p>
+      <dl>
+        <dt>Invocacao</dt><dd><code>/brad-dev</code> ou mencao direta.</dd>
+        <dt>Dominio</dt><dd><code>src/</code> e <code>tests/</code>, codigo de producao e testes.</dd>
+        <dt>Nunca faz</dt><dd>Pular TDD, aprovar a propria revisao.</dd>
+      </dl>
+    </div>
+    <div class="role-panel" id="p4">
+      <span class="tag">/brad-reviewer</span>
+      <h3>Revisor e Auditor de Qualidade</h3>
+      <p>Skill lancadora, delega a revisao de verdade a um agente isolado que nao pode ler o resto da conversa, so o que precisa auditar. Grava a linha proposta no ledger.</p>
+      <dl>
+        <dt>Invocacao</dt><dd><code>/brad-reviewer</code> ou mencao direta.</dd>
+        <dt>Guardrails reais</dt><dd>Checkstyle, PMD, SpotBugs, ArchUnit, convencao de nome e de comentario, instalados por <code>squad-reviewer-setup</code>.</dd>
+        <dt>Nunca faz</dt><dd>Escrever codigo de producao, revisar sem lancar o agente isolado.</dd>
+      </dl>
+    </div>
+    <div class="role-panel" id="p5">
+      <span class="tag">/brad-qa</span>
+      <h3>SDET e Engenheiro do Caos</h3>
+      <p>Valida comportamento observavel contra o contrato, caixa preta, nunca le a implementacao. Delega ao agente isolado, registra o report em <code>.squad/qa/report/</code>.</p>
+      <dl>
+        <dt>Invocacao</dt><dd><code>/brad-qa</code> ou mencao direta.</dd>
+        <dt>Guardrails reais</dt><dd>Teste de carga k6, instalado por <code>squad-qa-setup</code>. Mais ferramentas a caminho.</dd>
+        <dt>Nunca faz</dt><dd>Ler codigo fonte da aplicacao, mesmo pra debug.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="cerimonias">
+  <div class="section-head">
+    <span class="eyebrow">03 — Governanca</span>
+    <h2>Planejamento e cerimonias</h2>
+    <p>Nao ha reuniao sincrona obrigatoria. O ritual vira artefato versionado, cada evento tem um lugar fixo pra morar.</p>
+  </div>
+
+  <div class="ceremony">
+    <span class="when">Por fase</span>
+    <div>
+      <h4>Catracas de fase, DoR/DoD</h4>
+      <p>Cada fase tem criterio de saida explicito em <code>QUALITY_GATES.md</code>. brad-arch fiscaliza, nada avanca sem os criterios batidos, nunca por confianca em prosa.</p>
+    </div>
+  </div>
+  <div class="ceremony">
+    <span class="when">Por handoff</span>
+    <div>
+      <h4>Linha de ledger</h4>
+      <p>Toda passagem de trabalho entre personas, dev pra reviewer por exemplo, e uma linha nova em <code>LEDGER.jsonl</code>, nunca mensagem direta nem arquivo de fila solto. E o unico transito valido.</p>
+    </div>
+  </div>
+  <div class="ceremony">
+    <span class="when">Continuo</span>
+    <div>
+      <h4>Backlog e Roadmap</h4>
+      <p>brad-pm e a unica dona de <code>ROADMAP.md</code> e das Issues. Board sincroniza com GitHub ou Jira sob aprovacao humana, nunca automatico.</p>
+    </div>
+  </div>
+  <div class="ceremony">
+    <span class="when">Por entrega</span>
+    <div>
+      <h4>Prova de ciclo completo</h4>
+      <p>A squad so esta comprovada quando um ciclo real roda sob a mecanica inteira, handoff pelo ledger, commit pela guarda, validador verde. Desenho no papel nao conta como prova.</p>
+    </div>
+  </div>
+  <div class="ceremony">
+    <span class="when">Sob demanda</span>
+    <div>
+      <h4>Sessao paralela</h4>
+      <p>Dois agentes trabalhando ao mesmo tempo usam <code>git worktree</code> num diretorio irmao, nunca a mesma arvore. O ledger aceita append paralelo por politica de merge union, ids colididos sao pegos pelo validador na resolucao.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="faq">
+  <div class="section-head">
+    <span class="eyebrow">04 — Duvidas frequentes</span>
+    <h2>Perguntas de quem vai rodar isso de verdade</h2>
+    <p>Respostas contra o que o sistema faz hoje, nao contra o que seria bom fazer um dia.</p>
+  </div>
+
+  <details class="faq-item" open>
+    <summary>E se eu uso Jira em vez de GitHub Issues?<span class="q-mark">+</span></summary>
+    <div class="a">
+      <p>Funciona, com uma diferenca importante de confianca. Pra GitHub, <code>board_sync.py --provider github</code> chama o <code>gh</code> CLI direto, a sua propria sessao autenticada da maquina, nunca um token embutido em codigo.</p>
+      <p>Pra Jira, o sistema nunca chama a API do Jira sozinho. Ele gera um script <code>jira_sync.sh</code> pronto, que voce roda por conta propria com <code>JIRA_API_TOKEN</code>, <code>JIRA_URL</code> e <code>JIRA_USER</code> exportados no seu proprio ambiente. Sua credencial nunca entra na sessao de IA.</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>Meu ambiente corporativo nao me deixa logar direto com API key de LLM. Funciona assim mesmo?<span class="q-mark">+</span></summary>
+    <div class="a">
+      <p>Esse e o caso que o modelo foi desenhado pra cobrir primeiro, nao uma excecao. Nao existe agente residente nem chamada programatica de modelo em lugar nenhum do fluxo, tudo roda como sessao de chat dentro do Claude Code ou do GitHub Copilot que voce ja tem instalado e autenticado do jeito que sua empresa permite.</p>
+      <p>O unico requisito de ferramenta e git e python, nada de pacote externo pra hook nativo, nada de servico rodando em segundo plano.</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>Trabalho em equipe, varias pessoas em maquinas diferentes. Como isso coordena?<span class="q-mark">+</span></summary>
+    <div class="a">
+      <p>Pela mesma ferramenta que ja coordena o resto do time, git. Todo o estado da squad, <code>DOMINIOS.yaml</code>, <code>LEDGER.jsonl</code>, catracas, vive em arquivo versionado dentro do repositorio, entao push, pull e merge normais ja propagam a squad entre maquinas e pessoas.</p>
+      <p>O ledger tem politica de merge union em <code>.gitattributes</code> especificamente pra reduzir atrito quando duas pessoas gravam linha no mesmo periodo, id colidido e acusado pelo validador na hora do merge, nunca silencioso. Pra duas personas trabalhando ao mesmo tempo na mesma maquina, o protocolo de worktree cobre isso, secao Cerimonias acima.</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>Da pra manter a parte que organiza a squad num repositorio separado dos repositorios de aplicacao?<span class="q-mark">+</span></summary>
+    <div class="a">
+      <p>Hoje, nao integralmente, e melhor ser direto sobre isso do que prometer algo que o instalador nao faz. O motor da Fabrica, <code>.squad-consultor/</code>, e copiado pra dentro de cada repositorio alvo no modo projeto, <code>instalar.py --destino .</code>, junto com os agentes e as skills. E o modo que a montagem de squad nova exige.</p>
+      <p>Existe tambem o modo global, <code>instalar.py --global-install</code>, que injeta os agentes no perfil do seu usuario, <code>~/.claude</code> ou <code>~/.copilot</code>, disponivel em qualquer projeto que voce abrir. Mas esse modo so cobre as skills de auditoria e diagnostico, auto-contidas, sem depender de motor local. Montar squad nova a partir dele exige instalar o motor por projeto do mesmo jeito.</p>
+      <p>Na pratica, o jeito de manter uma fonte unica pro time inteiro e manter este repositorio, ou um fork dele, como origem, e cada repositorio de aplicacao rodar <code>instalar.py --destino .</code> contra ele, com <code>--update --repo-url</code> pra puxar atualizacao depois. Nao existe hoje um modo onde varios repositorios de app apontam pra um motor compartilhado remoto em tempo real.</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>Preciso equipar revisao de codigo e QA logo de cara?<span class="q-mark">+</span></summary>
+    <div class="a">
+      <p>Nao. <code>squad-montador</code> so constroi a estrutura, ledger, dominios, hooks. Guardrails de revisao e de QA sao um passo a parte, deliberadamente, <code>squad-reviewer-setup</code> e <code>squad-qa-setup</code>, chamados quando o time decidir que quer aquele guardrail especifico ativo.</p>
+      <p>O catalogo de guardrail de review ja cobre Checkstyle, PMD, SpotBugs e ArchUnit pra Java. QA hoje tem k6 pra teste de carga, o resto do catalogo, Playwright por exemplo, esta desenhado mas ainda nao tem skill construida.</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
+    <summary>Ja tenho uma squad montada. Da pra auditar se ela ainda esta saudavel?<span class="q-mark">+</span></summary>
+    <div class="a">
+      <p>Sim, e sem precisar do motor de montagem completo. A skill <code>squad-validation</code> roda oito checagens mecanicas contra uma squad ja instanciada e aplica o gabarito manual dos seis invariantes de convivencia, produzindo um relatorio com cada desvio encontrado, a consequencia pratica e a correcao sugerida.</p>
+    </div>
+  </details>
+</section>
+
+<section class="page wide" id="docs">
+  <div class="section-head">
+    <span class="eyebrow">05 — Onde cavar mais fundo</span>
+    <h2>Documentacao tecnica</h2>
+    <p>Este guia e a porta de entrada. Pra decisao de arquitetura, contrato de agente e criterio de fase, a fonte fica nos documentos tecnicos do repositorio.</p>
+  </div>
+  <table class="doclinks">
+    <tr><td>docs/ARCHITECTURE.md</td><td>Topologia completa da Fabrica, diagrama, tabela de entrada/saida/script por agente.</td></tr>
+    <tr><td>docs/AGENT_BOUNDARIES.md</td><td>Pode ler, pode escrever, pode executar, proibido, linha a linha, por agente e por persona.</td></tr>
+    <tr><td>docs/PHASE_GATES.md</td><td>Criterio de saida de cada fase do proprio roadmap da Fabrica, com validador automatico.</td></tr>
+    <tr><td>docs/INSTALACAO.md</td><td>Passo a passo de instalacao, GUI e linha de comando, global e por projeto.</td></tr>
+    <tr><td>specifications/README.md</td><td>Indice de toda especificacao, cada correcao e cada entrega, com evidencia de teste.</td></tr>
+  </table>
+</section>
+
+<footer>
+  <p>squad-agentic-builder, ecossistema de agentes que constroem squads agenticas</p>
+</footer>

@@ -1,15 +1,15 @@
-# Instalacao do squad-consultor
+# Instalacao do squad-agentic-builder
 
-Este repositorio e a **fonte de verdade** do produto `squad-consultor`. A doutrina oficial e todas as evolucoes de arquivos (agente e skills) devem ser feitas exclusivamente aqui na pasta `skills/` e `agent/`. 
+Este repositorio e a **fonte de verdade** do produto `squad-agentic-builder`. A doutrina oficial e todas as evolucoes de arquivos (agente e skills) devem ser feitas exclusivamente aqui na pasta `skills/` e `agent/`. 
 
-O consultor suporta multiplos clientes de IA: **Claude Code** e **GitHub Copilot**. 
+O squad-agentic-builder suporta multiplos clientes de IA: **Claude Code** e **GitHub Copilot**. 
 O script de instalacao se encarrega de ler a estrutura base e gerar dinamicamente os artefatos com as propriedades corretas no seu ambiente.
 
 ## Modos de Operacao (Global vs Projeto)
 
-O `squad-consultor` opera em dois paradigmas de instalacao:
+O `squad-agentic-builder` opera em dois paradigmas de instalacao:
 
-1. **Instalacao Global (Recomendado):** O agente e injetado diretamente no perfil do seu usuario (ex: `~/.copilot` ou `~/.claude`). Com isso, o squad-consultor estara disponivel de forma onipresente em qualquer projeto que voce abra na IDE.
+1. **Instalacao Global (Recomendado):** O agente e injetado diretamente no perfil do seu usuario (ex: `~/.copilot` ou `~/.claude`). Com isso, o squad-agentic-builder estara disponivel de forma onipresente em qualquer projeto que voce abra na IDE.
 2. **Instalacao Local (Workspace):** O agente e injetado dentro da pasta oculta da IDE correspondente (`.github/` ou `.claude/`) diretamente no repositorio alvo que deseja auditar. Isso garante que qualquer membro do time tera acesso ao agente ao clonar o repositorio, sem instalacao adicional.
 
 ## Instalacao via Interface Grafica (Windows - Recomendado para PMs/Executivos)

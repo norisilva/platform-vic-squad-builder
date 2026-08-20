@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://squad-consultor/schemas/qa_context.schema.json",
+  "title": "qa_context.json",
+  "description": "Entrada do agente squad-qa-setup, SPEC-017, SPEC-019. Documento de referencia, a validacao real em scripts/qa_context_validator.py e hand-rolled, sem dependencia de biblioteca jsonschema, mesmo principio de scripts/squad_config_validator.py.",
+  "type": "object",
+  "required": ["squad_root", "tipo_projeto", "guardrails_qa_selecionados"],
+  "additionalProperties": false,
+  "properties": {
+    "squad_root": {
+      "type": "string",
+      "description": "Caminho absoluto para a raiz da squad ja instanciada."
+    },
+    "tipo_projeto": {
+      "type": "string",
+      "enum": ["python_backend", "java_backend", "typescript_backend", "typescript_frontend", "go_backend", "outro"],
+      "description": "Tipo do projeto, para filtrar guardrails aplicaveis."
+    },
+    "guardrails_qa_selecionados": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Lista de ids de guardrails de QA a instalar, conforme scripts/qa_guardrails_catalog.py."
+    },
+    "contexto_infra": {
+      "type": "object",
+      "description": "Contexto de infraestrutura, opcional. Carrega tambem chaves especificas de cada renderer selecionado, nunca um schema fixo unico.",
+      "properties": {
+        "base_url": { "type": "string" },
+        "ambiente_alvo": { "type": "string" },
+        "endpoint_principal": { "type": "string" },
+        "vus": { "type": "integer" },
+        "duracao": { "type": "string" },
+        "threshold_p95_ms": { "type": "integer" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

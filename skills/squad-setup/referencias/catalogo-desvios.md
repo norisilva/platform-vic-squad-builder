@@ -2,7 +2,7 @@
 
 Os dez padroes que degeneram uma squad agentica no modelo de convivencia.
 Para cada um, sinal de deteccao, consequencia concreta, correcao e
-prioridade. O consultor nomeia o desvio e cita a consequencia, nunca a
+prioridade. O squad-agentic-builder nomeia o desvio e cita a consequencia, nunca a
 regra abstrata, e nunca executa desvio em silencio.
 
 Prioridades. P0 corrigir antes de qualquer commit novo. P1 corrigir no

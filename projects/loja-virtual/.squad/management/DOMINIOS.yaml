@@ -1,0 +1,43 @@
+# Mapa de dominios da squad. Fonte unica de propriedade de caminho.
+# Regra de casamento: prefixo mais longo vence. Caminho sem dono exige
+# marcador [estrutural] na mensagem de commit quando a guarda existir.
+versao: 1
+atualizado_em: "2026-08-17"
+personas:
+  - brad-pm
+  - brad-arch
+  - brad-dev
+  - brad-reviewer
+  - brad-qa
+dominios:
+  - caminho: src/
+    dono: brad-dev
+  - caminho: tests/
+    dono: brad-qa
+    codonos: [brad-dev]
+  - caminho: .squad/planning/
+    dono: brad-pm
+  - caminho: .squad/management/
+    dono: brad-arch
+  - caminho: .squad/code_review/
+    dono: brad-reviewer
+  - caminho: .squad/qa/
+    dono: brad-qa
+  - caminho: .squad/integration/
+    dono: brad-arch
+  - caminho: docs/architecture/
+    dono: brad-arch
+  - caminho: docs/features/
+    dono: brad-pm
+    codonos: [brad-arch]
+  - caminho: docs/guides/
+    dono: brad-qa
+  - caminho: .squad/management/general-rules/
+    dono: brad-arch
+  - caminho: .claude/skills/
+    dono: brad-arch
+  - caminho: .claude/agents/
+    dono: brad-arch
+  - caminho: .github/
+    dono: brad-arch
+    codonos: [brad-reviewer]

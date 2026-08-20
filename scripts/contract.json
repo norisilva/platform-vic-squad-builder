@@ -1,0 +1,24 @@
+{
+  "required_vars": [
+    "{{PATH_LEDGER}}",
+    "{{PATH_DOMINIOS}}",
+    "{{PATH_ADVISORS}}",
+    "{{PATH_QUALITY_GATES}}",
+    "{{PATH_PROCESS}}",
+    "{{PATH_PROTOCOLO_WORKTREES}}",
+    "{{DIR_DOCS_FEATURES}}",
+    "{{DIR_DOCS_ARCH}}",
+    "{{DIR_DOCS_GUIDES}}",
+    "{{DIR_SKILLS}}",
+    "{{DIR_AGENTS}}",
+    "{{DIR_SRC}}",
+    "{{DIR_TESTS}}",
+    "{{DIR_QA}}",
+    "{{DIR_CODE_REVIEW}}",
+    "{{DIR_TOOLS}}",
+    "{{PATH_FEATURE_SPEC_TEMPLATE}}",
+    "{{NOME_DO_PROJETO}}",
+    "{{GITHUB_REPO_SLUG}}",
+    "{{TIPO_PROJETO}}"
+  ]
+}

@@ -4,7 +4,7 @@ description: Preselecao de especialistas globais para uma squad em montagem.
   Descobre o diretorio de agentes globais em vez de assumir, le name e
   description de cada agente, casa com as respostas da entrevista de cinco
   blocos, exclui contradicoes e produz entradas justificadas para o registro
-  de advisors. Usar sob direcao do consultor de squads ou por invocacao
+  de advisors. Usar sob direcao do squad-agentic-builder ou por invocacao
   explicita.
 ---
 
@@ -12,11 +12,11 @@ description: Preselecao de especialistas globais para uma squad em montagem.
 
 Transforma as respostas da entrevista de cinco blocos em recomendacoes de
 especialistas globais, na forma de entradas prontas para o registro de
-advisors do repositorio alvo. O consultor propoe e o time aplica, exceto na
+advisors do repositorio alvo. O squad-agentic-builder propoe e o time aplica, exceto na
 trilha de montagem, em que a geracao do registro ocorre sob confirmacao do
 humano.
 
-Insumo obrigatorio, as respostas da entrevista conduzida pelo consultor.
+Insumo obrigatorio, as respostas da entrevista conduzida pelo squad-agentic-builder.
 Sem entrevista nao ha preselecao. O casamento e por escolha declarada do
 time, nunca por adivinhacao.
 
@@ -86,7 +86,7 @@ Campos de cada entrada.
 
 ## 4. Caveats obrigatorios no relatorio
 
-- O bucket global nunca e editado. O consultor e mais um agente de la, sem
+- O bucket global nunca e editado. O squad-triagem e mais um agente de la, sem
   autoridade sobre os outros.
 - Qualquer agente especifico pode nao existir no ambiente corporativo.
   Recomendacao com binding preenchido e candidata ate a confirmacao de

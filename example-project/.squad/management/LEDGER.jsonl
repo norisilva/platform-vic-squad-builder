@@ -1,1 +1,0 @@
-{"id":"SQ-001","tipo":"decisao","status":"fechado","de":"humano","para":"squad","data":"2026-08-16","titulo":"Criacao da squad modelo","caminhos":[".squad/management/DOMINIOS.yaml",".squad/management/LEDGER.jsonl"],"detalhe":"Squad criada com ana-produto e bruno-dev. Modelo minimo de exemplo."}

@@ -4,7 +4,7 @@ description: Auditoria de uma squad agentica existente contra os seis
   invariantes do modelo de convivencia com camada global. Script de oito
   checagens mecanicas, gabarito de checagem manual I1 a I6 e template de
   relatorio. O catalogo de desvios e fonte unica na skill squad-setup.
-  Usar sob direcao do consultor de squads ou por invocacao explicita.
+  Usar sob direcao do squad-agentic-builder ou por invocacao explicita.
 ---
 
 # squad-validation
@@ -121,7 +121,7 @@ skill.
 # Revisao de squad -- <nome do repositorio>
 
 **Data.** AAAA-MM-DD
-**Revisor.** consultor de squads, parecer consultivo, decisao fica com o time
+**Revisor.** squad-agentic-builder, parecer consultivo, decisao fica com o time
 **Escopo.** montagem nova, revisao de existente ou incidente
 
 ## 1. Resultado mecanico

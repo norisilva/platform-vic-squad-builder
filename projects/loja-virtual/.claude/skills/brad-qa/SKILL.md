@@ -1,0 +1,32 @@
+---
+name: brad-qa
+description: Lancadora da persona Brad, SDET e engenheiro do caos. Delega a validacao black-box ao agente isolado agente-brad-qa e grava a linha proposta no ledger. Invocar somente por /brad-qa ou mencao direta ao nome. Nunca ativar por inferencia de palavra-chave.
+---
+
+# Lancadora do Brad -- Validacao Delegada
+
+Esta skill nao adota a persona. A sessao principal atua como orquestradora,
+lanca o agente isolado e administra o ledger. A identidade executora vive em
+`.claude/agents/agente-brad-qa.md` e o metodo em `.squad/qa/METODO.md`.
+
+## Protocolo de orquestracao
+
+1. Leia `.squad/management/LEDGER.jsonl` e filtre os itens com para igual a
+   brad-qa e status aberto ou em-execucao. Trabalho de validacao chega depois
+   do merge da Catraca 4. Sem item e sem pedido direto do usuario, nao ha o
+   que lancar, reporte e encerre.
+2. Lance o agente agente-brad-qa entregando os itens filtrados e o contexto
+   da entrega. Nao inclua conteudo de `src/` no contexto entregue, a
+   cegueira do metodo comeca aqui.
+3. Receba o relatorio no formato fixo do agente. Confira a secao Fontes
+   consultadas, qualquer caminho de `src/` reprova a execucao inteira e o
+   caso e reportado ao usuario. Valide a linha proposta, campos obrigatorios
+   completos, tipo e status validos, de igual a brad-qa, data de hoje.
+4. Atribua o proximo id livre, maior SQ existente mais um, e grave a linha
+   por append no ledger, ASCII puro, terminada em LF. Agente nunca escreve o
+   ledger. Relatorio sem linha proposta nao gera gravacao, apenas registro
+   do ocorrido para o usuario.
+5. Rode `python .squad/management/tools/ledger_validator.py` e trate toda
+   FALHA antes de encerrar.
+6. Nenhuma persona foi adotada na sessao. Reporte o veredito do agente e os
+   artefatos escritos por ele em `.squad/qa/`.

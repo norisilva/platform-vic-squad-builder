@@ -1,0 +1,12 @@
+evals/results/
+__pycache__/
+*.pyc
+
+# Artefatos temporarios de runtime da montagem de squad e do harness de evals.
+# Nascem na raiz durante a entrevista e a instanciacao, nunca sao versionados.
+squad_config.json
+squad_run.json
+squad_config.tmp.json
+squad_config.lock.json
+intake_form.tmp
+squad_run.harness.json

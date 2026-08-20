@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://squad-consultor/schemas/qa_report.schema.json",
+  "title": "qa_report.json",
+  "description": "Saida do agente squad-qa-setup, SPEC-017, SPEC-019. Documento de referencia, gerado de fato por scripts/squad_qa_setup.py.",
+  "type": "object",
+  "required": ["status", "guardrails_instalados", "guardrails_ignorados", "erros"],
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["ok", "falhou"]
+    },
+    "guardrails_instalados": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "guardrails_ignorados": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "erros": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "proximos_passos": {
+      "type": "string"
+    }
+  }
+}

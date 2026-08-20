@@ -1,4 +1,4 @@
-﻿# Instrucoes Globais: Squad Consultor
+﻿# Instrucoes Globais: Squad Agentic Builder
 
 O repositorio utiliza a doutrina de squads agenticas.
 As interacoes e operacoes de agentes devem obedecer aos 6 invariantes e evitar os 10 desvios catalogados pela doutrina de squads agenticas.

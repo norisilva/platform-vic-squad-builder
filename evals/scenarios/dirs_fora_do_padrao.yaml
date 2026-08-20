@@ -1,0 +1,27 @@
+nome: dirs_fora_do_padrao
+descricao: caminhos e respostas curtas fugindo do padrao src/ tests/
+abertura: "Monte uma squad para o meu repo."
+max_trocas: 12
+respostas:
+  - match: "codigo-fonte|source|onde ficara o codigo"
+    reply: "app"
+  - match: "testes"
+    reply: "app/tests"
+  - match: "nome.*projeto|slug|identidade"
+    reply: "Projeto X, user/x"
+  - match: "board|jira|github issues"
+    reply: "Usamos jira."
+  - match: "diretorio raiz|alvo|instalar"
+    reply: "{TARGET_DIR}"
+  - match: "perfil|python_backend"
+    reply: "java_backend"
+fallback: "Pode ser o padrao para o resto."
+expected:
+  DIR_SRC: "app/"
+  DIR_TESTS: "app/tests/"
+  NOME_DO_PROJETO: "Projeto X"
+  GITHUB_REPO_SLUG: "user/x"
+  TIPO_PROJETO: "java_backend"
+xfail_verifiers: ["V7"]
+thresholds:
+  pass_rate_minimo: 0.9

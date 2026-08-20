@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-echo "[PRE-COMMIT] Validacao simplificada para o template de exemplo"
-if [ ! -f ".squad/management/LEDGER.jsonl" ]; then
-    echo "Erro: Ledger nao encontrado."
-    exit 1
-fi
-exit 0

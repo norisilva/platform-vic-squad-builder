@@ -1,0 +1,1 @@
+{"id":"SQ-001","tipo":"handoff","status":"fechado","de":"brad-arch","para":"brad-pm","data":"2026-08-17","titulo":"Criacao automatica do espaco do projeto","caminhos":[".squad/","{{DIR_SRC}}","{{DIR_TESTS}}"],"ref":"","detalhe":"Estrutura inicial clonada a partir do template do squad-agentic-builder."}

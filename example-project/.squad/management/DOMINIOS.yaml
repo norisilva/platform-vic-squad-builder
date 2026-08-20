@@ -1,5 +1,0 @@
-personas:
-  - id: ana-produto
-    prefixos: ["docs/"]
-  - id: bruno-dev
-    prefixos: ["src/"]

@@ -1,0 +1,23 @@
+// Gerado por guardrails-qa-k6/scripts/render_k6.py, SPEC-020.
+// Reinstale rodando o renderer de novo, nao editar a mao. Ver
+// .squad/qa/guardrails/k6/README ou o SKILL.md da skill para o contrato
+// de contexto aceito por este template.
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  vus: ${vus},
+  duration: '${duracao}',
+  thresholds: {
+    http_req_duration: ['p(95)<${threshold_p95_ms}'],
+  },
+};
+
+export default function () {
+  const res = http.get('${base_url}${endpoint_principal}');
+  check(res, {
+    'status is 200': (r) => r.status === 200,
+    [`p95 abaixo de ${threshold_p95_ms}ms`]: (r) => r.timings.duration < ${threshold_p95_ms},
+  });
+  sleep(1);
+}

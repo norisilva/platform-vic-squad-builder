@@ -1,0 +1,26 @@
+---
+name: nova-squad
+description: Formulario de intake para montar uma squad nova com o agente squad-entrevistador
+---
+
+# Nova Squad
+
+Preencha o bloco abaixo e envie a mensagem inteira ao agente `squad-entrevistador`. O texto apos espaco seguido de cerquilha e comentario e sera ignorado pelo parser. Campos deixados vazios serao perguntados na conversa.
+
+```
+SQUAD_FORM_INICIO
+source_dir:            # ex src/
+tests_dir:             # ex tests/
+nome_do_projeto:       # ex Loja Virtual
+github_repo_slug:      # ex acme/loja-virtual
+board:                 # github, jira ou none
+alvo_absoluto:         # caminho absoluto onde a squad sera instalada
+tipo_projeto:          # python_backend, java_backend, typescript_backend, typescript_frontend, go_backend ou outro
+SQUAD_FORM_FIM
+```
+
+Regras rapidas de preenchimento
+
+- `alvo_absoluto` precisa ser caminho absoluto, nunca relativo.
+- `tipo_projeto` aceita somente um dos valores literais listados no comentario.
+- `board` com valor `none` significa operar sem board por enquanto.

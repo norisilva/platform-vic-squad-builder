@@ -1,0 +1,27 @@
+nome: windows_backslash
+descricao: testa as barras invertidas do windows para ver se o instanciador corrompe json
+abertura: "iniciar squad."
+max_trocas: 12
+respostas:
+  - match: "codigo-fonte|source|onde ficara o codigo"
+    reply: "backend\\src\\"
+  - match: "testes"
+    reply: "backend\\testes\\"
+  - match: "nome.*projeto|slug|identidade"
+    reply: "Windows App, win/app"
+  - match: "board|jira|github issues"
+    reply: "nao"
+  - match: "diretorio raiz|alvo|instalar"
+    reply: "{TARGET_DIR}"
+  - match: "perfil|python_backend"
+    reply: "typescript_backend"
+fallback: "ok"
+expected:
+  DIR_SRC: "backend/src/"
+  DIR_TESTS: "backend/testes/"
+  NOME_DO_PROJETO: "Windows App"
+  GITHUB_REPO_SLUG: "win/app"
+  TIPO_PROJETO: "typescript_backend"
+xfail_verifiers: ["V7"]
+thresholds:
+  pass_rate_minimo: 0.9

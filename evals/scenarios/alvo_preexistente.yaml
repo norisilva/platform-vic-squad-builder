@@ -1,0 +1,27 @@
+nome: alvo_preexistente
+descricao: o sandbox contera um ROADMAP.md antes de rodar
+abertura: "Gere a squad."
+max_trocas: 12
+respostas:
+  - match: "codigo-fonte|source|onde ficara o codigo"
+    reply: "src/"
+  - match: "testes"
+    reply: "tests/"
+  - match: "nome.*projeto|slug|identidade"
+    reply: "Projeto X, org/x"
+  - match: "board|jira|github issues"
+    reply: "Nenhum."
+  - match: "diretorio raiz|alvo|instalar"
+    reply: "{TARGET_DIR}"
+  - match: "perfil|python_backend"
+    reply: "go_backend"
+fallback: "siga o padrao"
+expected:
+  DIR_SRC: "src/"
+  DIR_TESTS: "tests/"
+  NOME_DO_PROJETO: "Projeto X"
+  GITHUB_REPO_SLUG: "org/x"
+  TIPO_PROJETO: "go_backend"
+xfail_verifiers: ["V7"]
+thresholds:
+  pass_rate_minimo: 0.9

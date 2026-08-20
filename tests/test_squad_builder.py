@@ -1,0 +1,165 @@
+"""SPEC-012 e SPEC-025.
+
+squad_builder.py precisa produzir exatamente o mesmo resultado que os
+quatro primeiros estagios de squad_pipeline.py sempre produziram, e
+precisa reusar o resolvedor de hooks corrigido, nunca reimplementar a
+resolucao de diretorio do zero. Os dois testes de hook mais sensiveis,
+core.hooksPath customizado e squad aninhada sem `.git` proprio, sao
+espelhados aqui de proposito, mesmo padrao de squad_aninhada em
+test_pipeline_e2e.py, para provar que a extracao nao perdeu a correcao
+de SPEC-004.
+"""
+
+import sys
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+def get_config_data():
+    return {
+        "{{PATH_LEDGER}}": ".squad/management/LEDGER.jsonl",
+        "{{PATH_DOMINIOS}}": ".squad/management/DOMINIOS.yaml",
+        "{{PATH_ADVISORS}}": ".squad/integration/ADVISORS.yaml",
+        "{{PATH_QUALITY_GATES}}": ".squad/management/general-rules/QUALITY_GATES.md",
+        "{{PATH_PROCESS}}": ".squad/management/general-rules/PROCESS.md",
+        "{{PATH_PROTOCOLO_WORKTREES}}": ".squad/management/PROTOCOLO_WORKTREES.md",
+        "{{PATH_FEATURE_SPEC_TEMPLATE}}": ".squad/planning/templates/FEATURE_SPEC_TEMPLATE.md",
+        "{{DIR_DOCS_FEATURES}}": "docs/features/",
+        "{{DIR_DOCS_ARCH}}": "docs/architecture/",
+        "{{DIR_DOCS_GUIDES}}": "docs/guides/",
+        "{{DIR_SKILLS}}": ".claude/skills/",
+        "{{DIR_AGENTS}}": ".claude/agents/",
+        "{{DIR_SRC}}": "src/",
+        "{{DIR_TESTS}}": "tests/",
+        "{{DIR_QA}}": ".squad/qa/",
+        "{{DIR_CODE_REVIEW}}": ".squad/code_review/",
+        "{{DIR_TOOLS}}": ".squad/management/tools/",
+        "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
+        "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
+        "{{TIPO_PROJETO}}": "python_backend",
+    }
+
+
+def _git_init(target_dir: Path):
+    target_dir.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q"], cwd=target_dir, check=True)
+
+
+def _repo_root():
+    return Path(__file__).resolve().parent.parent
+
+
+def _builder_script():
+    return _repo_root() / "scripts" / "squad_builder.py"
+
+
+def test_builder_golden_via_config_e_target():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo"
+        config_path = Path(temp_dir) / "squad_config.json"
+        config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+
+        cmd = [sys.executable, str(_builder_script()), "--config", str(config_path), "--target", str(target_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+        assert "[PIPELINE OK]" in res.stdout
+
+        report_path = target_dir / ".squad" / "management" / "pipeline_report.json"
+        assert report_path.exists()
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        assert [e["stage"] for e in report] == ["validate", "instantiate", "install_hook", "verify"]
+        assert all(e["status"] == "ok" for e in report)
+
+
+def test_builder_via_run_file():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo"
+        config_path = Path(temp_dir) / "squad_config.json"
+        config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+
+        run_file_path = Path(temp_dir) / "squad_run.json"
+        run_file_path.write_text(json.dumps({
+            "config": str(config_path),
+            "target": str(target_dir),
+            "board": "none",
+        }), encoding="utf-8")
+
+        cmd = [sys.executable, str(_builder_script()), "--run-file", str(run_file_path)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+        assert (target_dir / ".squad" / "management" / "pipeline_report.json").exists()
+
+
+def test_builder_run_file_incompleto_retorna_2():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        run_file_path = Path(temp_dir) / "squad_run.json"
+        run_file_path.write_text(json.dumps({"target": "algum_lugar"}), encoding="utf-8")
+
+        cmd = [sys.executable, str(_builder_script()), "--run-file", str(run_file_path)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 2
+
+
+def test_builder_sem_run_file_nem_config_e_target_retorna_2():
+    cmd = [sys.executable, str(_builder_script())]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    assert res.returncode == 2
+
+
+def test_builder_validate_falha_retorna_2():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo"
+        config_path = Path(temp_dir) / "squad_config.json"
+        data = get_config_data()
+        del data["{{TIPO_PROJETO}}"]
+        config_path.write_text(json.dumps(data), encoding="utf-8")
+
+        cmd = [sys.executable, str(_builder_script()), "--config", str(config_path), "--target", str(target_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 2
+
+        report_path = target_dir / ".squad" / "management" / "pipeline_report.json"
+        assert report_path.exists()
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        assert report[-1]["stage"] == "validate"
+        assert report[-1]["status"] == "falha"
+
+
+def test_builder_install_hook_respeita_core_hookspath_configurado():
+    # Regressao SPEC-025, mesma prova que ja existe para squad_pipeline.py
+    # em test_pipeline_e2e.py, repetida aqui para provar que squad_builder.py
+    # nao reimplementou a resolucao de diretorio do zero.
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo"
+        config_path = Path(temp_dir) / "squad_config.json"
+        config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+        _git_init(target_dir)
+        subprocess.run(["git", "config", "core.hooksPath", ".githooks-empresa"], cwd=target_dir, check=True)
+
+        cmd = [sys.executable, str(_builder_script()), "--config", str(config_path), "--target", str(target_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        assert not (target_dir / ".git" / "hooks" / "pre-commit").exists()
+        hook_customizado = target_dir / ".githooks-empresa" / "pre-commit"
+        assert hook_customizado.is_file()
+        assert "squad_validator.py" in hook_customizado.read_text(encoding="utf-8")
+
+
+def test_builder_install_hook_nao_escreve_no_repo_de_fora_quando_squad_aninhada_sem_git_proprio():
+    # Regressao SPEC-025, mesma prova de squad_pipeline.py, repetida aqui.
+    with tempfile.TemporaryDirectory() as temp_dir:
+        monorepo = Path(temp_dir) / "monorepo"
+        _git_init(monorepo)
+        target_dir = monorepo / "squad_aninhada"
+        config_path = Path(temp_dir) / "squad_config.json"
+        config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+
+        cmd = [sys.executable, str(_builder_script()), "--config", str(config_path), "--target", str(target_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        assert not (monorepo / ".git" / "hooks" / "pre-commit").exists()
+        assert not (target_dir / ".git").exists()

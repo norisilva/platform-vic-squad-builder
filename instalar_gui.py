@@ -29,30 +29,13 @@ def obter_clientes(base_path, is_global, escolha):
     return clientes
 
 def desinstalar(clientes, is_global):
-    for cliente, target_base in clientes:
-        agent_dest_dir = target_base / "agents"
-        skills_dest_dir = target_base / "skills"
-        agent_file = agent_dest_dir / "squad-consultor.agent.md"
-        
-        if agent_file.exists():
-            agent_file.unlink()
-            print(f"Agente removido de {agent_file}")
-            
-        if skills_dest_dir.exists():
-            for d in skills_dest_dir.iterdir():
-                if d.is_dir() and d.name.startswith("squad-"):
-                    shutil.rmtree(d)
-                    print(f"Skill {d.name} removida de {skills_dest_dir}")
-        
-        if cliente == 'copilot' and not is_global:
-            copilot_instructions = target_base / "copilot-instructions.md"
-            if copilot_instructions.exists():
-                copilot_instructions.unlink()
-                print(f"copilot-instructions.md removido de {target_base}")
-    print("\nDesinstalacao concluida!")
+    # Reusa a logica compartilhada do modulo instalar para remover TODOS os
+    # agentes, o motor .squad-consultor e apenas as skills conhecidas, evitando
+    # a divergencia de uma copia local defasada.
+    instalar.desinstalar(clientes, is_global=is_global)
 
 def atualizar(repo_url):
-    print("Atualizando squad-consultor do repositorio oficial...")
+    print("Atualizando squad-agentic-builder do repositorio oficial...")
     base_dir = pathlib.Path(__file__).parent.resolve()
     try:
         subprocess.run(["git", "pull"], cwd=base_dir, check=True)

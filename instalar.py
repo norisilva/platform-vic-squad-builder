@@ -4,45 +4,155 @@ import pathlib
 import argparse
 import re
 
+# Prefixo do bundle auto-contido do motor dentro do repo do cliente.
+ENGINE_DIR = ".squad-consultor"
+
+# Artefatos de runtime que nao podem sobreviver a uma reinstalacao.
+ARTEFATOS_RUNTIME = (
+    "squad_config.json", "squad_run.json", "squad_config.tmp.json",
+    "squad_config.lock.json", "intake_form.tmp",
+)
+
+def instalar_motor(base_dir, repo_root):
+    # Copia o motor auto-contido para repo_root/.squad-consultor. O bundle
+    # inclui scripts, template, prompts e a skill squad-setup, da qual o
+    # validador e o parser leem os defaults enquanto contract.json nao tiver
+    # a secao defaults.
+    engine_dest = repo_root / ENGINE_DIR
+    print(f"Instalando motor auto-contido em {engine_dest} ...")
+
+    # Limpa artefatos de runtime obsoletos de uma instalacao anterior, senao
+    # um squad_run.json velho poderia enganar o operador na proxima montagem.
+    for nome in ARTEFATOS_RUNTIME:
+        antigo = engine_dest / nome
+        if antigo.exists():
+            antigo.unlink()
+
+    for sub in ("scripts", "template", "prompts"):
+        src = base_dir / sub
+        if not src.exists():
+            print(f"Aviso: {src} nao existe, motor pode ficar incompleto.")
+            continue
+        dest = engine_dest / sub
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(src, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+
+    skill_setup_src = base_dir / "skills" / "squad-setup"
+    if skill_setup_src.exists():
+        skill_setup_dest = engine_dest / "skills" / "squad-setup"
+        if skill_setup_dest.exists():
+            shutil.rmtree(skill_setup_dest)
+        shutil.copytree(skill_setup_src, skill_setup_dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+
+    print(f"Motor instalado em {engine_dest}")
+
+def reescrever_paths_motor(content):
+    # Reescreve os caminhos do motor apenas no CORPO do prompt, deixando o
+    # frontmatter YAML (description) intacto. O lookbehind evita reescrever um
+    # prefixo ja aplicado, o que blindaria contra dupla substituicao.
+    if content.startswith("---"):
+        partes = content.split("---", 2)
+        if len(partes) >= 3:
+            frontmatter = "---" + partes[1] + "---"
+            corpo = partes[2]
+        else:
+            frontmatter, corpo = "", content
+    else:
+        frontmatter, corpo = "", content
+
+    corpo = re.sub(r'(?<![\w./-])scripts/', f'{ENGINE_DIR}/scripts/', corpo)
+    corpo = re.sub(r'(?<![\w./-])prompts/', f'{ENGINE_DIR}/prompts/', corpo)
+    for artefato in ("squad_run.json", "squad_config.json", "intake_form.tmp"):
+        corpo = re.sub(r'(?<![\w./-])' + re.escape(artefato), f'{ENGINE_DIR}/{artefato}', corpo)
+
+    return frontmatter + corpo if frontmatter else corpo
+
+def banner_modo_global(content, nome_agente):
+    # No modo global o motor nao e provisionado, entao os agentes de montagem
+    # avisam que a squad nova exige instalacao por projeto.
+    if nome_agente not in ("squad-entrevistador.agent.md", "squad-montador.agent.md"):
+        return content
+    aviso = (
+        "\n> AVISO MODO GLOBAL. O motor da pipeline nao esta instalado neste escopo global. "
+        "Para montar uma squad nova, rode antes `python instalar.py --destino .` na raiz do "
+        "repositorio alvo, o que provisiona o motor em `.squad-consultor/`. As skills de "
+        "auditoria e diagnostico funcionam normalmente no modo global.\n"
+    )
+    if content.startswith("---"):
+        partes = content.split("---", 2)
+        if len(partes) >= 3:
+            return "---" + partes[1] + "---\n" + aviso + partes[2]
+    return aviso + content
+
 def instalar(clientes, is_global=False):
     base_dir = pathlib.Path(__file__).parent.resolve()
+
+    print("Instalando squad-agentic-builder...")
     
-    print("Instalando squad-consultor...")
-    
-    agent_src = base_dir / "agent" / "squad-consultor.agent.md"
+    agent_src_dir = base_dir / "agent"
     skills_src_dir = base_dir / "skills"
-    
-    if not agent_src.exists():
-        print(f"Erro: Agente base nao encontrado em {agent_src}")
+
+    # Todos os agentes do sistema sao instalados, nao apenas o dispatcher.
+    agentes_src = sorted(agent_src_dir.glob("*.agent.md")) if agent_src_dir.exists() else []
+    if not agentes_src:
+        print(f"Erro: Nenhum agente encontrado em {agent_src_dir}")
         return
-        
-    with open(agent_src, 'r', encoding='utf-8') as f:
-        agent_content = f.read()
-    
+
+    if is_global:
+        print("\nModo global. O motor da pipeline NAO e provisionado globalmente.")
+        print("Para montar squad nova, instale por projeto na raiz do repo alvo.")
+        print("O modo global habilita os agentes e as skills de auditoria e diagnostico.")
+
+    motores_instalados = set()
+
     for cliente, target_base in clientes:
         print(f"\n--- Configurando para {cliente} em {target_base} ---")
-        
-        # Preparar conteudo do agente
-        content = agent_content
-        
-        if cliente == 'claude':
-            # Claude: ferramentas padrao e remover infer
-            content = re.sub(r"tools:\s*\[.*\]", "tools: ['Read', 'Grep', 'Glob', 'Bash', 'Write']", content)
-            content = re.sub(r"infer:\s*(true|false)\n?", "", content)
-        elif cliente == 'copilot':
-            # Copilot: ferramentas do vscode e manter infer
-            content = re.sub(r"tools:\s*\[.*\]", "tools: ['vscode', 'execute', 'read']", content)
-            if 'infer:' not in content:
-                # Caso o original nao tenha infer, adiciona antes do final do frontmatter
-                content = re.sub(r"\n---\n", "\ninfer: false\n---\n", content, count=1)
-        
+
+        # Motor auto-contido no repo do cliente, uma vez por repo_root.
+        # So no modo projeto, onde o CWD do agente coincide com o repo alvo.
+        repo_root = target_base.parent
+        if not is_global and repo_root not in motores_instalados:
+            instalar_motor(base_dir, repo_root)
+            motores_instalados.add(repo_root)
+
         agent_dest_dir = target_base / "agents"
         agent_dest_dir.mkdir(parents=True, exist_ok=True)
-        
-        dest_file = agent_dest_dir / agent_src.name
-        with open(dest_file, 'w', encoding='utf-8') as f:
-            f.write(content)
-        print(f"Agente gerado e salvo em {dest_file}")
+
+        for agent_src in agentes_src:
+            with open(agent_src, 'r', encoding='utf-8') as f:
+                content = f.read()
+
+            if is_global:
+                content = banner_modo_global(content, agent_src.name)
+            else:
+                content = reescrever_paths_motor(content)
+
+            if cliente == 'claude':
+                # Claude: ferramentas padrao, sem colchetes nem aspas, mesmo
+                # formato que os agentes de produto ja usam de verdade em
+                # template/.claude/agents/*.md e que a fixture golden
+                # documenta em fixtures/squad-saudavel/.claude/agents/,
+                # SPEC-027. infer: false vira disable-model-invocation: true,
+                # o par que a mesma fixture ja registra como correto, infer:
+                # true vira so ausencia da chave, nenhum agente fonte usa
+                # esse valor hoje mas o mapeamento fica completo mesmo assim.
+                content = re.sub(r"tools:\s*\[.*\]", "tools: Read, Grep, Glob, Bash, Write", content)
+                content = re.sub(
+                    r"infer:\s*(true|false)\n?",
+                    lambda m: "disable-model-invocation: true\n" if m.group(1) == "false" else "",
+                    content,
+                )
+            elif cliente == 'copilot':
+                # Copilot: ferramentas do vscode e manter infer
+                content = re.sub(r"tools:\s*\[.*\]", "tools: ['vscode', 'execute', 'read']", content)
+                if 'infer:' not in content:
+                    content = re.sub(r"\n---\n", "\ninfer: false\n---\n", content, count=1)
+
+            dest_file = agent_dest_dir / agent_src.name
+            with open(dest_file, 'w', encoding='utf-8') as f:
+                f.write(content)
+            print(f"Agente gerado e salvo em {dest_file}")
 
         # Copiar skills
         skills_dest_dir = target_base / "skills"
@@ -68,24 +178,41 @@ def instalar(clientes, is_global=False):
 
 def desinstalar(clientes, is_global=False):
     base_dir = pathlib.Path(__file__).parent.resolve()
-    print("Desinstalando squad-consultor...")
-    agent_name = "squad-consultor.agent.md"
-    
+    print("Desinstalando squad-agentic-builder...")
+
+    # Remove todos os agentes do sistema, nao apenas o dispatcher.
+    agent_src_dir = base_dir / "agent"
+    agentes_nomes = [p.name for p in agent_src_dir.glob("*.agent.md")] if agent_src_dir.exists() else ["squad-triagem.agent.md"]
+
+    # Remove somente as skills que ESTE tool instala, pela lista real de
+    # base_dir/skills, nunca por prefixo, para nao apagar skills do usuario
+    # que coincidam com o namespace squad-.
+    skills_src_dir = base_dir / "skills"
+    skills_nomes = {p.name for p in skills_src_dir.iterdir() if p.is_dir()} if skills_src_dir.exists() else set()
+
     for cliente, target_base in clientes:
         print(f"\n--- Removendo de {cliente} em {target_base} ---")
-        
+
         agent_dest_dir = target_base / "agents"
-        dest_file = agent_dest_dir / agent_name
-        if dest_file.exists():
-            dest_file.unlink()
-            print(f"Agente removido: {dest_file}")
-            
+        for agent_name in agentes_nomes:
+            dest_file = agent_dest_dir / agent_name
+            if dest_file.exists():
+                dest_file.unlink()
+                print(f"Agente removido: {dest_file}")
+
+        # Remove o motor auto-contido do repo do cliente (so existe no projeto).
+        engine_dir = target_base.parent / ENGINE_DIR
+        if engine_dir.exists():
+            shutil.rmtree(engine_dir)
+            print(f"Motor removido: {engine_dir}")
+
         skills_dest_dir = target_base / "skills"
         if skills_dest_dir.exists():
-            for skill_dir in skills_dest_dir.iterdir():
-                if skill_dir.is_dir() and skill_dir.name.startswith("squad-"):
+            for nome in skills_nomes:
+                skill_dir = skills_dest_dir / nome
+                if skill_dir.is_dir():
                     shutil.rmtree(skill_dir)
-                    print(f"Skill {skill_dir.name} removida de {skills_dest_dir}")
+                    print(f"Skill {nome} removida de {skills_dest_dir}")
                     
         if cliente == 'copilot' and not is_global:
             copilot_instructions_dest = target_base / "copilot-instructions.md"
@@ -124,13 +251,18 @@ def atualizar(repo_url):
         try:
             req = urllib.request.Request(zip_url, headers={'User-Agent': 'Mozilla/5.0'})
             with urllib.request.urlopen(req) as response:
+                base_root = pathlib.Path(__file__).parent.resolve()
                 with zipfile.ZipFile(io.BytesIO(response.read())) as zip_ref:
                     for zip_info in zip_ref.infolist():
                         if zip_info.is_dir():
                             continue
                         parts = zip_info.filename.split('/', 1)
                         if len(parts) > 1:
-                            target_path = pathlib.Path(__file__).parent / parts[1]
+                            target_path = (base_root / parts[1]).resolve()
+                            # Guarda contra zip slip: destino deve ficar sob a raiz.
+                            if base_root != target_path and base_root not in target_path.parents:
+                                print(f"Aviso: entrada ignorada por escapar da raiz: {zip_info.filename}")
+                                continue
                             target_path.parent.mkdir(parents=True, exist_ok=True)
                             with zip_ref.open(zip_info) as source, open(target_path, "wb") as target:
                                 shutil.copyfileobj(source, target)
@@ -138,7 +270,7 @@ def atualizar(repo_url):
         except Exception as e:
             print(f"Erro ao atualizar: {e}")
     else:
-        print("O consultor ja esta na versao mais recente.")
+        print("O squad-agentic-builder ja esta na versao mais recente.")
 
 class Colors:
     RED = '\033[91m'
@@ -162,7 +294,7 @@ def obter_clientes(base_dir, is_global, escolha=None):
         print(f"- {Colors.CYAN}Se voce usa apenas o Copilot, instale SOMENTE no Formato Copilot (Opcao 2).{Colors.RESET}")
         print(f"- {Colors.RED}Instale ambos apenas se tiver certeza do que esta fazendo (Opcao 3).{Colors.RESET}\n")
         
-        print(f"{Colors.BOLD}Para qual formato (IDE) voce deseja instalar o Agente Consultor e suas skills?{Colors.RESET}")
+        print(f"{Colors.BOLD}Para qual formato (IDE) voce deseja instalar o squad-agentic-builder e suas skills?{Colors.RESET}")
         print(f"{Colors.GREEN}1 - Formato Claude (Recomendado para quem usa Claude ou ambos){Colors.RESET}")
         print(f"{Colors.GREEN}2 - Formato Copilot{Colors.RESET}")
         print(f"{Colors.YELLOW}3 - Ambos{Colors.RESET}")
@@ -194,11 +326,11 @@ def obter_clientes(base_dir, is_global, escolha=None):
     return clientes
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Instala, desinstala ou atualiza o squad-consultor.")
+    parser = argparse.ArgumentParser(description="Instala, desinstala ou atualiza o squad-agentic-builder.")
     parser.add_argument("--destino", default=None, help="Caminho do repositorio alvo (se nao preenchido, pergunta interativamente).")
     parser.add_argument("--global-install", action="store_true", help="Instala no perfil global em vez de um projeto especifico.")
-    parser.add_argument("--uninstall", action="store_true", help="Desinstala o consultor dos clientes.")
-    parser.add_argument("--update", action="store_true", help="Atualiza o consultor a partir do repositorio remoto.")
+    parser.add_argument("--uninstall", action="store_true", help="Desinstala o squad-agentic-builder dos clientes.")
+    parser.add_argument("--update", action="store_true", help="Atualiza o squad-agentic-builder a partir do repositorio remoto.")
     parser.add_argument("--repo-url", default="https://github.com/norisilva/squad-consultor", help="URL base do repositorio GitHub para update.")
     
     args = parser.parse_args()

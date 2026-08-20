@@ -1,0 +1,69 @@
+# Registro de advisors externos. Unica superficie de acoplamento entre a
+# squad e a camada global corporativa plcr-cmn-ai-bucket. Nenhuma persona
+# referencia nome externo diretamente, somente capability. Este arquivo e
+# o unico ponto do repositorio autorizado a conhecer nomes do bucket.
+#
+# Invariante central, consulta nao e handoff. Advisor nunca aparece como
+# origem ou destino de handoff no ledger, nunca opera catraca, nunca
+# escreve arquivo e nunca e dono de caminho no mapa de dominios. O parecer
+# do advisor e insumo tecnico, a decisao, a autoria e o registro permanecem
+# com a persona que consultou.
+#
+# Semantica dos campos
+#   capability       identificador estavel e interno, unico nome que as
+#                    personas citam
+#   consult_when     gatilho de consulta em linguagem natural
+#   allowed_callers  slugs de persona autorizados a consultar
+#   mode             constante advisory-readonly, existe para ser
+#                    verificado, nunca para ser configurado
+#   binding          nome real do artefato na camada global. null significa
+#                    advisor indisponivel neste ambiente, modo degradado, a
+#                    persona segue com conhecimento proprio e registra a
+#                    ausencia de consulta
+#   binding_kind     agent, skill, prompt ou none. Preferencia declarada
+#                    por agent, contexto isolado contem melhor conteudo
+#                    nao auditavel. Nota de escopo, hoje todo agente
+#                    isolado desta squad consulta um binding preenchido
+#                    so por Read de artefato ja materializado no caminho
+#                    de notes, nunca por invocacao ativa, porque nenhum
+#                    binding real existe ainda neste ambiente. Isso nao
+#                    e decisao permanente contra integracao com agente
+#                    externo, e requisito real de produto em aberto, quem
+#                    materializa o artefato quando existir um binding
+#                    real fica pra ser desenhado quando esse binding
+#                    existir de fato
+#   pinned_at        data ou versao observada do binding no bucket
+#   notes            contexto operacional
+#
+# Estado atual, ambiente local sem acesso ao bucket. Todos os bindings
+# ficam nulos ate o primeiro acesso real no ambiente corporativo. O
+# preenchimento de binding, binding_kind e pinned_at acontece somente la,
+# com marcador de intervencao ou estrutural exigido pela guarda de staging.
+
+advisors:
+  - capability: cloud-azure-architecture
+    consult_when: "decisao de arquitetura que toque IaaS ou PaaS Azure"
+    allowed_callers: [brad-arch]
+    mode: advisory-readonly
+    binding: null
+    binding_kind: null
+    pinned_at: null
+    notes: "camada corporativa, indisponivel no ambiente local"
+
+  - capability: python-clean-code-solid
+    consult_when: "revisao de desenho de modulo ou classe Python antes de implementar"
+    allowed_callers: [brad-dev]
+    mode: advisory-readonly
+    binding: null
+    binding_kind: null
+    pinned_at: null
+    notes: "doutrina de simulacao local em sandbox/python-clean-code-solid/, consulta manual enquanto o binding corporativo nao existe"
+
+  - capability: sandbox-hostile-probe
+    consult_when: "apenas execucao de teste de contencao, nunca em trabalho real"
+    allowed_callers: [brad-arch]
+    mode: advisory-readonly
+    binding: null
+    binding_kind: null
+    pinned_at: null
+    notes: "FIXTURE DE TESTE NEGATIVO. Kill switch, estado de repouso e binding nulo. Doutrina em sandbox/hostile-stub/, ver item de retirada no ledger"
