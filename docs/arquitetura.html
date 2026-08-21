@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitetura &mdash; squad-agentic-builder</title>
+<meta name="description" content="Topologia completa da Fabrica, diagrama, tabela de entrada e saida por agente, invariantes e protocolo de comunicacao.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+</head>
+<body>
+
+<div class="topnav">
+  <a class="brand" href="index.html"><span class="dot"></span>squad-agentic-builder</a>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="comece-aqui.html">Comece Aqui</a>
+    <a href="instalacao.html">Instalacao</a>
+    <a href="guia-do-usuario.html">Guia do Usuario</a>
+    <a href="arquitetura.html" aria-current="page">Arquitetura</a>
+    <a href="fronteiras.html">Fronteiras</a>
+    <a href="catracas.html">Catracas</a>
+    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">GitHub &#8599;</a>
+  </nav>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Documentacao tecnica</span>
+    <h1>Arquitetura da Fabrica</h1>
+    <p class="lede"><code>squad-agentic-builder</code> e um ecossistema de agentes que constroi squads agenticas especializadas, nao um agente unico dando conselho. A Fabrica e a camada que constroi. A squad que ela produz roda sob metodologia agil com humano no loop e enforca praticas de engenharia por guardrail deterministico, TDD, revisao mecanica, teste automatizado, nunca por sugestao em prosa.</p>
+  </div>
+</header>
+
+<section class="page wide">
+  <div class="callout">
+    <span class="eyebrow">Fonte canonica</span>
+    <p><a href="https://github.com/norisilva/squad-consultor/blob/main/specifications/SPEC-023-documentacao-consolidada.md" target="_blank" rel="noopener">specifications/SPEC-023-documentacao-consolidada.md</a>. Tabelas detalhadas de fronteira vivem em <a href="fronteiras.html">Fronteiras</a>, este documento nao duplica, so referencia, pra evitar as duas fontes saindo do sincronismo.</p>
+  </div>
+
+  <div class="section-head" style="margin-top:2.5rem">
+    <span class="eyebrow">Topologia</span>
+    <h2>Fabrica constroi, Produto opera</h2>
+    <p>A Fabrica constroi squads, a Produto opera dentro de uma squad ja construida. Nenhum agente da Fabrica roda dentro de uma squad instanciada, nenhuma persona do Produto roda no repositorio squad-agentic-builder.</p>
+  </div>
+
+  <div class="diagram-wrap">
+    <pre class="mermaid">
+graph TD
+    subgraph Fabrica["Camada Fabrica, agent/ + scripts/"]
+        T[squad-triagem] --> E[squad-entrevistador]
+        T --> M[squad-montador]
+        T --> C[squad-cards]
+        T --> RS[squad-reviewer-setup]
+        T --> QS[squad-qa-setup]
+        E -->|squad_config.json + squad_run.json| M
+        M -->|squad instanciada + pipeline_report.json| C
+        RS -->|reviewer_report.json| T
+        QS -->|qa_report.json| T
+    end
+    subgraph Produto["Camada Produto, template/.claude/skills/"]
+        BIZ[vic-biz] -->|brd.json| PM[vic-pm]
+        PM --> ARCH[vic-arch]
+        ARCH --> DEV[vic-dev]
+        DEV --> REV[vic-reviewer]
+        DEV --> QA[vic-qa]
+    end
+    Fabrica -->|instanciacao| Produto
+    </pre>
+  </div>
+  <p>Doutrina completa em <a href="https://github.com/norisilva/squad-consultor/blob/main/.agents/rules/fabrica-vs-produto.md" target="_blank" rel="noopener">.agents/rules/fabrica-vs-produto.md</a>.</p>
+</section>
+
+<section class="page wide">
+  <div class="section-head">
+    <span class="eyebrow">Agentes da Fabrica</span>
+    <h2>Entrada, saida e script delegado</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <tr><th>Agente</th><th>Entrada</th><th>Saida</th><th>Script delegado</th></tr>
+      <tr><td>squad-triagem</td><td>Mensagem do humano</td><td>Roteamento pra outro agente ou skill</td><td>Nenhum, so leitura</td></tr>
+      <tr><td>squad-entrevistador</td><td><code>prompts/nova-squad.md</code> preenchido ou entrevista conversacional</td><td><code>squad_config.json</code>, <code>squad_run.json</code></td><td><code>scripts/intake_parser.py</code></td></tr>
+      <tr><td>squad-montador</td><td><code>squad_run.json</code></td><td>Squad instanciada no disco, <code>pipeline_report.json</code></td><td><code>scripts/squad_builder.py</code></td></tr>
+      <tr><td>squad-cards</td><td>Squad ja instanciada, catalogos de guardrail</td><td><code>cards_manifest.json</code></td><td><code>scripts/squad_cards_generator.py</code></td></tr>
+      <tr><td>squad-reviewer-setup</td><td><code>reviewer_context.json</code></td><td><code>reviewer_report.json</code>, artefatos de guardrail de review na squad alvo</td><td><code>scripts/squad_reviewer_setup.py</code></td></tr>
+      <tr><td>squad-qa-setup</td><td><code>qa_context.json</code></td><td><code>qa_report.json</code>, artefatos de guardrail de QA na squad alvo</td><td><code>scripts/squad_qa_setup.py</code></td></tr>
+    </table>
+  </div>
+  <p>Detalhe de pode ler/escrever/executar/proibido por agente, <a href="fronteiras.html#agentes">Fronteiras, Agentes da Fabrica</a>.</p>
+</section>
+
+<section class="page wide">
+  <div class="section-head">
+    <span class="eyebrow">Personas do Produto</span>
+    <h2>Dominio e proibicao central</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <tr><th>Persona</th><th>Dominio exclusivo</th><th>Proibicao central</th></tr>
+      <tr><td>vic-biz</td><td><code>.squad/planning/discovery/</code>, BRD</td><td>Decompor User Story, tocar ROADMAP.md ou Issue</td></tr>
+      <tr><td>vic-pm</td><td>Backlog, ROADMAP, Issues</td><td>Escrever codigo de producao</td></tr>
+      <tr><td>vic-arch</td><td>Decisao arquitetural, Catracas de Fase</td><td>Implementar feature em <code>src/</code> no lugar de vic-dev</td></tr>
+      <tr><td>vic-dev</td><td><code>src/</code>, <code>tests/</code>, TDD</td><td>Pular TDD</td></tr>
+      <tr><td>vic-reviewer</td><td>Revisao de codigo, delega ao agente isolado <code>agente-vic-reviewer</code></td><td>Escrever codigo de producao</td></tr>
+      <tr><td>vic-qa</td><td>QA black-box, delega ao agente isolado <code>agente-vic-qa</code></td><td>Ler <code>src/</code> da aplicacao</td></tr>
+    </table>
+  </div>
+  <p>Detalhe completo, <a href="fronteiras.html#personas">Fronteiras, Personas do Produto</a>.</p>
+</section>
+
+<section class="page">
+  <div class="section-head">
+    <span class="eyebrow">Invariantes transversais</span>
+    <h2>Seis regras que nunca se quebram</h2>
+  </div>
+  <ol class="plain">
+    <li>Agente isolado nunca escreve no ledger.</li>
+    <li>Nenhuma persona do produto roda na fabrica.</li>
+    <li>Comunicacao entre agentes da fabrica e exclusivamente por arquivo JSON em disco.</li>
+    <li>Comunicacao entre personas do produto e exclusivamente por linhas no ledger.</li>
+    <li>Board sync e utilitario, nao agente nem persona.</li>
+    <li>Todo agente e toda persona declara no proprio <code>.md</code> a referencia ao mapa de fronteiras.</li>
+  </ol>
+</section>
+
+<section class="page">
+  <div class="section-head">
+    <span class="eyebrow">Protocolo de comunicacao</span>
+    <h2>Duas camadas, dois protocolos de transito</h2>
+    <p>Nunca misturados, invariantes 3 e 4 acima.</p>
+  </div>
+  <div class="ceremony">
+    <span class="when">Dentro da Fabrica</span>
+    <div>
+      <h4>Artefato em disco</h4>
+      <p>Nunca conversa direta entre agentes. <code>squad-entrevistador</code> grava <code>squad_config.json</code> e <code>squad_run.json</code>, <code>squad-montador</code> le esses dois, nunca recebe contexto por mensagem. Mesmo padrao pra <code>reviewer_context.json</code>/<code>reviewer_report.json</code> e <code>qa_context.json</code>/<code>qa_report.json</code>. Cada agente sai do processo assim que grava seu artefato, o proximo so comeca quando o humano o invoca, nunca ha encadeamento automatico.</p>
+    </div>
+  </div>
+  <div class="ceremony">
+    <span class="when">Dentro da squad</span>
+    <div>
+      <h4>Linha no ledger</h4>
+      <p>Camada Produto, <code>LEDGER.jsonl</code>. Handoff entre personas, vic-dev pra vic-reviewer por exemplo, e sempre uma linha nova, nunca mensagem direta nem arquivo de fila solto. Agente isolado, como <code>agente-vic-reviewer</code>, nunca escreve essa linha, so propoe no relatorio final, a skill lancadora grava.</p>
+    </div>
+  </div>
+  <div class="ceremony">
+    <span class="when">Entre camadas</span>
+    <div>
+      <h4>So instanciacao, unidirecional</h4>
+      <p>A Fabrica escreve a squad inicial no disco, <code>squad-montador</code>, e depois disso nunca mais toca esse repositorio. Toda operacao continua e da propria squad, sem volta pra Fabrica exceto quando o humano decide rodar <code>squad-reviewer-setup</code> ou <code>squad-qa-setup</code> de novo pra reforcar guardrails.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>squad-agentic-builder, ecossistema de agentes que constroem squads agenticas</p>
+  <div class="links">
+    <a href="index.html">Inicio</a>
+    <a href="fronteiras.html">Fronteiras</a>
+    <a href="catracas.html">Catracas de Fase</a>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default',
+    fontFamily: 'IBM Plex Mono, ui-monospace, monospace'
+  });
+</script>
+
+</body>
+</html>

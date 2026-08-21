@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalacao &mdash; squad-agentic-builder</title>
+<meta name="description" content="Instalacao via GUI ou linha de comando, modo Global ou por Projeto, mais atualizacao e desinstalacao.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+</head>
+<body>
+
+<div class="topnav">
+  <a class="brand" href="index.html"><span class="dot"></span>squad-agentic-builder</a>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="comece-aqui.html">Comece Aqui</a>
+    <a href="instalacao.html" aria-current="page">Instalacao</a>
+    <a href="guia-do-usuario.html">Guia do Usuario</a>
+    <a href="arquitetura.html">Arquitetura</a>
+    <a href="fronteiras.html">Fronteiras</a>
+    <a href="catracas.html">Catracas</a>
+    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">GitHub &#8599;</a>
+  </nav>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Instalacao</span>
+    <h1>Instalar o <em>squad-agentic-builder</em></h1>
+    <p class="lede">Este repositorio e a fonte de verdade do produto. A doutrina oficial e todas as evolucoes de agente e skill acontecem so aqui, nas pastas <code>skills/</code> e <code>agent/</code>. Suporte nativo pra Claude Code e GitHub Copilot, o instalador gera os artefatos certos pro seu ambiente.</p>
+  </div>
+</header>
+
+<section class="page wide" id="modos">
+  <div class="section-head">
+    <span class="eyebrow">Dois paradigmas</span>
+    <h2>Modo Global versus modo Projeto</h2>
+  </div>
+  <div class="value-grid">
+    <div class="value-card">
+      <span class="num">Global</span>
+      <h3>Recomendado pra uso diario</h3>
+      <p>O agente e injetado direto no perfil do seu usuario, <code>~/.claude</code> ou <code>~/.copilot</code>. Fica disponivel em qualquer projeto que voce abrir na IDE. Cobre as skills de auditoria e diagnostico, auto-contidas, mas nao monta squad nova.</p>
+    </div>
+    <div class="value-card">
+      <span class="num">Projeto</span>
+      <h3>Obrigatorio pra montar squad nova</h3>
+      <p>O agente e injetado na pasta oculta da IDE dentro do repositorio alvo, <code>.github/</code> ou <code>.claude/</code>. E o unico modo que instala o motor da pipeline, <code>.squad-consultor/</code>. Qualquer pessoa do time ja recebe o agente ao clonar o repositorio.</p>
+    </div>
+  </div>
+  <p style="margin-top:1.5rem">Pra montar squad nova o modo Global sozinho nao basta. Use <code>--destino</code> apontando pro caminho do projeto alvo, ou escolha Projeto no menu interativo ou na GUI.</p>
+</section>
+
+<section class="page" id="gui">
+  <div class="section-head">
+    <span class="eyebrow">Caminho visual, Windows</span>
+    <h2>Interface grafica</h2>
+    <p>Recomendado pra PMs e executivos, ou pra quem nao tem Python configurado.</p>
+  </div>
+  <p>De duplo clique em <code>iniciar_gui.bat</code>, na raiz deste repositorio. O script:</p>
+  <ol class="plain">
+    <li>Verifica se o Python existe na maquina. Se nao existir, baixa e instala o Python 3.11 silenciosamente.</li>
+    <li>Inicia um servidor local leve e abre a Interface Visual no seu navegador.</li>
+    <li>Deixa voce instalar os agentes com um clique, escolhendo formato Claude, Copilot ou os dois, tanto no perfil Global quanto em projetos locais.</li>
+  </ol>
+  <div class="callout">
+    <span class="eyebrow">Atencao</span>
+    <p>A tela abre no modo Global por padrao. Escolha Projeto Especifico e preencha o campo do caminho pra montar squad nova, campo vazio nesse modo instala dentro deste proprio repositorio em vez do seu projeto.</p>
+    <p>O botao de remover sempre apaga os dois formatos juntos, sem respeitar a escolha de formato da tela. O botao de atualizar roda so um <code>git pull</code> no proprio clone deste repositorio, sem respeitar Global ou Projeto nem o campo de URL do fork, veja a secao Atualizar e desinstalar abaixo pra atualizar um projeto ja instalado de verdade.</p>
+  </div>
+</section>
+
+<section class="page" id="cli">
+  <div class="section-head">
+    <span class="eyebrow">Caminho de terminal</span>
+    <h2>Linha de comando</h2>
+    <p>Rode sempre de dentro do clone deste repositorio, nunca de dentro do projeto alvo, o script nao existe la.</p>
+  </div>
+  <pre><code>python instalar.py</code></pre>
+  <p>O script traz um menu interativo:</p>
+  <pre><code>Operacao no perfil Global (recomendado) ou em um Projeto especifico?
+Digite G para Global ou P para Projeto [G/p]:</code></pre>
+  <p>Global cria os arquivos na pasta de usuario, <code>~/.copilot</code> e <code>~/.claude</code>. Projeto pergunta o caminho do repositorio alvo, assumindo <code>projects/your-project</code> como padrao.</p>
+  <p>Tambem da pra automatizar com flags direto:</p>
+  <pre><code># Forcar instalacao global
+python instalar.py --global-install
+
+# Instalar em um projeto especifico sem prompt de Global ou Projeto
+python instalar.py --destino "C:/caminho/para/seu/projeto"</code></pre>
+  <p>Use aspas no caminho se ele tiver espaco, comum em pasta de usuario do Windows. Mesmo com <code>--destino</code>, o script ainda pergunta no terminal se o formato e Claude, Copilot ou os dois, nao ha flag pra pular essa pergunta hoje.</p>
+  <p>O script entao:</p>
+  <ol class="plain">
+    <li>Cria a estrutura correta de destino, <code>agents/</code> e <code>skills/</code>.</li>
+    <li>Adapta dinamicamente o arquivo do agente, ajustando <code>tools</code> e a opcao <code>infer</code> conforme a sintaxe exigida por Claude e Copilot.</li>
+    <li>Copia as skills especializadas pra pasta do formato escolhido, ou pra ambas.</li>
+  </ol>
+  <p>A partir dai, ao abrir a IDE, Claude Code e GitHub Copilot ja reconhecem o subagente de forma estavel.</p>
+</section>
+
+<section class="page" id="atualizar">
+  <div class="section-head">
+    <span class="eyebrow">Manutencao</span>
+    <h2>Atualizar e desinstalar</h2>
+  </div>
+  <p>Pra atualizar as fontes a partir do repositorio remoto, usando o controle de versao <code>.version</code>, rode de dentro do clone,</p>
+  <pre><code>python instalar.py --update</code></pre>
+  <p>Pra puxar de um fork especifico em vez do repositorio oficial,</p>
+  <pre><code>python instalar.py --update --repo-url https://github.com/seu-usuario/squad-consultor</code></pre>
+  <div class="callout">
+    <span class="eyebrow">Atencao</span>
+    <p>Isso atualiza so as fontes dentro deste clone. Nenhum projeto que ja recebeu instalacao e tocado automaticamente. Pra um projeto ja instalado receber a atualizacao, rode <code>--destino</code> de novo apontando pro caminho dele, depois do update das fontes.</p>
+  </div>
+  <p>Pra remover de um projeto alvo, modo Projeto, os arquivos de agente, as skills e o motor <code>.squad-consultor/</code> inteiro, com <code>--destino</code> apontando pro mesmo caminho usado na instalacao,</p>
+  <pre><code>python instalar.py --uninstall --destino "caminho/para/o/seu/projeto"</code></pre>
+  <p>Pra remover uma instalacao em modo Global,</p>
+  <pre><code>python instalar.py --uninstall --global-install</code></pre>
+  <div class="callout">
+    <span class="eyebrow">Atencao</span>
+    <p>A mensagem de sucesso aparece mesmo quando nenhum arquivo e encontrado pra remover, ela nao confirma que algo de fato foi apagado. Se voce nao tem certeza de qual modo instalou, confira <code>~/.claude</code>, <code>~/.copilot</code>, ou <code>.claude</code>, <code>.github</code> e <code>.squad-consultor</code> dentro do projeto, antes e depois de rodar o uninstall.</p>
+  </div>
+</section>
+
+<footer>
+  <p>squad-agentic-builder, ecossistema de agentes que constroem squads agenticas</p>
+  <div class="links">
+    <a href="index.html">Inicio</a>
+    <a href="comece-aqui.html">Comece Aqui, o que fazer depois de instalar</a>
+    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">Repositorio no GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>

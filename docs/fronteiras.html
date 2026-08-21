@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fronteiras &mdash; squad-agentic-builder</title>
+<meta name="description" content="Mapa de fronteiras dos agentes da Fabrica e das personas do Produto. Pode ler, pode escrever, pode executar, proibido.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+</head>
+<body>
+
+<div class="topnav">
+  <a class="brand" href="index.html"><span class="dot"></span>squad-agentic-builder</a>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="comece-aqui.html">Comece Aqui</a>
+    <a href="instalacao.html">Instalacao</a>
+    <a href="guia-do-usuario.html">Guia do Usuario</a>
+    <a href="arquitetura.html">Arquitetura</a>
+    <a href="fronteiras.html" aria-current="page">Fronteiras</a>
+    <a href="catracas.html">Catracas</a>
+    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">GitHub &#8599;</a>
+  </nav>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Documentacao tecnica</span>
+    <h1>Mapa de fronteiras</h1>
+    <p class="lede">Pode ler, pode escrever, pode executar, proibido, linha a linha, por agente da Fabrica e por persona do Produto. Todo <code>agent.md</code> da Fabrica e todo <code>SKILL.md</code> do Produto referencia este documento.</p>
+  </div>
+</header>
+
+<section class="page wide">
+  <div class="callout">
+    <span class="eyebrow">Fonte canonica</span>
+    <p><a href="https://github.com/norisilva/squad-consultor/blob/main/specifications/SPEC-024-mapa-fronteiras-agentes.md" target="_blank" rel="noopener">specifications/SPEC-024-mapa-fronteiras-agentes.md</a>. Ver tambem <a href="https://github.com/norisilva/squad-consultor/blob/main/.agents/rules/fabrica-vs-produto.md" target="_blank" rel="noopener">.agents/rules/fabrica-vs-produto.md</a> pra doutrina de separacao entre as duas camadas.</p>
+  </div>
+</section>
+
+<section class="page wide" id="agentes">
+  <div class="section-head">
+    <span class="eyebrow">Camada Fabrica</span>
+    <h2>Agentes da Fabrica</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <tr><th>Agente</th><th>Pode ler</th><th>Pode escrever</th><th>Pode executar</th><th>Proibido</th></tr>
+      <tr><td>squad-triagem</td><td>Mensagem do humano</td><td>Nada</td><td>Nada</td><td>Editar arquivo. Executar comando. Assumir persona.</td></tr>
+      <tr><td>squad-entrevistador</td><td><code>prompts/nova-squad.md</code>, resposta do humano</td><td><code>intake_form.tmp</code>, temporario</td><td><code>scripts/intake_parser.py</code></td><td>Gerar <code>squad_config.json</code> manualmente. Rodar pipeline.</td></tr>
+      <tr><td>squad-montador</td><td><code>squad_run.json</code>, <code>pipeline_report.json</code></td><td>Nada, delega ao script</td><td><code>scripts/squad_builder.py</code></td><td>Gerar cards. Fazer sync. Sugerir proximos passos.</td></tr>
+      <tr><td>squad-cards</td><td>Squad instanciada, catalogos</td><td>Nada, delega ao script</td><td><code>scripts/squad_cards_generator.py</code></td><td>Fazer sync. Instanciar squad.</td></tr>
+      <tr><td>squad-reviewer-setup</td><td><code>reviewer_context.json</code>, skills <code>guardrails-backend-*</code></td><td>Nada, delega aos renderers</td><td>Renderers de guardrail de review, via <code>scripts/squad_reviewer_setup.py</code></td><td>Tocar ledger. Tocar board. Resolver conflito de advisor sozinho.</td></tr>
+      <tr><td>squad-qa-setup</td><td><code>qa_context.json</code>, skills <code>guardrails-qa-*</code></td><td>Nada, delega aos renderers</td><td>Renderers de guardrail QA, via <code>scripts/squad_qa_setup.py</code></td><td>Tocar ledger. Tocar board. Ler <code>src/</code> do alvo.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="page wide" id="personas">
+  <div class="section-head">
+    <span class="eyebrow">Camada Produto</span>
+    <h2>Personas do Produto</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <tr><th>Persona</th><th>Papel</th><th>Ativacao</th><th>Dominio proprio</th><th>Proibido</th></tr>
+      <tr><td>vic-biz</td><td>Analista de negocio, descoberta antes da feature existir, dono do BRD</td><td><code>/vic-biz</code> ou mencao direta</td><td><code>.squad/planning/discovery/</code></td><td>Decompor User Story. Tocar ROADMAP.md ou Issue. Escrever brd.json/brd.md a mao, sempre via <code>scripts/brd_parser.py</code>.</td></tr>
+      <tr><td>vic-pm</td><td>Staff Data Product Manager, dona do backlog, ROADMAP e Issues</td><td><code>/vic-pm</code> ou mencao direta</td><td>Planejamento e priorizacao</td><td>Escrever codigo de producao. Ativar por inferencia de palavra-chave.</td></tr>
+      <tr><td>vic-arch</td><td>Tech Lead e Arquiteto de Software, fiscal das Catracas de Fase</td><td><code>/vic-arch</code> ou mencao direta</td><td>Decisao arquitetural</td><td>Implementar feature em <code>src/</code> no lugar de vic-dev.</td></tr>
+      <tr><td>vic-dev</td><td>Engenheiro de software e de dados, implementa em <code>src/</code> com TDD</td><td><code>/vic-dev</code> ou mencao direta</td><td><code>src/</code>, <code>tests/</code></td><td>Pular TDD. Aprovar a propria revisao.</td></tr>
+      <tr><td>vic-reviewer</td><td>Lancadora, delega revisao de codigo ao agente isolado <code>agente-vic-reviewer</code></td><td><code>/vic-reviewer</code> ou mencao direta</td><td>Revisao de codigo, grava linha proposta no ledger</td><td>Escrever codigo de producao. Revisar sem lancar o agente isolado.</td></tr>
+      <tr><td>vic-qa</td><td>Lancadora, delega validacao black-box ao agente isolado <code>agente-vic-qa</code></td><td><code>/vic-qa</code> ou mencao direta</td><td>QA, grava linha proposta no ledger</td><td>Ler <code>src/</code> da aplicacao.</td></tr>
+    </table>
+  </div>
+  <p>Todas as seis personas seguem a mesma regra em comum, nunca ativam por inferencia de palavra-chave, sempre por invocacao explicita do humano.</p>
+</section>
+
+<section class="page wide" id="skills">
+  <div class="section-head">
+    <span class="eyebrow">Orquestracao</span>
+    <h2>Skills Orquestradoras</h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <tr><th>Skill</th><th>Papel</th><th>Agente isolado que lanca</th><th>Nunca</th></tr>
+      <tr><td>guardrails-setup</td><td>Orquestra a construcao de guardrails de backend para o revisor</td><td><code>agente-vic-reviewer-guardrails</code></td><td>Adotar persona. Escrever guardrail de config a mao, sempre delega ao renderer da skill <code>guardrails-backend-*</code>.</td></tr>
+      <tr><td>vic-reviewer, lancadora</td><td>Orquestra a revisao de codigo delegada</td><td><code>agente-vic-reviewer</code></td><td>Revisar codigo direto sem lancar o agente isolado.</td></tr>
+      <tr><td>vic-qa, lancadora</td><td>Orquestra a validacao black-box delegada</td><td><code>agente-vic-qa</code></td><td>Ler <code>src/</code> da aplicacao, mesma proibicao absoluta que <code>squad-qa-setup</code> tem na Fabrica.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="page">
+  <div class="section-head">
+    <span class="eyebrow">Invariantes transversais</span>
+    <h2>Seis regras que nunca se quebram</h2>
+  </div>
+  <ol class="plain">
+    <li>Agente isolado nunca escreve no ledger. Ele propoe a linha no relatorio final, a skill lancadora grava.</li>
+    <li>Nenhuma persona do produto roda na fabrica. Nenhum agente da fabrica assume persona do produto.</li>
+    <li>Comunicacao entre agentes da fabrica e exclusivamente por arquivo JSON em disco, <code>squad_run.json</code>, <code>reviewer_context.json</code>, <code>qa_context.json</code>, <code>pipeline_report.json</code>, <code>cards_manifest.json</code>, <code>reviewer_report.json</code>, <code>qa_report.json</code>. Nunca por conversa direta entre agentes.</li>
+    <li>Comunicacao entre personas do produto e exclusivamente por linhas no ledger, <code>LEDGER.jsonl</code>.</li>
+    <li>Board sync e utilitario, <code>board_sync.py</code>, nunca agente nem persona, sempre chamado a parte apos aprovacao humana.</li>
+    <li>Todo agente e toda persona declara no proprio <code>.md</code> a referencia a este documento.</li>
+  </ol>
+</section>
+
+<footer>
+  <p>squad-agentic-builder, ecossistema de agentes que constroem squads agenticas</p>
+  <div class="links">
+    <a href="index.html">Inicio</a>
+    <a href="arquitetura.html">Arquitetura</a>
+    <a href="catracas.html">Catracas de Fase</a>
+  </div>
+</footer>
+
+</body>
+</html>
