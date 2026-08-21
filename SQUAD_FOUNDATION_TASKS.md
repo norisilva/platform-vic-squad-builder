@@ -15,8 +15,8 @@ Crie estas tasks em seu projeto Jira (em ordem de prioridade):
 Validar e revisar a estrutura instanciada da squad agentica, garantindo que todos os artefatos de governança estão em lugar e prontos para uso.
 
 ### Critérios de Aceitação
-- [ ] Revisar `.squad/LEDGER.md` — verificar se está completo e com responsabilidades atribuídas
-- [ ] Revisar `.squad/DOMINIOS.yaml` — validar mapa de domínios e ownership
+- [ ] Revisar `.squad/management/LEDGER.jsonl` — verificar se está completo e com responsabilidades atribuídas
+- [ ] Revisar `.squad/management/DOMINIOS.yaml` — validar mapa de domínios e ownership
 - [ ] Verificar `.squad/advisors/` — existem advisors definidos?
 - [ ] Revisar `.squad/process/` — processo de desenvolvimento documentado
 - [ ] Validar `.squad/protocolo-worktrees/` — protocolo de worktrees definido
@@ -24,8 +24,8 @@ Validar e revisar a estrutura instanciada da squad agentica, garantindo que todo
 - [ ] Submeter PR com aprovação de pelo menos 2 reviewers
 
 ### Links
-- `.squad/LEDGER.md`
-- `.squad/DOMINIOS.yaml`
+- `.squad/management/LEDGER.jsonl`
+- `.squad/management/DOMINIOS.yaml`
 - `.squad/advisors/`
 
 ---
@@ -66,16 +66,16 @@ Configurar GitHub Actions (ou pipeline equivalente) para executar quality-gates,
 Definir o primeiro agent agentico da squad com seu propósito, escopo, responsabilidades e interações com outros agentes.
 
 ### Critérios de Aceitação
-- [ ] Criar arquivo markdown em `.squad/agents/` com nome descritivo (ex: `agent-validator.md`)
+- [ ] Criar arquivo markdown em `.claude/skills/` com nome descritivo (ex: `agente-validator.md`)
 - [ ] Definir propósito, entrada, saída e regras de comportamento
-- [ ] Documentar interações com domínios em `DOMINIOS.yaml`
+- [ ] Documentar interações com domínios em `.squad/management/DOMINIOS.yaml`
 - [ ] Incluir exemplos de uso na documentação
 - [ ] Revisar com squad lead
 - [ ] Submeter PR com aprovação
 
 ### Links
-- `.squad/agents/`
-- `.squad/DOMINIOS.yaml`
+- `.claude/skills/`
+- `.squad/management/DOMINIOS.yaml`
 
 ---
 
@@ -148,7 +148,7 @@ Iniciar série de Architecture Decision Records (ADRs) documentando decisões ar
 
 ### Links
 - `docs/arch/`
-- `DOMINIOS.yaml`
+- `.squad/management/DOMINIOS.yaml`
 
 ---
 
@@ -157,10 +157,8 @@ Iniciar série de Architecture Decision Records (ADRs) documentando decisões ar
 ```
 Projeto X (user/x)
 ├── .squad/
-│   ├── LEDGER.md                    ← Histórico e responsabilidades
-│   ├── DOMINIOS.yaml                ← Mapa de domínios
+│   ├── management/                  ← LEDGER, DOMINIOS e ferramentas
 │   ├── advisors/                    ← Consultores e especialistas
-│   ├── agents/                      ← Agents agenticos (Task 3)
 │   ├── quality-gates/               ← Quality gates (Task 5)
 │   ├── process/                     ← Processo de desenvolvimento
 │   ├── protocolo-worktrees/         ← Protocolo de worktrees

@@ -35,6 +35,7 @@ FASE_NOMES = {
     2: "Agente de Setup de Reviewer",
     3: "Agente de Setup de QA",
     4: "Governanca Meta",
+    5: "Descoberta de Negocio",
 }
 
 

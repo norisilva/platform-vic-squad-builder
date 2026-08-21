@@ -34,7 +34,7 @@ template, squad-echo, projects, scratch, tem hook ativo.
 
 A excecao sancionada de fronteira de dominio, escrita da classe
 ArchUnit dentro de `src/test/java/` pelo agente
-`agente-brad-reviewer-guardrails`, do dominio `.squad/code_review/`,
+`agente-vic-reviewer-guardrails`, do dominio `.squad/code_review/`,
 depende inteiramente desse mecanismo desligado por padrao para ter
 qualquer sanção real. Mesmo hipoteticamente instalado, `staging_guard.py`
 so bloqueia se o commit misturar os dois dominios no mesmo `git add`, e
@@ -47,9 +47,9 @@ classe ArchUnit.
 
 O precedente SQ-001, citado em `guardrails-backend-construtor/SKILL.md`
 linha 27 como justificativa, e analogia fraca. SQ-001 e bootstrap unico
-de projeto vazio, `de brad-arch para brad-pm`, antes de qualquer dono
+de projeto vazio, `de vic-arch para vic-pm`, antes de qualquer dono
 ter conteudo ativo. O caso do ArchUnit e escrita recorrente em
-territorio ja ocupado por `brad-dev`, e nenhuma squad real do
+territorio ja ocupado por `vic-dev`, e nenhuma squad real do
 repositorio tem hoje uma segunda entrada de ledger que exercite essa
 excecao de fato.
 

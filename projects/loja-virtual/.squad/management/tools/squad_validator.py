@@ -49,7 +49,7 @@ DIRETORIO_AGENTES = ".claude/agents"
 SKILLS_DE_FERRAMENTA = {"github-issue-sync"}
 # Persona delegada mantem a skill lancadora e exige agente executor em
 # .claude/agents/agente-<slug>.md. Ver ADR-003.
-PERSONAS_DELEGADAS = {"brad-reviewer", "brad-qa"}
+PERSONAS_DELEGADAS = {"vic-reviewer", "vic-qa"}
 
 RE_CORRUPCAO = re.compile(r"^\s*\d+:\s")
 RE_BACKTICK = re.compile(r"`([^`]+)`")
@@ -122,8 +122,16 @@ def caminho_candidato(token: str) -> str | None:
 
 
 def linhas_fora_de_fence(texto: str):
+    linhas = texto.splitlines()
+    # Cerca sem par fecha, arquivo malformado. Cair pra tratar o arquivo
+    # inteiro como fora de fence em vez de manter dentro=True dali pra
+    # frente, senao o resto do arquivo para de ser checado em silencio.
+    marcadores = sum(1 for linha in linhas if linha.lstrip().startswith("```"))
+    if marcadores % 2 != 0:
+        yield from enumerate(linhas, start=1)
+        return
     dentro = False
-    for numero, linha in enumerate(texto.splitlines(), start=1):
+    for numero, linha in enumerate(linhas, start=1):
         if linha.lstrip().startswith("```"):
             dentro = not dentro
             continue

@@ -1,6 +1,8 @@
 ---
 name: guardrails-backend-pmd
-description: Construtor de guardrails PMD para complexidade, codigo morto e design de classes em backend java. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-brad-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+description: Construtor de guardrails PMD para complexidade, codigo morto e design de classes em backend java. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-vic-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Guardrails PMD
@@ -22,7 +24,7 @@ Refina o metodo comum de `guardrails-backend-construtor`. Escopo `java_backend`.
 
 - Template em `templates/pmd-ruleset.xml.tmpl`, renderer em `scripts/render_pmd.py`. O agente nunca escreve o `pmd-ruleset.xml` a mao, sempre roda o renderer, contexto opcional, `max_cyclomatic_complexity`, `max_npath_complexity`, `max_method_length`, `max_class_length`, `max_parametros`, `max_literais_duplicados`, todos com default.
 - Saida em `.squad/code_review/guardrails/`, na subpasta `pmd`, arquivo `pmd-ruleset.xml`.
-- Entrada no catalogo sob `java_backend`, persona `brad-reviewer`, prioridade `P0`.
+- Entrada no catalogo sob `java_backend`, persona `vic-reviewer`, prioridade `P0`.
 - Nivel basico por decisao, `guardrails-setup` nao oferece esta skill no catalogo padrao, so constroi se o usuario pedir explicitamente.
 - `NcssCount` substitui `ExcessiveMethodLength` e `ExcessiveClassLength`, ambas removidas do PMD 7, achado real verificado contra o plugin Maven durante o desenvolvimento deste guardrail.
 

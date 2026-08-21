@@ -1,4 +1,5 @@
 import argparse
+import base64
 import sys
 import json
 import subprocess
@@ -56,20 +57,20 @@ def generate_jira_script(cards: list, output_dir: Path):
         persona = card.get("persona", "Unassigned")
         prioridade = card.get("prioridade", "P1")
         titulo_formatado = f"[{prioridade}] {titulo}"
-        
-        eof_tag = f"EOF_C{i}"
-        
-        # A simple representation with Heredoc to avoid shell injection
-        linhas.append(f"TITULO_{i}=$(cat <<'EOF_T{i}'")
-        linhas.append(titulo_formatado)
-        linhas.append(f"EOF_T{i}")
-        linhas.append(")")
-        linhas.append(f"BODY_{i}=$(cat <<'EOF_B{i}'")
-        linhas.append(f"{descricao}")
-        linhas.append("")
-        linhas.append(f"(Persona: {persona})")
-        linhas.append(f"EOF_B{i}")
-        linhas.append(")")
+        corpo_formatado = f"{descricao}\n\n(Persona: {persona})"
+
+        # Conteudo vai codificado em base64 no script gerado, nunca como
+        # texto cru dentro de heredoc. O heredoc anterior fechava cedo se
+        # titulo ou descricao tivessem uma linha igual ao delimitador,
+        # `EOF_T{i}` ou `EOF_B{i}`, e o resto do card virava comando de
+        # shell executavel de verdade. Base64 elimina o risco por
+        # construcao, o alfabeto de saida nunca contem quebra de linha
+        # nem caractere que o shell interpreta.
+        titulo_b64 = base64.b64encode(titulo_formatado.encode("utf-8")).decode("ascii")
+        corpo_b64 = base64.b64encode(corpo_formatado.encode("utf-8")).decode("ascii")
+
+        linhas.append(f'TITULO_{i}=$(echo "{titulo_b64}" | base64 --decode)')
+        linhas.append(f'BODY_{i}=$(echo "{corpo_b64}" | base64 --decode)')
         linhas.append(f'echo "Criando issue: $TITULO_{i}"')
         linhas.append(f'jira issue create -tTask -s"$TITULO_{i}" -b"$BODY_{i}" --no-input')
         linhas.append("")

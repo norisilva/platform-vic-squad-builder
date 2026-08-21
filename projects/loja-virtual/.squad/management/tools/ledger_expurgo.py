@@ -146,6 +146,13 @@ def _expurgar(
     if simular:
         return [], len(movidas)
 
+    # Mesma checagem de mudanca concorrente de novo, agora rente a escrita.
+    # A janela entre o snapshot e aqui ja passou por validacao e particao,
+    # tempo o bastante pra uma escrita concorrente acontecer e ser
+    # descartada em silencio se a gente escrevesse por cima sem checar de novo.
+    if vivo.read_bytes() != bytes_vivo:
+        return [_falha_expurgo("ledger mudou entre a validacao e a escrita, expurgo recusado")], 0
+
     corpo_movidas = "".join(linha + "\n" for linha in movidas).encode("utf-8")
     try:
         morto.write_bytes((bytes_morto or b"") + corpo_movidas)

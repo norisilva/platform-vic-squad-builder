@@ -56,7 +56,7 @@ def main():
         if args.config or args.target:
             print("[AVISO] --run-file presente, ignorando --config e --target.", file=sys.stderr)
         run_file_path = Path(args.run_file).resolve()
-        config_path, target_dir, _board = carregar_run_file(run_file_path)
+        config_path, target_dir, _board = carregar_run_file(run_file_path, exigir_board=False)
     else:
         if not (args.config and args.target):
             print("[ERRO] Sem --run-file, os parametros --config e --target sao obrigatorios.", file=sys.stderr)

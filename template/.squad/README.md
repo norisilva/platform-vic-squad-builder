@@ -56,18 +56,18 @@ secao 11.
 
 | Skill | Persona | Dominio nuclear | Missao |
 |---|---|---|---|
-| `/Brad-pm` | Brad, Staff Data PM | `.squad/planning/`, `ROADMAP.md`, Issues | Discovery na esteira Medalhao, backlog cirurgico, unica que da Done |
-| `/Brad-arch` | Brad, Tech Lead e Arquiteto | `{{DIR_DOCS_ARCH}}`, `.squad/management/` | Fiscal das Catracas, arquitetura, auditoria e merge |
-| `/Brad-dev` | Brad, Engenheiro | `{{DIR_SRC}}` | TDD, API-First headless, emuladores, tipagem forte |
-| `/Brad-reviewer` | Brad, Revisor | `.squad/code_review/` | Concorrencia, DoD, auditor AST, laudos TD |
-| `/Brad-qa` | Brad, SDET | `.squad/qa/`, `docs/user/` | Caos, contrato, black-box, cego para src por metodo |
+| `/Vic-pm` | Vic, Staff Data PM | `.squad/planning/`, `ROADMAP.md`, Issues | Discovery na esteira Medalhao, backlog cirurgico, unica que da Done |
+| `/Vic-arch` | Vic, Tech Lead e Arquiteto | `{{DIR_DOCS_ARCH}}`, `.squad/management/` | Fiscal das Catracas, arquitetura, auditoria e merge |
+| `/Vic-dev` | Vic, Engenheiro | `{{DIR_SRC}}` | TDD, API-First headless, emuladores, tipagem forte |
+| `/Vic-reviewer` | Vic, Revisor | `.squad/code_review/` | Concorrencia, DoD, auditor AST, laudos TD |
+| `/Vic-qa` | Vic, SDET | `.squad/qa/`, `docs/user/` | Caos, contrato, black-box, cego para src por metodo |
 
-Ferramenta auxiliar, `/github-issue-sync` cria Issues no GitHub somente sob autoridade
-da Brad-pm.
+Ferramenta auxiliar, `board_sync.py` atualiza o Board somente sob autoridade
+da Vic-pm.
 
 Contrato de invocacao. Invocacao somente explicita da skill ou mencao direta ao nome,
-inferencia por palavra-chave e proibida. Brad-pm, Brad-arch e Brad-dev sao
-adocao, a sessao encarna a persona. Brad-reviewer e Brad-qa sao delegacao, a skill
+inferencia por palavra-chave e proibida. Vic-pm, Vic-arch e Vic-dev sao
+adocao, a sessao encarna a persona. Vic-reviewer e Vic-qa sao delegacao, a skill
 homonima lanca o agente isolado de `{{DIR_AGENTS}}` com metodo versionado em METODO.md
 no dominio da persona. Uma persona por sessao ou por segmento explicito, com
 encerramento declarado. Cada SKILL em `{{DIR_SKILLS}}` carrega o proprio contrato,
@@ -76,16 +76,16 @@ resumo nao o substitui.
 
 ## 5. Fluxo de trabalho
 
-1. Brad-pm lapida a especificacao e grava handoff para Brad-arch.
-2. Brad-arch opera a Catraca de DoR. Barrou, volta com registro de barragem. Passou,
-   handoff para Brad-dev.
-3. Brad-dev implementa com TDD e grava handoff para Brad-reviewer.
-4. Brad-reviewer, executando como agente isolado lancado pela skill lancadora,
-   reprova de volta para Brad-dev com laudo TD, ou aprova para Brad-arch.
-5. Brad-arch audita a revisao e faz o merge, Catraca 4. Grava handoff para Brad-qa.
-6. Brad-qa, executando como agente isolado lancado pela skill lancadora, reprova para
-   Brad-dev com logs, ou aprova para Brad-pm.
-7. Brad-pm da o Done definitivo e fecha a Issue.
+1. Vic-pm lapida a especificacao e grava handoff para Vic-arch.
+2. Vic-arch opera a Catraca de DoR. Barrou, volta com registro de barragem. Passou,
+   handoff para Vic-dev.
+3. Vic-dev implementa com TDD e grava handoff para Vic-reviewer.
+4. Vic-reviewer, executando como agente isolado lancado pela skill lancadora,
+   reprova de volta para Vic-dev com laudo TD, ou aprova para Vic-arch.
+5. Vic-arch audita a revisao e faz o merge, Catraca 4. Grava handoff para Vic-qa.
+6. Vic-qa, executando como agente isolado lancado pela skill lancadora, reprova para
+   Vic-dev com logs, ou aprova para Vic-pm.
+7. Vic-pm da o Done definitivo e fecha a Issue.
 
 Todo transito e uma linha no ledger, nunca pasta de fila nem mensagem solta. Na
 delegacao, a linha e gravada pelo orquestrador da sessao a partir da proposta do agente.
@@ -189,16 +189,16 @@ por outra ferramenta, nunca e sobrescrito pelo construtor.
 
 | Caminho | Dono | Conteudo |
 |---|---|---|
-| `{{DIR_SRC}}` | Brad-dev | Codigo de producao, testes e emuladores |
-| `.squad/planning/` | Brad-pm | Regras de negocio e recorte de escopo |
-| `.squad/management/` | Brad-arch | Estado da squad, catracas, barragens |
-| `.squad/code_review/` | Brad-reviewer | Divida tecnica e ferramental de qualidade |
-| `.squad/qa/` | Brad-qa | Mocking, caos, contrato e validacao black-box |
-| `{{DIR_DOCS_ARCH}}` | Brad-arch | Arquitetura, referencia binaria e governanca |
-| `{{DIR_DOCS_FEATURES}}` | Brad-pm com Brad-arch | SDD e SDA por Feature |
-| `docs/user/` | Brad-qa | Documentacao do jogador |
-| `ROADMAP.md` | Brad-pm | Epicos e Features |
-| `{{DIR_SKILLS}}`, `{{DIR_AGENTS}}` | Brad-arch | Constituicao e personas |
+| `{{DIR_SRC}}` | Vic-dev | Codigo de producao, testes e emuladores |
+| `.squad/planning/` | Vic-pm | Regras de negocio e recorte de escopo |
+| `.squad/management/` | Vic-arch | Estado da squad, catracas, barragens |
+| `.squad/code_review/` | Vic-reviewer | Divida tecnica e ferramental de qualidade |
+| `.squad/qa/` | Vic-qa | Mocking, caos, contrato e validacao black-box |
+| `{{DIR_DOCS_ARCH}}` | Vic-arch | Arquitetura, referencia binaria e governanca |
+| `{{DIR_DOCS_FEATURES}}` | Vic-pm com Vic-arch | SDD e SDA por Feature |
+| `docs/user/` | Vic-qa | Documentacao do jogador |
+| `ROADMAP.md` | Vic-pm | Epicos e Features |
+| `{{DIR_SKILLS}}`, `{{DIR_AGENTS}}` | Vic-arch | Constituicao e personas |
 
 Divergencia entre esta tabela e `DOMINIOS.yaml` se resolve a favor do YAML.
 

@@ -28,8 +28,8 @@ Functional | Technical | Architectural | Accessibility | Intelligence | Infrastr
 
 Se esta Feature nasceu de uma descoberta formal de negocio, preencha
 esta secao a partir do `brd.json` correspondente em
-`.squad/planning/discovery/`, gerado pela persona brad-biz. Feature sem
-BRD previo preenche a secao pela conversa direta com brad-pm, normal
+`.squad/planning/discovery/`, gerado pela persona vic-biz. Feature sem
+BRD previo preenche a secao pela conversa direta com vic-pm, normal
 pra pedido ja bem definido.
 
 ### Problema

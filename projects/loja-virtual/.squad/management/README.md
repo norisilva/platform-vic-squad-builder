@@ -38,5 +38,5 @@ evidencia e destino. A barragem tambem gera linha tipo barragem no `LEDGER.jsonl
 O Tech Lead nao edita `ROADMAP.md`, nao abre nem fecha Issue, e nao toca
 `.squad/planning/`. Essa fronteira e de negocio e nao tem excecao. O direito de
 intervencao tecnica nas demais pastas esta condicionado pela secao correspondente de
-`.claude/skills/brad-arch/SKILL.md`, e toda intervencao gera linha tipo intervencao no
+`.claude/skills/vic-arch/SKILL.md`, e toda intervencao gera linha tipo intervencao no
 ledger e declaracao no corpo do commit.

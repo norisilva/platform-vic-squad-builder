@@ -1,6 +1,8 @@
 ---
 name: diagnosticar-squad
 description: Pedido de diagnostico de falha operacional via skill squad-troubleshoot
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Diagnosticar Squad

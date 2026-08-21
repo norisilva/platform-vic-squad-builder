@@ -3,6 +3,10 @@ import json
 import re
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from squad_config_constants import CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS  # noqa: E402
+
+
 def get_required_keys(repo_root: Path) -> list:
     contract_path = repo_root / "scripts" / "contract.json"
     if not contract_path.exists():
@@ -40,12 +44,9 @@ def main():
         sys.exit(1)
 
     repo_root = Path(__file__).resolve().parent.parent
-    contract_path = repo_root / "scripts" / "contract.json"
-    
+    required_keys = get_required_keys(repo_root)
+
     try:
-        contract_data = json.loads(contract_path.read_text(encoding="utf-8"))
-        required_keys = contract_data.get("required_vars", [])
-        
         # Na Fase 0, defaults vem do SKILL.md. Na Fase 3 vira do contract.
         skill_path = repo_root / "skills" / "squad-setup" / "SKILL.md"
         texto = skill_path.read_text(encoding="utf-8")
@@ -57,11 +58,9 @@ def main():
         
     erros = []
     
-    CHAVES_LIVRES = {"{{DIR_SRC}}", "{{DIR_TESTS}}", "{{NOME_DO_PROJETO}}", "{{GITHUB_REPO_SLUG}}", "{{TIPO_PROJETO}}"}
-    
     if not args.allow_custom_paths and defaults:
         for k, v_default in defaults.items():
-            if k in CHAVES_LIVRES:
+            if k in CHAVES_INJETADAS:
                 continue
             if k in data and data[k] != v_default:
                 erros.append(f"A chave {k} e estrutural e nao pode ser customizada sem --allow-custom-paths. Default: {v_default}")
@@ -102,15 +101,14 @@ def main():
                 erros.append(f"A chave {k} ('{v}') nao pode conter traversal ('..').")
                 
     # 4. Validacao de TIPO_PROJETO (opcional, mas se presente deve ter valor valido)
-    tipos_aceitos = ["python_backend", "java_backend", "typescript_backend", "typescript_frontend", "go_backend", "outro"]
     tipo_key = "{{TIPO_PROJETO}}"
     if tipo_key in data:
         tipo_val = data[tipo_key]
         if not isinstance(tipo_val, str):
             erros.append(f"A chave {tipo_key} deve ser uma string.")
-        elif tipo_val not in tipos_aceitos:
+        elif tipo_val not in TIPOS_PROJETO_VALIDOS:
             erros.append(
-                f"A chave {tipo_key} ('{tipo_val}') deve ser uma das opcoes aceitas: {tipos_aceitos}"
+                f"A chave {tipo_key} ('{tipo_val}') deve ser uma das opcoes aceitas: {TIPOS_PROJETO_VALIDOS}"
             )
 
     if erros:

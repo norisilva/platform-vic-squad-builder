@@ -3,6 +3,8 @@ name: squad-setup
 description: Setup inicial de uma squad agentica no modelo de convivencia com
   camada global. Instancia o esqueleto por substituicao de marcadores com injecao
   dinamica de caminhos. Usar sob direcao do consultor de squads ou invocacao explicita.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # squad-setup

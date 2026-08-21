@@ -21,13 +21,19 @@ Regras = list[tuple[str, frozenset[str]]]
 
 
 def _git(*argumentos: str) -> str:
-    resultado = subprocess.run(
-        ["git", *argumentos],
-        capture_output=True,
-        text=True,
-        cwd=RAIZ,
-        check=False,
-    )
+    try:
+        resultado = subprocess.run(
+            ["git", *argumentos],
+            capture_output=True,
+            text=True,
+            cwd=RAIZ,
+            check=False,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        # git ausente do PATH ou trancado, mesmo tratamento dos scripts
+        # irmaos, staged fica vazio em vez de estourar traceback cru.
+        return ""
     return resultado.stdout
 
 
@@ -75,7 +81,14 @@ def em_merge() -> bool:
 
 
 def carregar_regras() -> tuple[Regras | None, str | None]:
-    """Carrega DOMINIOS.yaml com diagnostico em vez de traceback."""
+    """Carrega DOMINIOS.yaml com diagnostico em vez de traceback.
+
+    Duplica o prefixo de leitura que dominios_loader.py tambem oferece
+    a squad_validator.py e ledger_validator.py, de proposito, nunca
+    importa esse modulo irmao. staging_guard.py precisa continuar
+    copiavel como arquivo unico, squad aninhada sem instanciacao
+    completa e um cenario real, ver tests/test_staging_guard.py.
+    """
     if not ARQUIVO_DOMINIOS.is_file():
         return None, "mapa de dominios ausente em .squad/management/DOMINIOS.yaml"
     try:
@@ -84,6 +97,8 @@ def carregar_regras() -> tuple[Regras | None, str | None]:
         return None, "pyyaml ausente, instale requirements-dev.txt"
     try:
         dados = yaml.safe_load(ARQUIVO_DOMINIOS.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as erro:
+        return None, f"DOMINIOS.yaml ilegivel, {erro}"
     except yaml.YAMLError as erro:
         return None, f"DOMINIOS.yaml invalido, {erro}"
     if not isinstance(dados, dict):
@@ -129,6 +144,12 @@ def ler_mensagem(argumentos: list[str]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     argumentos = sys.argv[1:] if argv is None else argv
+    # Console cp1252 do Windows nao imprime todo caractere que uma falha
+    # pode carregar. Saida degrada em vez de estourar, mesmo tratamento
+    # dos scripts irmaos.
+    reconfigurar = getattr(sys.stdout, "reconfigure", None)
+    if reconfigurar is not None:
+        reconfigurar(errors="replace")
     brutos = [linha for linha in _git("diff", "--cached", "--name-only").splitlines() if linha.strip()]
     staged = caminhos_relativos_a_squad(brutos)
     if not staged:

@@ -28,5 +28,5 @@ Checagem automatica pra tudo que e determinavel sem julgamento humano, status de
 ## Catraca Fase 3 -> Fase 4
 
 - SPECs 017-020 com status `corrigido`.
-- `brad-qa` tem ao menos uma skill de guardrail real com teste de integracao.
+- `vic-qa` tem ao menos uma skill de guardrail real com teste de integracao.
 - Suite completa verde. Checagem manual, `pytest tests/ -q`.

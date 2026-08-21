@@ -83,7 +83,7 @@ versao mais recente que 3.21.2, e a versao antiga nao falha de forma
 ruidosa quando o motor bundlado nao consegue processar o bytecode, so
 registra warning e segue. `guardrails-backend-pmd/SKILL.md` nunca
 documentou a exigencia de versao minima de plugin pra quem for
-integrar de verdade, brad-dev, entao nada impede a mesma armadilha se
+integrar de verdade, vic-dev, entao nada impede a mesma armadilha se
 repetir fora deste teste, em qualquer squad real.
 
 ## Comportamento esperado
@@ -101,7 +101,7 @@ provar que ele foi corrigido.
    de volta pra `21`, plugin de volta pra `3.26.0` ou mais recente.
 2. Adicionar uma linha em `guardrails-backend-pmd/SKILL.md`, secao
    Artefatos, documentando a versao minima exigida do
-   `maven-pmd-plugin` pra quem for integrar no build real, `brad-dev`.
+   `maven-pmd-plugin` pra quem for integrar no build real, `vic-dev`.
 3. Considerar adicionar ao proprio `pmd-ruleset.xml.tmpl` ou ao
    `SKILL.md` uma nota de que builds antigos ou desatualizados do
    plugin falham em silencio, nao em erro ruidoso, entao vale conferir

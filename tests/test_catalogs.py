@@ -19,7 +19,7 @@ def test_catalogs():
         sys.exit(1)
         
     tipos_conhecidos = ["python_backend", "java_backend", "typescript_backend", "typescript_frontend", "go_backend", "outro"]
-    personas_conhecidas = ["brad-pm", "brad-arch", "brad-dev", "brad-reviewer", "brad-qa"]
+    personas_conhecidas = ["vic-pm", "vic-arch", "vic-dev", "vic-reviewer", "vic-qa"]
     prioridades_conhecidas = ["P0", "P1", "P2"]
     
     catalogs = [

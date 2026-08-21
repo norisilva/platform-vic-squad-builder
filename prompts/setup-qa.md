@@ -1,6 +1,8 @@
 ---
 name: setup-qa
 description: Frase de invocacao do agente squad-qa-setup para montar o scaffolding de testes pesados de QA numa squad ja instanciada
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Setup QA

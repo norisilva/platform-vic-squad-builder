@@ -28,4 +28,4 @@ Essa estrutura baseada em silos gera confusao e espalha dominios de autoria indi
 
 - A pasta de documentacao virou um espaco seguro e agnostico a equipe. Manuais e contratos de API (Gherkin, SDA, SDD) tornaram-se o coracao de `docs/features/` e `docs/architecture/`.
 - Nomes de cargos sumiram do espaco de documentacao exposta a empresa.
-- O DOMINIOS.yaml absorveu o controle de acesso destas subpastas, delegando `docs/architecture` ao brad-arch, `docs/guides` ao brad-qa, e assim por diante, sem transparecer isso ao leitor final.
+- O DOMINIOS.yaml absorveu o controle de acesso destas subpastas, delegando `docs/architecture` ao vic-arch, `docs/guides` ao vic-qa, e assim por diante, sem transparecer isso ao leitor final.

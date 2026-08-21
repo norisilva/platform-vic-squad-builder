@@ -20,10 +20,12 @@ manualmente ate esse caso ganhar suporte de primeira classe.
 
 import argparse
 import json
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from guardrail_orchestrator_common import executar_guardrails  # noqa: E402
 
 # Mapa de id de guardrail, conforme guardrails_selecionados em
 # reviewer_context.json, SPEC-014, para o script renderer real dentro da
@@ -41,79 +43,26 @@ from pathlib import Path
 # mesma execucao, o teste ArchUnit dentro do modulo e o
 # checkstyle-naming.xml em --out-dir, SPEC-028.
 RENDERERS = {
-    "spotbugs": {"script": "render_spotbugs.py", "modo": "out_dir", "out_rel": ".squad/code_review/guardrails/spotbugs"},
-    "checkstyle": {"script": "render_checkstyle.py", "modo": "out_file", "out_rel": ".squad/code_review/guardrails/checkstyle/checkstyle.xml"},
-    "pmd": {"script": "render_pmd.py", "modo": "out_file", "out_rel": ".squad/code_review/guardrails/pmd/pmd-ruleset.xml"},
-    "archunit-geral": {"script": "render_archunit_geral.py", "modo": "module_root"},
-    "archunit-java": {"script": "render_archunit_java.py", "modo": "module_root"},
-    "archunit-springboot": {"script": "render_archunit_springboot.py", "modo": "module_root"},
-    "nomenclatura": {"script": "render_nomenclatura.py", "modo": "module_root_e_out_dir", "out_rel": ".squad/code_review/guardrails/nomenclatura"},
-    "comentarios": {"script": "render_comentarios.py", "modo": "out_file", "out_rel": ".squad/code_review/guardrails/comentarios/checar_comentarios.py"},
+    "spotbugs": {"skill_dir": "guardrails-backend-spotbugs", "script": "render_spotbugs.py", "modo": "out_dir", "out_rel": ".squad/code_review/guardrails/spotbugs"},
+    "checkstyle": {"skill_dir": "guardrails-backend-checkstyle", "script": "render_checkstyle.py", "modo": "out_file", "out_rel": ".squad/code_review/guardrails/checkstyle/checkstyle.xml"},
+    "pmd": {"skill_dir": "guardrails-backend-pmd", "script": "render_pmd.py", "modo": "out_file", "out_rel": ".squad/code_review/guardrails/pmd/pmd-ruleset.xml"},
+    "archunit-geral": {"skill_dir": "guardrails-backend-archunit-geral", "script": "render_archunit_geral.py", "modo": "module_root"},
+    "archunit-java": {"skill_dir": "guardrails-backend-archunit-java", "script": "render_archunit_java.py", "modo": "module_root"},
+    "archunit-springboot": {"skill_dir": "guardrails-backend-archunit-springboot", "script": "render_archunit_springboot.py", "modo": "module_root"},
+    "nomenclatura": {"skill_dir": "guardrails-backend-nomenclatura", "script": "render_nomenclatura.py", "modo": "module_root_e_out_dir", "out_rel": ".squad/code_review/guardrails/nomenclatura"},
+    "comentarios": {"skill_dir": "guardrails-backend-comentarios", "script": "render_comentarios.py", "modo": "out_file", "out_rel": ".squad/code_review/guardrails/comentarios/checar_comentarios.py"},
 }
 
 
-def _skill_dir_para_id(guardrail_id: str) -> str:
-    return f"guardrails-backend-{guardrail_id}"
+def _mensagem_nao_mapeado(guardrail_id: str) -> str:
+    return f"{guardrail_id}: id desconhecido, nao mapeado a nenhuma skill guardrails-backend-*"
 
 
 def run_reviewer_setup(squad_root: Path, guardrails_selecionados: list, contexto_tmp_path: Path) -> dict:
-    """Roda o renderer de cada guardrail selecionado, retorna o reviewer_report.json em memoria.
-
-    Guardrail sem id mapeado, sem skill instalada no alvo, ou cujo
-    renderer falhar, vai para guardrails_ignorados com o motivo em erros,
-    nunca aborta o processamento dos demais guardrails da lista.
-    """
-    guardrails_instalados = []
-    guardrails_ignorados = []
-    erros = []
-
-    for guardrail_id in guardrails_selecionados:
-        info = RENDERERS.get(guardrail_id)
-        if info is None:
-            guardrails_ignorados.append(guardrail_id)
-            erros.append(f"{guardrail_id}: id desconhecido, nao mapeado a nenhuma skill guardrails-backend-*")
-            continue
-
-        script_path = squad_root / ".claude" / "skills" / _skill_dir_para_id(guardrail_id) / "scripts" / info["script"]
-        if not script_path.is_file():
-            guardrails_ignorados.append(guardrail_id)
-            erros.append(f"{guardrail_id}: renderer nao encontrado em {script_path}, squad instanciada sem essa skill")
-            continue
-
-        if info["modo"] == "out_dir":
-            cmd = [sys.executable, str(script_path), "--context", str(contexto_tmp_path), "--out-dir", str(squad_root / info["out_rel"])]
-        elif info["modo"] == "out_file":
-            cmd = [sys.executable, str(script_path), "--context", str(contexto_tmp_path), "--out", str(squad_root / info["out_rel"])]
-        elif info["modo"] == "module_root_e_out_dir":
-            cmd = [
-                sys.executable, str(script_path), "--context", str(contexto_tmp_path),
-                "--module-root", str(squad_root), "--out-dir", str(squad_root / info["out_rel"]),
-            ]
-        else:  # module_root
-            cmd = [sys.executable, str(script_path), "--context", str(contexto_tmp_path), "--module-root", str(squad_root)]
-
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0:
-            guardrails_ignorados.append(guardrail_id)
-            motivo = (res.stderr.strip() or res.stdout.strip())[:500]
-            erros.append(f"{guardrail_id}: renderer falhou, {motivo}")
-            continue
-
-        guardrails_instalados.append(guardrail_id)
-
-    # falhou so quando havia pedido de verdade e nenhum guardrail saiu
-    # instalado, selecao vazia ou sucesso parcial continuam status ok,
-    # mesmo design de SPEC-020, guardrail individual ignorado nao derruba
-    # o restante do lote.
-    status = "falhou" if guardrails_selecionados and not guardrails_instalados else "ok"
-
-    return {
-        "status": status,
-        "guardrails_instalados": guardrails_instalados,
-        "guardrails_ignorados": guardrails_ignorados,
-        "erros": erros,
-        "proximos_passos": _montar_proximos_passos(guardrails_instalados, guardrails_ignorados),
-    }
+    """Roda o renderer de cada guardrail selecionado, retorna o reviewer_report.json em memoria."""
+    report = executar_guardrails(squad_root, guardrails_selecionados, contexto_tmp_path, RENDERERS, _mensagem_nao_mapeado)
+    report["proximos_passos"] = _montar_proximos_passos(report["guardrails_instalados"], report["guardrails_ignorados"])
+    return report
 
 
 def _montar_proximos_passos(instalados: list, ignorados: list) -> str:

@@ -1,6 +1,8 @@
 ---
 name: setup-reviewer
 description: Frase de invocacao do agente squad-reviewer-setup para montar os guardrails de code review numa squad ja instanciada
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Setup Reviewer

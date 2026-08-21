@@ -3,6 +3,7 @@ name: squad-qa-setup
 description: "Agente da Fabrica responsavel exclusivamente por orquestrar a montagem do scaffolding de testes pesados de QA (performance, caos, black-box) numa squad ja instanciada, a partir de um contexto de infraestrutura em disco."
 tools: ['execute', 'read']
 infer: false
+model: sonnet
 ---
 
 # Squad QA Setup

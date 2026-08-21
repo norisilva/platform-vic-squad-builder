@@ -1,6 +1,6 @@
 # Guardrails Construidos
 
-Pasta destino dos artefatos que as skills `guardrails-backend-*` produzem, uma subpasta por ferramenta, criada sob demanda pelo agente `agente-brad-reviewer-guardrails` quando o usuario roda a skill `guardrails-setup`.
+Pasta destino dos artefatos que as skills `guardrails-backend-*` produzem, uma subpasta por ferramenta, criada sob demanda pelo agente `agente-vic-reviewer-guardrails` quando o usuario roda a skill `guardrails-setup`.
 
 Esta pasta existe desde a instanciacao da squad, mas ficar vazia e normal, so ganha conteudo quando alguma skill de guardrail e efetivamente executada. A existencia da pasta nao implica que algum guardrail ja foi construido, quem responde isso e o `.squad/code_review/CATALOGO_GUARDRAILS.yaml`.
 

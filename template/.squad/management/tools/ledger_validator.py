@@ -24,13 +24,15 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dominios_loader import carregar_dominios_yaml  # noqa: E402
+
 RAIZ = Path(__file__).resolve().parents[3]
 
 ARQUIVO_LEDGER = ".squad/management/LEDGER.jsonl"
 # Destino do expurgo. Linha movida para ca congela por inteiro, e a uniao
 # dos dois arquivos preserva a sequencia completa de ids.
 ARQUIVO_MORTO = ".squad/management/LEDGER_ARQUIVO.jsonl"
-ARQUIVO_DOMINIOS = ".squad/management/DOMINIOS.yaml"
 
 CAMPOS_OBRIGATORIOS = ("id", "tipo", "status", "de", "para", "data", "titulo")
 CAMPOS_OPCIONAIS = ("caminhos", "ref", "detalhe")
@@ -426,19 +428,9 @@ def atores_do_mapa(dados: object) -> tuple[set[str], str | None]:
 
 def carregar_atores(raiz: Path) -> tuple[set[str], str | None]:
     """Roster de atores do mapa de dominios, com aviso quando indisponivel."""
-    arquivo = raiz / ARQUIVO_DOMINIOS
-    if not arquivo.is_file():
-        return set(), "mapa de dominios ausente"
-    try:
-        import yaml
-    except ImportError:
-        return set(), "pyyaml ausente, instale requirements-dev.txt"
-    try:
-        dados = yaml.safe_load(arquivo.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError):
-        return set(), "mapa de dominios ilegivel, exija UTF-8"
-    except yaml.YAMLError as erro:
-        return set(), f"YAML invalido, {erro}"
+    dados, erro = carregar_dominios_yaml(raiz)
+    if erro:
+        return set(), erro
     return atores_do_mapa(dados)
 
 

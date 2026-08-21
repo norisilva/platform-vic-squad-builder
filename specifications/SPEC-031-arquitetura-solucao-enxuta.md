@@ -6,24 +6,24 @@ status: planejado
 descoberto_em: 2026-08-19
 fase: 5
 arquivos_afetados:
-  - template/.claude/skills/brad-arch/SKILL.md (a estender, ganha secao Artefatos de descoberta)
-  - template/.claude/skills/brad-arch/templates/SOLUTION_ARCH_FORM_TEMPLATE.md (novo)
-  - template/.claude/skills/brad-arch/schemas/solution_arch.schema.json (novo)
-  - template/.claude/skills/brad-arch/scripts/solution_arch_parser.py (novo)
-  - template/.claude/skills/brad-arch/scripts/render_c4_context_mermaid.py (novo)
-  - tests/test_brad_arch_solution_arch_parser.py (novo)
-  - tests/test_brad_arch_render_c4_context.py (novo)
+  - template/.claude/skills/vic-arch/SKILL.md (a estender, ganha secao Artefatos de descoberta)
+  - template/.claude/skills/vic-arch/templates/SOLUTION_ARCH_FORM_TEMPLATE.md (novo)
+  - template/.claude/skills/vic-arch/schemas/solution_arch.schema.json (novo)
+  - template/.claude/skills/vic-arch/scripts/solution_arch_parser.py (novo)
+  - template/.claude/skills/vic-arch/scripts/render_c4_context_mermaid.py (novo)
+  - tests/test_vic_arch_solution_arch_parser.py (novo)
+  - tests/test_vic_arch_render_c4_context.py (novo)
 ---
 
 ## Objetivo
 
 Estagio 3 e ultimo da familia de descoberta planejada nesta rodada,
-dependente de [SPEC-029](SPEC-029-agente-brad-biz-brd.md) e
-[SPEC-030](SPEC-030-bre-bpmn-brad-biz.md). Produz dois artefatos
+dependente de [SPEC-029](SPEC-029-agente-vic-biz-brd.md) e
+[SPEC-030](SPEC-030-bre-bpmn-vic-biz.md). Produz dois artefatos
 deterministicos, checklist de doze fatores, 12-factor app, e diagrama
 de contexto C4, nivel 1, sistema e atores externos, nunca os niveis
 Container ou Component, isso e detalhe de implementacao que pertence a
-`brad-dev` durante o desenho tecnico, nao a descoberta.
+`vic-dev` durante o desenho tecnico, nao a descoberta.
 
 Esta SPEC e so plano, nao implementacao. Nenhum arquivo listado em
 `arquivos_afetados` existe ainda.
@@ -95,14 +95,14 @@ comparacao de string exata, mesmo espirito de SPEC-030.
 
 ## Persona e dominio
 
-`brad-arch`, persona ja existente, sem persona nova, decisao ja tomada
+`vic-arch`, persona ja existente, sem persona nova, decisao ja tomada
 durante o planejamento desta familia, a fronteira de arquitetura ja e
 dela, so ganha alcance maior. Saida grava em
 `.squad/planning/discovery/<slug>/`, mesma pasta dos dois estagios
-anteriores, apesar do dono do dominio ali continuar sendo `brad-biz`
-por `DOMINIOS.yaml`. `codonos: [brad-pm]` do dominio precisa virar
-`codonos: [brad-pm, brad-arch]` nesta SPEC, unica mudanca de
-`DOMINIOS.yaml` que este estagio exige, brad-arch passa a escrever
+anteriores, apesar do dono do dominio ali continuar sendo `vic-biz`
+por `DOMINIOS.yaml`. `codonos: [vic-pm]` do dominio precisa virar
+`codonos: [vic-pm, vic-arch]` nesta SPEC, unica mudanca de
+`DOMINIOS.yaml` que este estagio exige, vic-arch passa a escrever
 dentro de um dominio que nao e dela por padrao, decisao explicita de
 compartilhar em vez de criar subpasta nova so pra manter o artefato de
 descoberta inteiro coeso numa pasta so por iniciativa.
@@ -113,7 +113,7 @@ descoberta inteiro coeso numa pasta so por iniciativa.
   `c4_context.mmd` a mao, sempre via os dois scripts desta SPEC.
 - Nunca roda sem `brd.json` e `processo.json` do mesmo slug existirem.
 - Continua proibido de tocar `ROADMAP.md` e Issue, mesma fronteira que
-  `brad-arch` ja tem hoje pra decisao arquitetural em geral.
+  `vic-arch` ja tem hoje pra decisao arquitetural em geral.
 
 ## Criterio de Saida
 
@@ -123,14 +123,14 @@ descoberta inteiro coeso numa pasta so por iniciativa.
   produz `PENDENTE`.
 - `render_c4_context_mermaid.py` deterministico, testado por
   comparacao de string exata.
-- `DOMINIOS.yaml` do template atualizado com `codonos: [brad-pm,
-  brad-arch]` no dominio `.squad/planning/discovery/`.
+- `DOMINIOS.yaml` do template atualizado com `codonos: [vic-pm,
+  vic-arch]` no dominio `.squad/planning/discovery/`.
 - Suite de testes verde com os testes novos.
 
 ## Fase de Revisao e Hardening planejada
 
 Mesma disciplina de SPEC-030, informada pelos achados reais de
-[SPEC-029](SPEC-029-agente-brad-biz-brd.md).
+[SPEC-029](SPEC-029-agente-vic-biz-brd.md).
 
 1. Escapar caractere que quebra sintaxe C4 do Mermaid nos rotulos de
    `Person`, `System` e `System_Ext`, aspas duplas em particular,
@@ -141,15 +141,15 @@ Mesma disciplina de SPEC-030, informada pelos achados reais de
    por `id` numerico na normalizacao, nunca preservar ordem de digitacao.
 3. Mesmo tratamento de encoding invalido do Achado 3 de SPEC-029.
 4. Dois scripts, `solution_arch_parser.py` e `render_c4_context_mermaid.py`,
-   moram em `template/.claude/skills/brad-arch/scripts/`, decidir se
+   moram em `template/.claude/skills/vic-arch/scripts/`, decidir se
    compartilham alguma funcao utilitaria com
-   `template/.claude/skills/brad-biz/scripts/`, por exemplo a mesma
+   `template/.claude/skills/vic-biz/scripts/`, por exemplo a mesma
    logica de slugificar ou de parse de bloco `INICIO`/`FIM`, e se sim,
    extrair pra um modulo comum em vez de duplicar, mesmo principio que
    motivou `scripts/pipeline_common.py` na Fabrica, SPEC-025. Decisao a
    tomar durante a implementacao, nao especulada aqui sem o codigo dos
    dois lados na frente.
-5. `codonos` compartilhado entre `brad-biz` e `brad-arch` no mesmo
+5. `codonos` compartilhado entre `vic-biz` e `vic-arch` no mesmo
    dominio e uma excecao ao padrao usual de dono unico por pasta. Ja
    confirmado contra o codigo real de `checar_dominios` em
    `template/.squad/management/tools/squad_validator.py`, o loop `for

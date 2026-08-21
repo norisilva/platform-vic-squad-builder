@@ -1,6 +1,8 @@
 ---
 name: auditar-squad
 description: Pedido de auditoria de squad existente contra os seis invariantes via skill squad-validation
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Auditar Squad

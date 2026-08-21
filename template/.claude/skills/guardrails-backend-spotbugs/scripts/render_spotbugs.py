@@ -23,6 +23,7 @@ from guardrail_render_common import (  # noqa: E402
     carregar_contexto,
     escrever_saida,
     exigir_chaves,
+    mesclar_com_defaults,
     renderizar,
 )
 
@@ -49,16 +50,22 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        contexto = DEFAULTS | carregar_contexto(args.context)
+        contexto = mesclar_com_defaults(DEFAULTS, carregar_contexto(args.context))
         exigir_chaves(contexto, OBRIGATORIAS)
 
-        for template_path, nome_saida in (
-            (CONFIG_TEMPLATE, "spotbugs-config.xml"),
-            (EXCLUDE_TEMPLATE, "spotbugs-exclude.xml"),
-        ):
+        alvos = ((CONFIG_TEMPLATE, "spotbugs-config.xml"), (EXCLUDE_TEMPLATE, "spotbugs-exclude.xml"))
+        for template_path, _ in alvos:
             if not template_path.is_file():
                 raise GuardrailRenderError(f"template nao encontrado, {template_path}")
-            conteudo = renderizar(template_path.read_text(encoding="utf-8"), contexto)
+
+        # Os dois artefatos sao renderizados antes de qualquer escrita
+        # comecar, pra nunca sobrar spotbugs-config.xml sozinho no disco
+        # se spotbugs-exclude.xml falhar depois.
+        renderizados = [
+            (nome_saida, renderizar(template_path.read_text(encoding="utf-8"), contexto))
+            for template_path, nome_saida in alvos
+        ]
+        for nome_saida, conteudo in renderizados:
             escrever_saida(args.out_dir / nome_saida, conteudo)
     except GuardrailRenderError as erro:
         print(f"[ERRO] {erro}", file=sys.stderr)

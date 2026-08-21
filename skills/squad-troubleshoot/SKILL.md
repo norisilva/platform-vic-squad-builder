@@ -5,6 +5,8 @@ description: Diagnostico de falhas operacionais de uma squad agentica em
   funciona, colisao de escrita entre agentes e regra que nao esta valendo,
   mais template de post-mortem de ciclo. Usar sob direcao do
   squad-agentic-builder ou por invocacao explicita.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # squad-troubleshoot

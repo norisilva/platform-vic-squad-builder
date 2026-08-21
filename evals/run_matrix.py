@@ -90,9 +90,17 @@ async def run_single(model, scenario_path, run_idx, use_judge, keep_failures, re
     juiz_resultado = {}
     custo_juiz = 0.0
     if use_judge and not all_passed:
-        judge = JudgeLLM()
-        juiz_resultado = judge.avaliar(res_sessao["transcript"])
-        custo_juiz = judge.ultimo_custo
+        # Isolado do mesmo jeito que a fase 1, excecao aqui, API do juiz
+        # fora do ar por exemplo, nunca pode descartar o transcript e o
+        # custo ja gasto na entrevista sem gravar nada em disco.
+        try:
+            judge = JudgeLLM()
+            juiz_resultado = judge.avaliar(res_sessao["transcript"])
+            custo_juiz = judge.ultimo_custo
+        except BaseException as e:
+            if isinstance(e, (KeyboardInterrupt, SystemExit)):
+                raise
+            juiz_resultado = {"erro": f"juiz falhou, {type(e).__name__}, {e}"}
         
     # Limpeza. Objetos .git criados pelo agente no sandbox nascem readonly
     # no Windows, entao o rmtree precisa remover o atributo antes de deletar.

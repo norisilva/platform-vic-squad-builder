@@ -6,7 +6,7 @@ status: corrigido
 descoberto_em: 2026-08-18
 corrigido_em: 2026-08-18
 arquivos_afetados:
-  - template/.claude/agents/agente-brad-reviewer-guardrails.md (linhas 4, 11 a 14, 49 a 61, 65 a 67, 80, 81 a 94)
+  - template/.claude/agents/agente-vic-reviewer-guardrails.md (linhas 4, 11 a 14, 49 a 61, 65 a 67, 80, 81 a 94)
   - template/.squad/integration/ADVISORS.yaml (campo binding_kind, preferencia por agent)
   - template/.squad/code_review/report/README.md (convencao de nome de arquivo por id do ledger)
 ---
@@ -52,7 +52,7 @@ existir id real, e o texto nunca diz que nome usar nesse meio tempo.
 Confirmado tambem que essa logica nunca rodou contra dado real, os seis
 `ADVISORS.yaml` do repositorio, template e as cinco squads instanciadas
 existentes, nao tem nenhuma capability com `binding` preenchido nem com
-`brad-reviewer` em `allowed_callers`.
+`vic-reviewer` em `allowed_callers`.
 
 ## Causa raiz
 
@@ -101,7 +101,7 @@ receber resposta sincrona de um humano dentro da propria execucao.
    resultado a propor no final, linhas 81 a 93, numa unica arvore de
    decisao explicita, para eliminar a leitura de que sao quatro casos
    quando na verdade sao dois conjuntos de quatro.
-6. Documentar explicitamente, em `agente-brad-reviewer-guardrails.md` e
+6. Documentar explicitamente, em `agente-vic-reviewer-guardrails.md` e
    em `ADVISORS.yaml`, que a leitura passiva do passo 1 e a forma de
    consulta valida hoje porque nenhum binding real existe ainda no
    repositorio, e nao uma decisao permanente de que a squad nunca
@@ -119,7 +119,7 @@ de venda do projeto, declarar que a squad nunca fala com agente
 externo derruba essa promessa.
 
 Escopo desta correcao, o lado de consumo, como
-`agente-brad-reviewer-guardrails` le o resultado de uma consulta,
+`agente-vic-reviewer-guardrails` le o resultado de uma consulta,
 sempre `Read` de um artefato ja materializado no caminho que `notes`
 referencia. Essa parte e forward compatible por construcao, nao
 importa se o artefato foi escrito a mao numa pasta de doutrina local
@@ -144,11 +144,11 @@ Registrar isso como item de backlog rastreado, nao deixar cair. Ver
 - Reler o arquivo revisado como se fosse o agente executando os dois
   cenarios deste documento, sem encontrar nenhum ponto onde falte
   instrucao concreta usando so o toolset declarado no frontmatter.
-- `guardrails-setup/SKILL.md` e `agente-brad-reviewer-guardrails.md`
+- `guardrails-setup/SKILL.md` e `agente-vic-reviewer-guardrails.md`
   concordam explicitamente sobre quem pergunta ao usuario e quando.
 - Pelo menos uma capability de exemplo em algum `ADVISORS.yaml` de
   fixture ou squad de teste com `binding` preenchido e
-  `brad-reviewer` em `allowed_callers`, para permitir testar o fluxo
+  `vic-reviewer` em `allowed_callers`, para permitir testar o fluxo
   real pelo menos uma vez, manual ou automatizado.
 - README de `.squad/code_review/report/` cobre explicitamente o nome de
   arquivo antes do id real existir.
@@ -165,7 +165,7 @@ Corrigido por reescrita de prosa nos tres arquivos afetados, sem
 mudanca de codigo Python, e validado por simulacao manual completa, os
 seis passos do plano em ordem.
 
-Passo 1, mecanismo de consulta definido. `agente-brad-reviewer-guardrails.md`
+Passo 1, mecanismo de consulta definido. `agente-vic-reviewer-guardrails.md`
 linhas 51 a 85 agora descrevem quatro ramos exaustivos e mutuamente
 exclusivos, capability ausente, binding nulo, binding preenchido sem
 decisao previa, binding preenchido com decisao previa. Consultar,
@@ -186,11 +186,11 @@ Passo 3, `guardrails-setup/SKILL.md` atualizado nos mesmos passos 4 a
 3 pro 5 no arquivo original, sem relacao com este SPEC mas trivial o
 bastante pra nao abrir unidade de trabalho separada.
 
-Passo 4, nome do report resolvido. `agente-brad-reviewer-guardrails.md`
+Passo 4, nome do report resolvido. `agente-vic-reviewer-guardrails.md`
 linhas 92 a 101 definem o nome temporario `PENDENTE-<slugs>.md`.
 `.squad/code_review/report/README.md` reescrito, cobre esse nome
 temporario, o momento da renomeacao pelo orquestrador, e deixa de
-escopar a pasta so pro `agente-brad-reviewer`, agora cobre os dois
+escopar a pasta so pro `agente-vic-reviewer`, agora cobre os dois
 agentes isolados do revisor.
 
 Passo 5, as duas tabelas fundidas. Os quatro ramos da secao de consulta,
@@ -200,7 +200,7 @@ numeracao" no texto, elimina a leitura de que existiam quatro casos
 soltos quando eram dois conjuntos de quatro.
 
 Passo 6, porta mantida aberta. Nota adicionada ao final da secao de
-consulta, `agente-brad-reviewer-guardrails.md` linhas 80 a 85, e ao
+consulta, `agente-vic-reviewer-guardrails.md` linhas 80 a 85, e ao
 comentario de `binding_kind` em `ADVISORS.yaml`, deixando explicito que
 a leitura passiva e o mecanismo de hoje, nao uma renuncia permanente a
 integracao ativa. Item de backlog rastreado em
@@ -209,13 +209,13 @@ integracao ativa. Item de backlog rastreado em
 ### Simulacao manual contra fixture real
 
 Nenhum `ADVISORS.yaml` do repositorio tinha capability com `binding`
-preenchido e `brad-reviewer` em `allowed_callers`, entao criei uma pra
+preenchido e `vic-reviewer` em `allowed_callers`, entao criei uma pra
 testar de verdade. Instanciei uma squad `java_backend` fresca em
 `scratch/audit_java_backend` a partir do template ja corrigido,
 `squad_validator.py` deu 8 verificacoes limpas depois. Adicionei a
 capability `java-archunit-modernidade` em
 `scratch/audit_java_backend/.squad/integration/ADVISORS.yaml`,
-`allowed_callers: [brad-reviewer]`, `binding` preenchido, `notes`
+`allowed_callers: [vic-reviewer]`, `binding` preenchido, `notes`
 apontando pra `.squad/integration/doutrina/java-archunit-modernidade.md`.
 YAML validado com `yaml.safe_load`, quatro capabilities carregadas
 sem erro.
@@ -250,7 +250,7 @@ Orquestrador relanca o agente com
 normalmente, registra a decisao recebida no `detalhe`. Relatorio final,
 ramo 1 da linha de ledger. Testei tambem a variante `deferir-global`,
 ramo 4 nao constroi aquela skill, relatorio final cai no ramo 2 da
-linha de ledger, tipo `decisao`, de e para `brad-reviewer`.
+linha de ledger, tipo `decisao`, de e para `vic-reviewer`.
 
 Nenhum dos quatro caminhos, incluindo a continuacao de segunda rodada,
 exigiu qualquer suposicao nao escrita no texto. Os dois achados

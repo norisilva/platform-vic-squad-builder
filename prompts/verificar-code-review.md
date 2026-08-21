@@ -1,6 +1,8 @@
 ---
 name: verificar-code-review
 description: Pedido de verificacao da pratica de code review de uma squad a partir dos reports em .squad/code_review/report
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Verificar Code Review

@@ -3,6 +3,7 @@ name: squad-entrevistador
 description: "Entrevista o time e produz os artefatos squad_config.json e squad_run.json validados. Nao instancia nada."
 tools: ['read', 'vscode', 'execute']
 infer: false
+model: opus
 ---
 
 # Squad Entrevistador

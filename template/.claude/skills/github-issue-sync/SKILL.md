@@ -1,12 +1,12 @@
 ---
 name: github-issue-sync
-description: Sincroniza itens do ROADMAP e tarefas do projeto como Issues no GitHub via gh CLI. Executa somente sob autoridade da persona brad-pm, dona exclusiva do Kanban.
+description: Sincroniza itens do ROADMAP e tarefas do projeto como Issues no GitHub via gh CLI. Executa somente sob autoridade da persona vic-pm, dona exclusiva do Kanban.
 ---
 
 # Sincronizacao de Issues no GitHub
 
-**Regra de autoridade.** Esta skill executa somente sob autoridade da Brad. Se
-brad-pm nao esta ativa na sessao e o usuario nao autorizou em nome dela, nao crie
+**Regra de autoridade.** Esta skill executa somente sob autoridade da Vic. Se
+vic-pm nao esta ativa na sessao e o usuario nao autorizou em nome dela, nao crie
 Issue e informe a Exclusividade Kanban.
 
 ## Processo
@@ -15,7 +15,7 @@ Issue e informe a Exclusividade Kanban.
    documentacao interna e em portugues.
 2. Use a CLI do GitHub com o repositorio explicito, mesmo que o nome da pasta local seja
    outro.
-   `gh issue create -R Bradsilva/ultimate-{{NOME_DO_PROJETO}}-ai -t "Titulo em ingles" -b "Descricao em ingles." -l "label"`
+   `gh issue create -R {{GITHUB_REPO_SLUG}} -t "Titulo em ingles" -b "Descricao em ingles." -l "label"`
 3. Label conforme a natureza. enhancement, bug ou task.
 4. Confirme a criacao devolvendo as URLs geradas.
 

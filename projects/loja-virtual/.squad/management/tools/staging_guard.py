@@ -21,14 +21,53 @@ Regras = list[tuple[str, frozenset[str]]]
 
 
 def _git(*argumentos: str) -> str:
-    resultado = subprocess.run(
-        ["git", *argumentos],
-        capture_output=True,
-        text=True,
-        cwd=RAIZ,
-        check=False,
-    )
+    try:
+        resultado = subprocess.run(
+            ["git", *argumentos],
+            capture_output=True,
+            text=True,
+            cwd=RAIZ,
+            check=False,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        # git ausente do PATH ou trancado, mesmo tratamento dos scripts
+        # irmaos, staged fica vazio em vez de estourar traceback cru.
+        return ""
     return resultado.stdout
+
+
+def caminhos_relativos_a_squad(linhas: list[str]) -> list[str]:
+    """Normaliza saida de git pra ficar relativa a raiz da squad, RAIZ.
+
+    git diff --cached --name-only sempre devolve caminho relativo ao
+    topo do repositorio git fisico, git rev-parse --show-toplevel,
+    nunca ao cwd da invocacao. Quando a squad e a propria raiz do
+    repositorio, os dois coincidem e nada muda. Quando a squad vive
+    aninhada, por exemplo dentro de um monorepo ou de um ambiente de
+    teste, sem `.git` proprio, o topo fisico fica acima de RAIZ e todo
+    caminho staged vem com um prefixo a mais que nunca bate com os
+    prefixos de DOMINIOS.yaml, SPEC-004.
+    """
+    topo_bruto = _git("rev-parse", "--show-toplevel").strip()
+    topo = Path(topo_bruto) if topo_bruto else RAIZ
+    try:
+        offset = RAIZ.resolve().relative_to(topo.resolve())
+    except ValueError:
+        offset = Path(".")
+    prefixo = "" if str(offset) == "." else str(offset).replace("\\", "/") + "/"
+
+    resultado: list[str] = []
+    for linha in linhas:
+        linha_norm = linha.replace("\\", "/")
+        if not prefixo:
+            resultado.append(linha_norm)
+        elif linha_norm.startswith(prefixo):
+            resultado.append(linha_norm[len(prefixo):])
+        # Caminho staged fora da arvore desta squad, outro projeto do
+        # mesmo monorepo, fica fora do mapa de dominios desta squad,
+        # ignorado aqui de proposito.
+    return resultado
 
 
 def em_merge() -> bool:
@@ -51,6 +90,8 @@ def carregar_regras() -> tuple[Regras | None, str | None]:
         return None, "pyyaml ausente, instale requirements-dev.txt"
     try:
         dados = yaml.safe_load(ARQUIVO_DOMINIOS.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as erro:
+        return None, f"DOMINIOS.yaml ilegivel, {erro}"
     except yaml.YAMLError as erro:
         return None, f"DOMINIOS.yaml invalido, {erro}"
     if not isinstance(dados, dict):
@@ -96,11 +137,14 @@ def ler_mensagem(argumentos: list[str]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     argumentos = sys.argv[1:] if argv is None else argv
-    staged = [
-        linha
-        for linha in _git("diff", "--cached", "--name-only").splitlines()
-        if linha.strip()
-    ]
+    # Console cp1252 do Windows nao imprime todo caractere que uma falha
+    # pode carregar. Saida degrada em vez de estourar, mesmo tratamento
+    # dos scripts irmaos.
+    reconfigurar = getattr(sys.stdout, "reconfigure", None)
+    if reconfigurar is not None:
+        reconfigurar(errors="replace")
+    brutos = [linha for linha in _git("diff", "--cached", "--name-only").splitlines() if linha.strip()]
+    staged = caminhos_relativos_a_squad(brutos)
     if not staged:
         return 0
 

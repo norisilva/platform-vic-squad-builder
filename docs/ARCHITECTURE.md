@@ -20,11 +20,11 @@ graph TD
         QS -->|qa_report.json| T
     end
     subgraph Produto["Camada Produto (template/.claude/skills/)"]
-        BIZ[brad-biz] -->|brd.json| PM[brad-pm]
-        PM --> ARCH[brad-arch]
-        ARCH --> DEV[brad-dev]
-        DEV --> REV[brad-reviewer]
-        DEV --> QA[brad-qa]
+        BIZ[vic-biz] -->|brd.json| PM[vic-pm]
+        PM --> ARCH[vic-arch]
+        ARCH --> DEV[vic-dev]
+        DEV --> REV[vic-reviewer]
+        DEV --> QA[vic-qa]
     end
     Fabrica -->|instanciacao| Produto
 ```
@@ -48,12 +48,12 @@ Detalhe de pode ler/escrever/executar/proibido por agente, [docs/AGENT_BOUNDARIE
 
 | Persona | Dominio exclusivo | Proibicao central |
 |---|---|---|
-| brad-biz | `.squad/planning/discovery/`, BRD | Decompor User Story, tocar ROADMAP.md ou Issue |
-| brad-pm | Backlog, ROADMAP, Issues | Escrever codigo de producao |
-| brad-arch | Decisao arquitetural, Catracas de Fase | Implementar feature em `src/` no lugar de brad-dev |
-| brad-dev | `src/`, `tests/`, TDD | Pular TDD |
-| brad-reviewer | Revisao de codigo, delega ao agente isolado `agente-brad-reviewer` | Escrever codigo de producao |
-| brad-qa | QA black-box, delega ao agente isolado `agente-brad-qa` | Ler `src/` da aplicacao |
+| vic-biz | `.squad/planning/discovery/`, BRD | Decompor User Story, tocar ROADMAP.md ou Issue |
+| vic-pm | Backlog, ROADMAP, Issues | Escrever codigo de producao |
+| vic-arch | Decisao arquitetural, Catracas de Fase | Implementar feature em `src/` no lugar de vic-dev |
+| vic-dev | `src/`, `tests/`, TDD | Pular TDD |
+| vic-reviewer | Revisao de codigo, delega ao agente isolado `agente-vic-reviewer` | Escrever codigo de producao |
+| vic-qa | QA black-box, delega ao agente isolado `agente-vic-qa` | Ler `src/` da aplicacao |
 
 Detalhe completo, [docs/AGENT_BOUNDARIES.md](AGENT_BOUNDARIES.md#personas-do-produto).
 
@@ -72,6 +72,6 @@ Duas camadas, dois protocolos de transito, nunca misturados, invariantes 3 e 4 a
 
 **Dentro da Fabrica**, artefato em disco, nunca conversa direta entre agentes. `squad-entrevistador` grava `squad_config.json` e `squad_run.json`, `squad-montador` le esses dois, nunca recebe contexto por mensagem. Mesmo padrao pra `reviewer_context.json`/`reviewer_report.json` e `qa_context.json`/`qa_report.json`. Cada agente sai do processo assim que grava seu artefato, o proximo agente so comeca quando o humano o invoca, nunca ha encadeamento automatico de agente pra agente.
 
-**Dentro de uma squad instanciada, camada Produto**, linha no ledger, `LEDGER.jsonl`. Handoff entre personas, brad-dev pra brad-reviewer por exemplo, e sempre uma linha nova, nunca mensagem direta nem arquivo de fila solto. Agente isolado, como `agente-brad-reviewer`, nunca escreve essa linha, so propoe no relatorio final, a skill lancadora, `brad-reviewer`, grava.
+**Dentro de uma squad instanciada, camada Produto**, linha no ledger, `LEDGER.jsonl`. Handoff entre personas, vic-dev pra vic-reviewer por exemplo, e sempre uma linha nova, nunca mensagem direta nem arquivo de fila solto. Agente isolado, como `agente-vic-reviewer`, nunca escreve essa linha, so propoe no relatorio final, a skill lancadora, `vic-reviewer`, grava.
 
 **Entre as duas camadas**, so instanciacao, unidirecional. A Fabrica escreve a squad inicial no disco, `squad-montador`, e depois disso nunca mais toca esse repositorio, toda operacao continua e da propria squad, camada Produto, sem volta pra Fabrica exceto quando o humano decide rodar `squad-reviewer-setup` ou `squad-qa-setup` de novo pra reforcar guardrails.

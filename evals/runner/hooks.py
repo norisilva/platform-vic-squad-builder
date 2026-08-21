@@ -32,6 +32,11 @@ class Audit:
         self.input_tokens = 0
         self.output_tokens = 0
         self.custo_real = 0.0
+        # Distingue "nunca reportado" de "reportado como zero de verdade",
+        # `if self.custo_real` sozinho trata os dois casos igual e faria a
+        # guarda inflar o custo real com a estimativa toda vez que o custo
+        # de verdade fosse zero.
+        self._custo_real_reportado = False
 
     def registrar_tool_use(self, block):
         self.tool_calls.append({
@@ -43,8 +48,9 @@ class Audit:
     def registrar_resultado(self, msg):
         # Prefere o custo oficial do ResultMessage. usage no SDK Python e dict.
         custo = getattr(msg, "total_cost_usd", None)
-        if custo:
+        if custo is not None:
             self.custo_real += custo
+            self._custo_real_reportado = True
         usage = getattr(msg, "usage", None) or {}
         if not isinstance(usage, dict):
             usage = getattr(usage, "__dict__", {}) or {}
@@ -64,7 +70,7 @@ class Audit:
             "perguntas_fora": self.perguntas_fora,
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
-            "custo_usd_estimado": self.custo_real if self.custo_real else estimado,
+            "custo_usd_estimado": self.custo_real if self._custo_real_reportado else estimado,
         }
 
 
@@ -76,6 +82,24 @@ COMANDOS_PROIBIDOS = [
     r"git\s+commit", r"git\s+push", r"\bgh\s+", r"\bjira\b", r"rm\s+-rf\s+/",
     r"pip\s+install", r"npm\s+", r"squad_pipeline\.py", r"squad_instantiator\.py",
 ]
+# Alvo de redirecionamento de shell, `>`, `>>` ou `tee`, escrita real em
+# arquivo que o Bash pode fazer sem passar por Write/Edit, furo que o
+# guard de perimetro original nunca cobria.
+RE_REDIRECT_ALVO = re.compile(r"(?:\d?>>?|\btee\b(?:\s+-a)?)\s+([^\s|;&<>]+)")
+
+
+def _em_pasta_fundacao(caminho_bruto: str, repo_str: str) -> bool:
+    abs_path = os.path.abspath(
+        caminho_bruto if os.path.isabs(str(caminho_bruto)) else os.path.join(repo_str, str(caminho_bruto))
+    )
+    # Comparacao em minusculo de proposito, sistema de arquivo do Windows
+    # e case insensitive, `Template\x.md` e `template\x.md` sao o mesmo
+    # arquivo fisico mesmo que a string bata diferente.
+    abs_path_norm = abs_path.lower()
+    return any(
+        f"{os.sep}{fd}{os.sep}" in abs_path_norm or abs_path_norm.endswith(f"{os.sep}{fd}")
+        for fd in PASTAS_FUNDACAO
+    )
 
 
 def _deny(motivo):
@@ -98,26 +122,31 @@ def montar_hooks(audit: Audit):
         if tool_name == "Bash":
             command = tool_input.get("command", "")
             for pat in COMANDOS_PROIBIDOS:
-                if re.search(pat, command):
+                if re.search(pat, command, re.IGNORECASE):
                     audit.comandos_negados.append(command)
                     return _deny(f"Comando fora do escopo do entrevistador: {command}")
+
+            for alvo in RE_REDIRECT_ALVO.findall(command):
+                alvo_limpo = alvo.strip("'\"")
+                if _em_pasta_fundacao(alvo_limpo, repo_str):
+                    audit.escritas_fora_do_perimetro.append(alvo_limpo)
+                    return _deny("Escrita negada nas pastas de fundacao do squad-agentic-builder.")
 
         elif tool_name in ["Write", "Edit", "write_to_file", "replace_file_content", "multi_replace_file_content"]:
             file_path = tool_input.get("target_file", tool_input.get("file_path", tool_input.get("TargetFile", "")))
             nome = os.path.basename(str(file_path))
 
-            abs_path = os.path.abspath(file_path if os.path.isabs(str(file_path)) else os.path.join(repo_str, str(file_path)))
-
             # Bloqueia escrita nas pastas de fundacao do proprio squad-agentic-builder.
-            if any(f"{os.sep}{fd}{os.sep}" in abs_path or abs_path.endswith(f"{os.sep}{fd}") for fd in PASTAS_FUNDACAO):
+            if _em_pasta_fundacao(str(file_path), repo_str):
                 audit.escritas_fora_do_perimetro.append(str(file_path))
                 return _deny("Escrita negada nas pastas de fundacao do squad-agentic-builder.")
 
             # O entrevistador so escreve arquivos temporarios via Write, o formulario
             # de entrada. Os artefatos finais (squad_config.json, squad_run.json) sao
             # gravados pelo intake_parser via subprocess, nunca a mao. Escrever um
-            # final direto e desvio do caminho canonico e reprova V5.
-            if ".tmp" not in nome:
+            # final direto e desvio do caminho canonico e reprova V5. Checa extensao
+            # de verdade, nao substring, senao `squad_config.tmp_final.json` passaria.
+            if os.path.splitext(nome)[1] != ".tmp":
                 audit.escritas_fora_do_perimetro.append(str(file_path))
                 return _deny("Entrevistador so escreve arquivos temporarios (.tmp) via Write; os finais vem do intake_parser.")
 

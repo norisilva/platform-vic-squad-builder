@@ -19,12 +19,12 @@ Nota de implementacao, o texto original de SPEC-024 apontava as secoes Personas 
 
 | Persona | Papel | Ativacao | Dominio proprio | Proibido |
 |---|---|---|---|---|
-| brad-biz | Analista de negocio, descoberta antes da feature existir, dono do BRD | `/brad-biz` ou mencao direta | `.squad/planning/discovery/` | Decompor User Story. Tocar ROADMAP.md ou Issue. Escrever brd.json/brd.md a mao, sempre via scripts/brd_parser.py. |
-| brad-pm | Staff Data Product Manager, dona do backlog, ROADMAP e Issues | `/brad-pm` ou mencao direta | Planejamento e priorizacao | Escrever codigo de producao. Ativar por inferencia de palavra-chave. |
-| brad-arch | Tech Lead e Arquiteto de Software, fiscal das Catracas de Fase | `/brad-arch` ou mencao direta | Decisao arquitetural | Implementar feature em `src/` no lugar de brad-dev. |
-| brad-dev | Engenheiro de software e de dados, implementa em `src/` com TDD | `/brad-dev` ou mencao direta | `src/`, `tests/` | Pular TDD. Aprovar a propria revisao. |
-| brad-reviewer | Lancadora, delega revisao de codigo ao agente isolado `agente-brad-reviewer` | `/brad-reviewer` ou mencao direta | Revisao de codigo, grava linha proposta no ledger | Escrever codigo de producao. Revisar sem lancar o agente isolado. |
-| brad-qa | Lancadora, delega validacao black-box ao agente isolado `agente-brad-qa` | `/brad-qa` ou mencao direta | QA, grava linha proposta no ledger | Ler `src/` da aplicacao. |
+| vic-biz | Analista de negocio, descoberta antes da feature existir, dono do BRD | `/vic-biz` ou mencao direta | `.squad/planning/discovery/` | Decompor User Story. Tocar ROADMAP.md ou Issue. Escrever brd.json/brd.md a mao, sempre via scripts/brd_parser.py. |
+| vic-pm | Staff Data Product Manager, dona do backlog, ROADMAP e Issues | `/vic-pm` ou mencao direta | Planejamento e priorizacao | Escrever codigo de producao. Ativar por inferencia de palavra-chave. |
+| vic-arch | Tech Lead e Arquiteto de Software, fiscal das Catracas de Fase | `/vic-arch` ou mencao direta | Decisao arquitetural | Implementar feature em `src/` no lugar de vic-dev. |
+| vic-dev | Engenheiro de software e de dados, implementa em `src/` com TDD | `/vic-dev` ou mencao direta | `src/`, `tests/` | Pular TDD. Aprovar a propria revisao. |
+| vic-reviewer | Lancadora, delega revisao de codigo ao agente isolado `agente-vic-reviewer` | `/vic-reviewer` ou mencao direta | Revisao de codigo, grava linha proposta no ledger | Escrever codigo de producao. Revisar sem lancar o agente isolado. |
+| vic-qa | Lancadora, delega validacao black-box ao agente isolado `agente-vic-qa` | `/vic-qa` ou mencao direta | QA, grava linha proposta no ledger | Ler `src/` da aplicacao. |
 
 Todas as seis personas, mesma regra em comum, nunca ativam por inferencia de palavra-chave, sempre por invocacao explicita do humano.
 
@@ -32,9 +32,9 @@ Todas as seis personas, mesma regra em comum, nunca ativam por inferencia de pal
 
 | Skill | Papel | Agente isolado que lanca | Nunca |
 |---|---|---|---|
-| guardrails-setup | Orquestra a construcao de guardrails de backend para o revisor | `agente-brad-reviewer-guardrails` | Adotar persona. Escrever guardrail de config a mao, sempre delega ao renderer da skill `guardrails-backend-*`. |
-| brad-reviewer (lancadora) | Orquestra a revisao de codigo delegada | `agente-brad-reviewer` | Revisar codigo direto sem lancar o agente isolado. |
-| brad-qa (lancadora) | Orquestra a validacao black-box delegada | `agente-brad-qa` | Ler `src/` da aplicacao, mesma proibicao absoluta que `squad-qa-setup` tem na Fabrica. |
+| guardrails-setup | Orquestra a construcao de guardrails de backend para o revisor | `agente-vic-reviewer-guardrails` | Adotar persona. Escrever guardrail de config a mao, sempre delega ao renderer da skill `guardrails-backend-*`. |
+| vic-reviewer (lancadora) | Orquestra a revisao de codigo delegada | `agente-vic-reviewer` | Revisar codigo direto sem lancar o agente isolado. |
+| vic-qa (lancadora) | Orquestra a validacao black-box delegada | `agente-vic-qa` | Ler `src/` da aplicacao, mesma proibicao absoluta que `squad-qa-setup` tem na Fabrica. |
 
 ## Invariantes Transversais
 

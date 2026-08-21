@@ -6,6 +6,8 @@ description: Preselecao de especialistas globais para uma squad em montagem.
   blocos, exclui contradicoes e produz entradas justificadas para o registro
   de advisors. Usar sob direcao do squad-agentic-builder ou por invocacao
   explicita.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # squad-preselecao

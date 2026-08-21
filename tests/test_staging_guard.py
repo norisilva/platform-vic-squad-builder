@@ -20,9 +20,9 @@ SCRIPT = (
 DOMINIOS_YAML = """\
 dominios:
   - caminho: "src/"
-    dono: brad-dev
+    dono: vic-dev
   - caminho: ".squad/code_review/"
-    dono: brad-reviewer
+    dono: vic-reviewer
 """
 
 

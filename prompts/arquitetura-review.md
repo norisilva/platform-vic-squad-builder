@@ -1,6 +1,8 @@
 ---
 name: arquitetura-review
 description: Pedido de revisao do desenho de uma squad, dominios, advisors e convivencia com a camada global
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Arquitetura Review

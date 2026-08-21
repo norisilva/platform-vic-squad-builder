@@ -1,6 +1,8 @@
 ---
 name: metricas-executivas
 description: Pedido de relatorio executivo de progresso, riscos e divida tecnica a partir dos artefatos de gestao da squad
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Metricas Executivas

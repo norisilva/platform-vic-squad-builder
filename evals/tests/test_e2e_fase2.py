@@ -72,3 +72,21 @@ def test_fase2_sem_run_file_reprova_pipeline_e_v8():
     from evals.runner.verifiers import V4_pipeline, V8_run_file
     assert V4_pipeline({})["pass"] is False
     assert V8_run_file(None, Path("C:/x"))["pass"] is False
+
+
+def test_executar_pipeline_run_file_inexistente_nao_lanca():
+    # driver.executar_pipeline captura excecao de leitura em vez de
+    # deixar o harness inteiro quebrar por um run_file ausente.
+    run_path = REPO_ROOT / "arquivo_de_run_que_nao_existe_de_verdade.json"
+    resultado = driver.executar_pipeline(run_path, Path(tempfile.mkdtemp()) / "sandbox", sync="off")
+    assert resultado["ok"] is False
+    assert resultado["returncode"] == 1
+    assert "ilegivel" in resultado["stderr"]
+
+
+def test_executar_pipeline_json_invalido_nao_lanca(tmp_path):
+    run_path = tmp_path / "squad_run_invalido.json"
+    run_path.write_text("isto nao fecha json", encoding="utf-8")
+    resultado = driver.executar_pipeline(run_path, tmp_path / "sandbox", sync="off")
+    assert resultado["ok"] is False
+    assert "ilegivel" in resultado["stderr"]

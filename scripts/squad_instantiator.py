@@ -70,7 +70,8 @@ def main():
     print(f"Copiando de {template_dir} para {target_dir}...")
     
     arquivos_copiados = []
-    
+    erros_permissao = []
+
     def ignore_files(dir_path, contents):
         # Ignora lixo de python compilado e git
         return [c for c in contents if c == "__pycache__" or c.endswith(".pyc") or c == ".git"]
@@ -100,8 +101,7 @@ def main():
 
     print("Substituindo variaveis...")
     count = 0
-    erros_permissao = []
-    
+
     for path in arquivos_copiados:
         if path.endswith((".pyc", ".png", ".jpg", ".exe", ".dll", ".zip")):
             continue
@@ -153,6 +153,7 @@ def main():
     # Pos check: Procura por tokens orfaos Handlebars
     regex_orfaos = re.compile(r"\{\{[A-Z_0-9]+\}\}")
     achados = 0
+    arquivos_nao_verificados = []
     for path in arquivos_copiados:
         if not path.endswith((".pyc", ".png", ".exe", ".zip")):
             try:
@@ -162,8 +163,16 @@ def main():
                     if matches:
                         print(f"AVISO: Tokens remanescentes encontrados em {path}: {set(matches)}", file=sys.stderr)
                         achados += len(matches)
-            except Exception:
-                pass
+            except (UnicodeDecodeError, PermissionError, OSError):
+                # Arquivo binario, ilegivel ou bloqueado, nunca verificado de
+                # verdade, registrado em vez de tratado como aprovado em
+                # silencio, a falha de leitura nao prova ausencia de token.
+                arquivos_nao_verificados.append(path)
+
+    if arquivos_nao_verificados:
+        print("\nAVISO: os arquivos abaixo nao puderam ser lidos na checagem de token orfao, confirme manualmente:", file=sys.stderr)
+        for e in arquivos_nao_verificados:
+            print(f" - {e}", file=sys.stderr)
 
     if achados > 0:
         print(f"\nERRO: {achados} ocorrencias de tokens orfaos encontradas. O template base ou o config JSON estao furados. Instanciacao abortada para proteger a integridade.", file=sys.stderr)

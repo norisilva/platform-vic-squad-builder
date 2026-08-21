@@ -1,6 +1,8 @@
 ---
 name: guardrails-backend-construtor
-description: Skill geral de construcao de guardrails de backend para o revisor. Define o metodo comum que todas as skills guardrails-backend-* especializadas seguem, destino dos artefatos, atualizacao do catalogo, handoff de integracao e regra de conflito com a camada global. Escopo atual e java_backend. Usar sob direcao do agente-brad-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+description: Skill geral de construcao de guardrails de backend para o revisor. Define o metodo comum que todas as skills guardrails-backend-* especializadas seguem, destino dos artefatos, atualizacao do catalogo, handoff de integracao e regra de conflito com a camada global. Escopo atual e java_backend. Usar sob direcao do agente-vic-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Construtor de Guardrails de Backend, Metodo Geral
@@ -24,9 +26,9 @@ Construir guardrails e transformar convencao em verificacao mecanica. O produto 
 3. Duas categorias de artefato, nunca confunda uma pela outra.
    - Config ou script que o build so referencia, checkstyle, pmd, spotbugs, comentarios, a metade checkstyle-naming da nomenclatura. Fica em `.squad/code_review/guardrails/<ferramenta>/`, dominio da propria squad, o build aponta pra la via `configLocation` ou similar, ou o script e chamado com `--src`. Nunca precisa entrar em `src/` da aplicacao.
    - Classe de teste ArchUnit de verdade, java, geral, springboot, e a metade ArchUnit da nomenclatura. Maven e Gradle so descobrem e rodam teste que estiver dentro do proprio modulo, em `src/test/java/<pacote>/`, nao existe flag de build que aponte para um teste fora dali. O renderer dessas skills exige `--module-root`, a raiz do modulo onde fica o `pom.xml` ou `build.gradle`, e calcula sozinho o caminho final, nunca escreva esse `.java` em `.squad/`, la ele nunca seria compilado nem executado. Squad com mais de um microservico roda o renderer uma vez por modulo, cada um com seu `--module-root` e seu `base_package`.
-   Escrever dentro do modulo da aplicacao e excecao ao dominio `.squad/code_review/` do revisor. A excecao existe porque fica registrada, todo caminho tocado fora de `.squad/code_review/` entra no campo `caminhos` da linha de handoff para `brad-dev`, nunca em silencio, e porque o hook `commit-msg` instalado pela pipeline, `staging_guard.py`, reprova sem o marcador `[handoff]` sempre que o commit stagear os dois dominios juntos. Se o commit vier separado por dominio, disciplina normal desta squad, o hook nao ve o cruzamento naquele momento, quem fecha o circulo continua sendo o campo `caminhos` do ledger, nao o hook sozinho.
+   Escrever dentro do modulo da aplicacao e excecao ao dominio `.squad/code_review/` do revisor. A excecao existe porque fica registrada, todo caminho tocado fora de `.squad/code_review/` entra no campo `caminhos` da linha de handoff para `vic-dev`, nunca em silencio, e porque o hook `commit-msg` instalado pela pipeline, `staging_guard.py`, reprova sem o marcador `[handoff]` sempre que o commit stagear os dois dominios juntos. Se o commit vier separado por dominio, disciplina normal desta squad, o hook nao ve o cruzamento naquele momento, quem fecha o circulo continua sendo o campo `caminhos` do ledger, nao o hook sozinho.
 4. Atualize `.squad/code_review/CATALOGO_GUARDRAILS.yaml` sob a chave `java_backend`. O arquivo e lido por `guardrails_extractor.py` com parser proprio de duas camadas, sem suporte a YAML aninhado, listas dentro de campo ou valor multilinha. Cada entrada e estritamente plana, `titulo`, `descricao`, `persona` e `prioridade`, cada um string de uma linha so, sem quebra, sem aspas desbalanceadas. Fugir desse formato quebra a extracao de cards de toda a squad, nao so desta execucao.
-5. A integracao no build ou CI e do brad-dev. Proponha a linha de ledger com o handoff, o revisor nao edita build nem pipeline.
+5. A integracao no build ou CI e do vic-dev. Proponha a linha de ledger com o handoff, o revisor nao edita build nem pipeline.
 6. Grave o report da execucao em `.squad/code_review/report/` conforme o README da pasta.
 7. Toda regra construida precisa de criterio de falha objetivo. Regra que depende de julgamento humano nao e guardrail, e item de revisao.
 
@@ -42,7 +44,7 @@ especialistas durante a montagem da squad.
 Antes de construir qualquer guardrail desta familia, leia
 `.squad/integration/ADVISORS.yaml` e procure capability cujo
 `consult_when` cubra o tema em execucao e cujo `allowed_callers` inclua
-`brad-reviewer`.
+`vic-reviewer`.
 
 - Capability ausente para o tema, prossiga normalmente, nao ha o que
   consultar.
@@ -58,7 +60,7 @@ Antes de construir qualquer guardrail desta familia, leia
   orientacao global, ela existe porque a squad ja decidiu, na entrevista,
   que este tema merece padronizacao corporativa, mas a decisao final e
   sempre do usuario, nunca automatica.
-- O parecer do advisor e insumo, nunca autoridade. `brad-reviewer` decide
+- O parecer do advisor e insumo, nunca autoridade. `vic-reviewer` decide
   e assina. Cite a capability consultada no campo `detalhe` da linha de
   ledger, o advisor nunca aparece como `de` ou `para`, virar dono de
   handoff e desvio catalogado.

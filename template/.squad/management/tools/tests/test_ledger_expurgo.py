@@ -14,7 +14,7 @@ from typing import Any
 import ledger_expurgo as le
 import ledger_validator as lv
 
-ATORES = {"brad-arch", "squad", "humano"}
+ATORES = {"vic-arch", "squad", "humano"}
 
 
 def linha(**sobrescritas: Any) -> dict[str, Any]:
@@ -22,7 +22,7 @@ def linha(**sobrescritas: Any) -> dict[str, Any]:
         "id": "SQ-001",
         "tipo": "decisao",
         "status": "fechado",
-        "de": "brad-arch",
+        "de": "vic-arch",
         "para": "squad",
         "data": "2026-08-10",
         "titulo": "Linha de teste",

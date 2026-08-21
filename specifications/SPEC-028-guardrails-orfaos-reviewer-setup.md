@@ -30,7 +30,7 @@ Posterior", tinha deixado algum caso irmao sem ser pego.
 `template/.claude/skills/guardrails-backend-comentarios/` existem
 completas, `SKILL.md` com secao Artefatos, renderer real em
 `scripts/render_*.py`, templates prontos. As duas ja aparecem em
-`CATALOGO_GUARDRAILS.yaml` sob `java_backend`, persona `brad-reviewer`,
+`CATALOGO_GUARDRAILS.yaml` sob `java_backend`, persona `vic-reviewer`,
 prioridade `P1`. Nenhuma das duas aparecia em `RENDERERS` de
 `scripts/squad_reviewer_setup.py`, so seis entradas, `spotbugs`,
 `checkstyle`, `pmd`, `archunit-geral`, `archunit-java`,

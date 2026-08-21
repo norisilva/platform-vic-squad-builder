@@ -1,6 +1,8 @@
 ---
 name: montar-squad
 description: Frase de invocacao do agente squad-montador para iniciar a construcao da squad apos a entrevista
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Montar Squad

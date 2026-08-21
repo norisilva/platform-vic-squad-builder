@@ -93,7 +93,7 @@ def test_qa_setup_k6_instala_de_verdade():
         context_path.write_text(json.dumps({
             "squad_root": str(target_dir),
             "tipo_projeto": "java_backend",
-            "guardrails_qa_selecionados": ["k6"],
+            "guardrails_qa_selecionados": ["k6_load_test"],
             "contexto_infra": {"base_url": "http://localhost:8080", "ambiente_alvo": "staging", "vus": 15},
         }), encoding="utf-8")
 
@@ -104,7 +104,7 @@ def test_qa_setup_k6_instala_de_verdade():
 
         report = json.loads(report_path.read_text(encoding="utf-8"))
         assert report["status"] == "ok"
-        assert report["guardrails_instalados"] == ["k6"]
+        assert report["guardrails_instalados"] == ["k6_load_test"]
         assert report["guardrails_ignorados"] == []
 
         k6_script = target_dir / ".squad" / "qa" / "guardrails" / "k6" / "k6-script.js"
@@ -123,7 +123,7 @@ def test_qa_setup_playwright_ainda_nao_implementado_vai_para_ignorados():
         context_path.write_text(json.dumps({
             "squad_root": str(target_dir),
             "tipo_projeto": "frontend",
-            "guardrails_qa_selecionados": ["playwright"],
+            "guardrails_qa_selecionados": ["playwright_e2e"],
         }), encoding="utf-8")
 
         report_path = Path(temp_dir) / "qa_report.json"
@@ -133,7 +133,7 @@ def test_qa_setup_playwright_ainda_nao_implementado_vai_para_ignorados():
 
         report = json.loads(report_path.read_text(encoding="utf-8"))
         assert report["status"] == "falhou"
-        assert report["guardrails_ignorados"] == ["playwright"]
+        assert report["guardrails_ignorados"] == ["playwright_e2e"]
         assert "ainda nao implementado" in report["erros"][0]
 
 
@@ -151,7 +151,7 @@ def test_qa_setup_selecao_mista_status_ok_mas_ignorado_visivel_no_relatorio():
         context_path.write_text(json.dumps({
             "squad_root": str(target_dir),
             "tipo_projeto": "java_backend",
-            "guardrails_qa_selecionados": ["k6", "playwright"],
+            "guardrails_qa_selecionados": ["k6_load_test", "playwright_e2e"],
             "contexto_infra": {"base_url": "http://localhost:8080", "ambiente_alvo": "staging", "vus": 15},
         }), encoding="utf-8")
 
@@ -162,8 +162,8 @@ def test_qa_setup_selecao_mista_status_ok_mas_ignorado_visivel_no_relatorio():
 
         report = json.loads(report_path.read_text(encoding="utf-8"))
         assert report["status"] == "ok"
-        assert report["guardrails_instalados"] == ["k6"]
-        assert report["guardrails_ignorados"] == ["playwright"]
+        assert report["guardrails_instalados"] == ["k6_load_test"]
+        assert report["guardrails_ignorados"] == ["playwright_e2e"]
         assert any("ainda nao implementado" in erro for erro in report["erros"])
 
         k6_script = target_dir / ".squad" / "qa" / "guardrails" / "k6" / "k6-script.js"

@@ -10,9 +10,11 @@ Uso:
     python scripts/phase_gate_validator.py
 """
 
-import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import specs_lookup  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SPECS_DIR = REPO_ROOT / "specifications"
@@ -32,12 +34,13 @@ ARQUIVOS_PERMITIDOS_MENCIONAR = {
 
 
 def status_da_spec(spec_id: str) -> str | None:
-    candidatos = list(SPECS_DIR.glob(f"{spec_id}-*.md"))
-    if not candidatos:
-        return None
-    texto = candidatos[0].read_text(encoding="utf-8")
-    m = re.search(r"^status:\s*(.+)$", texto, re.MULTILINE)
-    return m.group(1).strip() if m else None
+    """Delega pra specs_lookup, que ja enxerga specifications/historico/.
+
+    specs_expurgo.py pode ja ter movido a SPEC pra la, SPEC-029, a catraca
+    ainda precisa achar o status dela pra nao quebrar so porque a SPEC
+    saiu do caminho padrao de leitura.
+    """
+    return specs_lookup.status_da_spec(SPECS_DIR, spec_id)
 
 
 def sem_referencia_viva_a_squad_operador():

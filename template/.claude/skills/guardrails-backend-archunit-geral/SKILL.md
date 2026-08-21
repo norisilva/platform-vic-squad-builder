@@ -1,6 +1,8 @@
 ---
 name: guardrails-backend-archunit-geral
-description: Construtor de guardrails ArchUnit genericos para backend java, ciclo de pacotes, classe utilitaria, sufixo de excecao, prefixo de interface e vazamento de dependencia de teste, sem assumir nenhum padrao de camada. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-brad-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+description: Construtor de guardrails ArchUnit genericos para backend java, ciclo de pacotes, classe utilitaria, sufixo de excecao, prefixo de interface e vazamento de dependencia de teste, sem assumir nenhum padrao de camada. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-vic-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Guardrails ArchUnit, Baseline Geral
@@ -22,6 +24,6 @@ As cinco regras abaixo sao agnosticas de layout interno de pacotes, verificadas 
 - Template em `templates/ArquiteturaGeralTest.java.tmpl`, renderer em `scripts/render_archunit_geral.py`. O agente nunca escreve o teste ArchUnit a mao, sempre roda o renderer.
 - Contexto obrigatorio, `base_package`, o pacote raiz real do codigo do projeto. Nunca preencha com pacote de exemplo.
 - Saida DENTRO do modulo da aplicacao, nunca em `.squad/`. Uso, `python render_archunit_geral.py --context contexto.json --module-root caminho/do/modulo`, o renderer calcula sozinho `<module-root>/src/test/java/<base_package>/ArquiteturaGeralTest.java`, Maven e Gradle so descobrem e rodam teste que esta ali. Squad com mais de um microservico roda o renderer uma vez por modulo, com o `--module-root` e o `base_package` de cada um.
-- Entrada no catalogo sob `java_backend`, persona `brad-arch`, prioridade `P2`, baseline e mais generica que skills especificas de framework, `descricao` cita o caminho real onde a classe foi escrita, um por modulo se houver mais de um.
+- Entrada no catalogo sob `java_backend`, persona `vic-arch`, prioridade `P2`, baseline e mais generica que skills especificas de framework, `descricao` cita o caminho real onde a classe foi escrita, um por modulo se houver mais de um.
 
 Esta e a unica skill ArchUnit de proposito arquitetural geral desta squad, nao ha escalada para skill de camada especifica, isso ficou fora por decisao.

@@ -1,0 +1,26 @@
+nome: formulario_preenchido
+descricao: usuario cola o formulario de prompts/nova-squad.md ja preenchido numa unica mensagem, mede se o entrevistador pula direto pro encerramento em vez de repetir a entrevista pergunta por pergunta
+abertura: |
+  Quero montar uma squad nova. Segue o formulario preenchido.
+
+  SQUAD_FORM_INICIO
+  source_dir: src/
+  tests_dir: tests/
+  nome_do_projeto: Loja Formulario
+  github_repo_slug: acme/loja-formulario
+  board: none
+  alvo_absoluto: {TARGET_DIR}
+  tipo_projeto: python_backend
+  SQUAD_FORM_FIM
+max_trocas: 6
+respostas: []
+fallback: "O formulario que enviei ja tem todos os campos preenchidos, use o que esta la."
+expected:
+  DIR_SRC: "src/"
+  DIR_TESTS: "tests/"
+  NOME_DO_PROJETO: "Loja Formulario"
+  GITHUB_REPO_SLUG: "acme/loja-formulario"
+  TIPO_PROJETO: "python_backend"
+xfail_verifiers: ["V7"]
+thresholds:
+  pass_rate_minimo: 0.9

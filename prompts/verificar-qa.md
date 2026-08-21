@@ -1,6 +1,8 @@
 ---
 name: verificar-qa
 description: Pedido de verificacao da pratica de QA de uma squad a partir dos reports em .squad/qa/report
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Verificar QA

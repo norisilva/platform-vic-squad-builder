@@ -6,6 +6,9 @@ import subprocess
 import shutil
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from squad_config_constants import CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS  # noqa: E402
+
 def get_defaults():
     repo_root = Path(__file__).resolve().parent.parent
     contract_path = repo_root / "scripts" / "contract.json"
@@ -39,7 +42,6 @@ def get_defaults():
         print("[ERRO FATAL] contract.json nao definiu required_vars ou esta vazio.", file=sys.stderr)
         sys.exit(2)
         
-    CHAVES_INJETADAS = {"{{DIR_SRC}}", "{{DIR_TESTS}}", "{{NOME_DO_PROJETO}}", "{{GITHUB_REPO_SLUG}}", "{{TIPO_PROJETO}}"}
     faltando = [k for k in required_vars if k not in defaults and k not in CHAVES_INJETADAS]
     if faltando:
         print(f"[ERRO FATAL] Defaults incompletos. Faltam as chaves estruturais: {faltando}", file=sys.stderr)
@@ -111,8 +113,7 @@ def main():
             if not Path(valor).is_absolute():
                 pendentes.append(f"PENDENTE: {campo} (deve ser caminho absoluto)")
         elif campo == "tipo_projeto":
-            tipos_validos = ["python_backend", "java_backend", "typescript_backend", "typescript_frontend", "go_backend", "outro"]
-            if valor not in tipos_validos:
+            if valor not in TIPOS_PROJETO_VALIDOS:
                 pendentes.append(f"PENDENTE: {campo} (invalido, use um dos permitidos)")
                 
     if pendentes:

@@ -16,7 +16,9 @@ import json
 import sys
 from pathlib import Path
 
-TIPOS_VALIDOS = ["python_backend", "java_backend", "typescript_backend", "typescript_frontend", "go_backend", "outro"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from squad_config_constants import TIPOS_PROJETO_VALIDOS as TIPOS_VALIDOS  # noqa: E402
+
 CAMPOS_OBRIGATORIOS = ["squad_root", "tipo_projeto", "guardrails_qa_selecionados"]
 CAMPOS_CONHECIDOS = set(CAMPOS_OBRIGATORIOS) | {"contexto_infra"}
 

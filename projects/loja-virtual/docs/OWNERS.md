@@ -6,8 +6,8 @@ A autoridade e a aprovacao para cada secao seguem a seguinte matriz, garantida e
 
 | Pasta | Proposito | Dono |
 |---|---|---|
-| `docs/architecture/` | Documentacao tecnica profunda, diagramas, arquitetura global | `brad-arch` |
-| `docs/features/` | Contratos funcionais (SDA/SDD), requisitos, epicos | `brad-pm` |
-| `docs/guides/` | Tutoriais, manuais operacionais, instalacao para o usuario final | `brad-qa` |
+| `docs/architecture/` | Documentacao tecnica profunda, diagramas, arquitetura global | `vic-arch` |
+| `docs/features/` | Contratos funcionais (SDA/SDD), requisitos, epicos | `vic-pm` |
+| `docs/guides/` | Tutoriais, manuais operacionais, instalacao para o usuario final | `vic-qa` |
 
 > *Modificacoes estruturais no comportamento desta autoridade devem primeiro ser debatidas na ADR-001*.

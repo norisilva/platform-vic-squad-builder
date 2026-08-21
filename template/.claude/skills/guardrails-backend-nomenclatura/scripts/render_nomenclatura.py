@@ -31,6 +31,7 @@ from guardrail_render_common import (  # noqa: E402
     carregar_contexto,
     escrever_saida,
     exigir_chaves,
+    mesclar_com_defaults,
     renderizar,
 )
 
@@ -59,19 +60,26 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        contexto = DEFAULTS | carregar_contexto(args.context)
+        contexto = mesclar_com_defaults(DEFAULTS, carregar_contexto(args.context))
         exigir_chaves(contexto, OBRIGATORIAS)
 
         if not ARCHUNIT_TEMPLATE.is_file():
             raise GuardrailRenderError(f"template nao encontrado, {ARCHUNIT_TEMPLATE}")
-        raiz_relativa = args.test_source_root or contexto.get("test_source_root", "src/test/java")
-        destino_java = caminho_fonte_java(args.module_root, contexto["base_package"], "NomenclaturaTest", raiz_relativa)
-        escrever_saida(destino_java, renderizar(ARCHUNIT_TEMPLATE.read_text(encoding="utf-8"), contexto))
-
         if not CHECKSTYLE_TEMPLATE.is_file():
             raise GuardrailRenderError(f"template nao encontrado, {CHECKSTYLE_TEMPLATE}")
+
+        raiz_relativa = args.test_source_root or contexto.get("test_source_root", "src/test/java")
+        destino_java = caminho_fonte_java(args.module_root, contexto["base_package"], "NomenclaturaTest", raiz_relativa)
         destino_checkstyle = args.out_dir / "checkstyle-naming.xml"
-        escrever_saida(destino_checkstyle, renderizar(CHECKSTYLE_TEMPLATE.read_text(encoding="utf-8"), contexto))
+
+        # Os dois artefatos sao renderizados antes de qualquer escrita
+        # comecar, pra nunca sobrar NomenclaturaTest.java sozinho no disco
+        # se checkstyle-naming.xml falhar depois.
+        conteudo_java = renderizar(ARCHUNIT_TEMPLATE.read_text(encoding="utf-8"), contexto)
+        conteudo_checkstyle = renderizar(CHECKSTYLE_TEMPLATE.read_text(encoding="utf-8"), contexto)
+
+        escrever_saida(destino_java, conteudo_java)
+        escrever_saida(destino_checkstyle, conteudo_checkstyle)
     except GuardrailRenderError as erro:
         print(f"[ERRO] {erro}", file=sys.stderr)
         return 1

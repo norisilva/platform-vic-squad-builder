@@ -20,5 +20,5 @@ Deixar a pasta `template/` (copiada originalmente do `ultimate-apex-ia`) complet
 
 ## Regras de Refatoracao
 - **Marcadores**: Use chaves duplas para variaveis (ex: `{{DOMINIO_PRINCIPAL}}`).
-- **Nomes Institucionais ("Brad")**: A padronizacao das personas usara o prefixo "brad" em todas as instancias (ex: `agente-brad-qa.md`, pasta `brad-qa`, etc), em alusao ao nome da empresa, removendo qualquer nome proprio como "leo" ou "gabriel".
+- **Nomes Institucionais ("Vic")**: A padronizacao das personas usa o prefixo "vic" em todas as instancias (ex: `agente-vic-qa.md`, pasta `vic-qa`, etc), removendo qualquer nome proprio como "leo" ou "gabriel". O prefixo anterior era "brad", em alusao ao nome de uma empresa real, e foi trocado em 2026-08-19 por risco de marca registrada ao publicar este repositorio como codigo aberto. "Vic" deriva de "Vika", termo que remete a turno, revezamento e esforco cooperativo em equipe, sem vinculo com nenhuma marca. Qualquer sessao ou agente que ainda tenha este documento em cache deve tratar "brad" como nome descontinuado, nao recria-lo em nenhuma instancia nova.
 - Nenhum conhecimento externo deve sobreviver nos arquivos `.md` das skills.

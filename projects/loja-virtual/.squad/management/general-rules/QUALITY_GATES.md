@@ -6,7 +6,7 @@ Documento normativo de qualidade corporativa.
 |---|---|
 | Versao | 2.1 |
 | Data | 17/08/2026 |
-| Donos | Arquitetura (`brad-arch`), Revisor (`brad-reviewer`) |
+| Donos | Arquitetura (`vic-arch`), Revisor (`vic-reviewer`) |
 | Escopo | Toda PR/Issue de implementacao deste repositorio |
 
 ---
@@ -20,7 +20,7 @@ Documento normativo de qualidade corporativa.
 ---
 
 ## 2. Gate 1 -- Viabilidade Tecnica (Backlog -> Refinamento)
-**Dono:** `brad-arch`
+**Dono:** `vic-arch`
 
 - [ ] Arquitetura alvo baseada exclusivamente em fontes de dados/APIs oficiais e aprovadas.
 - [ ] Sem quebras na topologia atual de implantacao (ex: exigencia injustificada de novos brokers ou servicos em background).
@@ -31,7 +31,7 @@ Documento normativo de qualidade corporativa.
 ---
 
 ## 3. Gate 2 -- Definition of Ready (Refinamento -> In Progress)
-**Dono:** `brad-arch`
+**Dono:** `vic-arch`
 
 - [ ] SDD e SDA redigidos no diretorio `docs/features/`.
 - [ ] Contratos de interface exatos documentados (ex: OpenAPI, Protobuf, JSON schema).
@@ -42,7 +42,7 @@ Documento normativo de qualidade corporativa.
 ---
 
 ## 4. Gate 3 -- Definition of Done (In Progress -> Code Review)
-**Dono:** `brad-arch`
+**Dono:** `vic-arch`
 
 - [ ] **Testes**: Suite de CI (`pytest`, `JUnit`, `jest`, etc) rodando e aprovada para os cenarios BDD.
 - [ ] **Integridade de Testes**: `@Disabled`, `skip` ou exclusao de testes apenas com justificativa previa aprovada. 
@@ -54,7 +54,7 @@ Documento normativo de qualidade corporativa.
 ---
 
 ## 5. Gate 4 -- Validacao e Merge (Code Review -> Done)
-**Dono:** `brad-reviewer`
+**Dono:** `vic-reviewer`
 
 - [ ] Ausencia de hardcodes (Credenciais, URLs, senhas). Obrigatorio o uso de Secrets ou Configuracao.
 - [ ] Ausencia de busy-waiting. Lacos condicionados dependem de timeout e bloqueio/sleep.

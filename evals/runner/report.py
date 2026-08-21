@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import math
 from pathlib import Path
@@ -41,11 +42,12 @@ def gerar_relatorios(results_dir: Path):
     for root, _, files in os.walk(results_dir):
         for file in files:
             if file == "run_result.json":
-                with open(os.path.join(root, file), "r", encoding="utf-8") as f:
+                caminho = os.path.join(root, file)
+                with open(caminho, "r", encoding="utf-8") as f:
                     try:
                         all_runs.append(json.load(f))
-                    except:
-                        pass
+                    except (json.JSONDecodeError, OSError) as e:
+                        print(f"Aviso: {caminho} corrompido, ignorado no relatorio, {e}", file=sys.stderr)
                         
     if not all_runs:
         return 1
@@ -92,6 +94,11 @@ def gerar_relatorios(results_dir: Path):
         # Agrega juiz
         if "juiz" in r and r["juiz"]:
             for k, j in r["juiz"].items():
+                # Veredito inconclusivo, `_erro_juiz` de judge.py quando a
+                # API do juiz falhou, nunca conta pro denominador, senao
+                # ruido de infraestrutura contamina a taxa de aprovacao.
+                if not isinstance(j, dict) or "pass" not in j:
+                    continue
                 if k not in criterios:
                     criterios[k] = {"pass": 0, "eligible": 0}
                 criterios[k]["eligible"] += 1

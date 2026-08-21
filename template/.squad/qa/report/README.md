@@ -1,6 +1,6 @@
 # Reports de QA
 
-Destino unico dos relatorios de validacao produzidos pelo agente `agente-brad-qa`. Esta pasta e instalada pelo template e nao deve ser removida.
+Destino unico dos relatorios de validacao produzidos pelo agente `agente-vic-qa`. Esta pasta e instalada pelo template e nao deve ser removida.
 
 ## Convencao
 

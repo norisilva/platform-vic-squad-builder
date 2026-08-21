@@ -42,7 +42,7 @@ Definir as catracas (phase gates) de cada fase do roadmap da Fabrica, garantindo
 ### Catraca Fase 3 -> Fase 4
 
 - SPECs 017-020 com status `corrigido`.
-- `brad-qa` tem ao menos uma skill de guardrail real com teste de integracao.
+- `vic-qa` tem ao menos uma skill de guardrail real com teste de integracao.
 - Suite completa verde.
 
 ## Validador

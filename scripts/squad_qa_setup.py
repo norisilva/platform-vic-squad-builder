@@ -1,10 +1,11 @@
 """Orquestrador de guardrails de QA da Fabrica, SPEC-017.
 
-Mesma forma de scripts/squad_reviewer_setup.py, RENDERERS mapeando id de
-guardrail para o script real dentro de uma skill guardrails-qa-<id> ja
-instalada na squad alvo. `out_rel` segue exatamente a secao Artefatos do
-SKILL.md de cada skill, `guardrails-qa-k6/SKILL.md`, "Saida em
-.squad/qa/guardrails/k6/, arquivo k6-script.js".
+Mesma forma de scripts/squad_reviewer_setup.py, RENDERERS mapeando o id
+canonico do guardrail em CATALOGO_GUARDRAILS_QA.yaml, SPEC-018, pro script
+real dentro do skill_dir declarado, ja instalado na squad alvo. `out_rel`
+segue exatamente a secao Artefatos do SKILL.md de cada skill,
+`guardrails-qa-k6/SKILL.md`, "Saida em .squad/qa/guardrails/k6/, arquivo
+k6-script.js".
 
 Diferente do reviewer, o QA nunca le codigo fonte da aplicacao para
 compor contexto, a proibicao e absoluta, caixa preta por design, SPEC-017
@@ -17,64 +18,37 @@ Uso:
 
 import argparse
 import json
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from guardrail_orchestrator_common import executar_guardrails  # noqa: E402
+
+# Chave e o id canonico do guardrail em CATALOGO_GUARDRAILS_QA.yaml, SPEC-018,
+# guardrails_qa_selecionados chega com esses ids. skill_dir e o nome real da
+# pasta em .claude/skills/, os dois campos divergem de proposito, id e nome de
+# pasta nunca sao garantidos iguais, mesma separacao que o proprio catalogo
+# ja faz entre id e skill.
 RENDERERS = {
-    "k6": {"script": "render_k6.py", "modo": "out_file", "out_rel": ".squad/qa/guardrails/k6/k6-script.js"},
+    "k6_load_test": {
+        "skill_dir": "guardrails-qa-k6",
+        "script": "render_k6.py",
+        "modo": "out_file",
+        "out_rel": ".squad/qa/guardrails/k6/k6-script.js",
+    },
 }
 
 
-def _skill_dir_para_id(guardrail_id: str) -> str:
-    return f"guardrails-qa-{guardrail_id}"
+def _mensagem_nao_mapeado(guardrail_id: str) -> str:
+    return f"{guardrail_id}: ainda nao implementado, nenhuma skill de QA instala esse guardrail no template hoje"
 
 
 def run_qa_setup(squad_root: Path, guardrails_qa_selecionados: list, contexto_tmp_path: Path) -> dict:
     """Roda o renderer de cada guardrail de QA selecionado, retorna o qa_report.json em memoria."""
-    guardrails_instalados = []
-    guardrails_ignorados = []
-    erros = []
-
-    for guardrail_id in guardrails_qa_selecionados:
-        info = RENDERERS.get(guardrail_id)
-        if info is None:
-            guardrails_ignorados.append(guardrail_id)
-            erros.append(f"{guardrail_id}: ainda nao implementado, nenhuma skill guardrails-qa-{guardrail_id} existe no template hoje")
-            continue
-
-        script_path = squad_root / ".claude" / "skills" / _skill_dir_para_id(guardrail_id) / "scripts" / info["script"]
-        if not script_path.is_file():
-            guardrails_ignorados.append(guardrail_id)
-            erros.append(f"{guardrail_id}: renderer nao encontrado em {script_path}, squad instanciada sem essa skill")
-            continue
-
-        if info["modo"] == "out_dir":
-            cmd = [sys.executable, str(script_path), "--context", str(contexto_tmp_path), "--out-dir", str(squad_root / info["out_rel"])]
-        elif info["modo"] == "out_file":
-            cmd = [sys.executable, str(script_path), "--context", str(contexto_tmp_path), "--out", str(squad_root / info["out_rel"])]
-        else:
-            raise AssertionError(f"modo desconhecido {info['modo']}")
-
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0:
-            guardrails_ignorados.append(guardrail_id)
-            motivo = (res.stderr.strip() or res.stdout.strip())[:500]
-            erros.append(f"{guardrail_id}: renderer falhou, {motivo}")
-            continue
-
-        guardrails_instalados.append(guardrail_id)
-
-    status = "falhou" if guardrails_qa_selecionados and not guardrails_instalados else "ok"
-
-    return {
-        "status": status,
-        "guardrails_instalados": guardrails_instalados,
-        "guardrails_ignorados": guardrails_ignorados,
-        "erros": erros,
-        "proximos_passos": _montar_proximos_passos(guardrails_instalados, guardrails_ignorados),
-    }
+    report = executar_guardrails(squad_root, guardrails_qa_selecionados, contexto_tmp_path, RENDERERS, _mensagem_nao_mapeado)
+    report["proximos_passos"] = _montar_proximos_passos(report["guardrails_instalados"], report["guardrails_ignorados"])
+    return report
 
 
 def _montar_proximos_passos(instalados: list, ignorados: list) -> str:

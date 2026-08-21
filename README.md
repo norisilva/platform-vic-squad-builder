@@ -27,11 +27,11 @@ O miolo e codigo, nao prompt. `scripts/squad_builder.py` encadeia validacao de s
 
 A squad que a Fabrica constroi roda sob o mesmo principio, ledger para transito entre personas, catracas de fase DoR/DoD e validador deterministico no lugar de disciplina em prosa. Esse ecossistema mora em `template/.claude/skills/`, e instanciado dentro do repositorio alvo pelo `squad-montador` e cumpre o dia a dia de trabalho da squad. Toda persona ativa so por invocacao explicita do humano, nunca por inferencia de palavra chave.
 
-- **`brad-pm`** e a Product Manager, dona do backlog, do ROADMAP e das Issues.
-- **`brad-arch`** e a Tech Lead, fiscal das catracas de fase e das decisoes arquiteturais.
-- **`brad-dev`** implementa em `src/` e `tests/` sob TDD.
-- **`brad-reviewer`** lanca o agente isolado `agente-brad-reviewer` para revisao de codigo e propoe a linha do ledger.
-- **`brad-qa`** lanca o agente isolado `agente-brad-qa` para QA black box e propoe a linha do ledger.
+- **`vic-pm`** e a Product Manager, dona do backlog, do ROADMAP e das Issues.
+- **`vic-arch`** e a Tech Lead, fiscal das catracas de fase e das decisoes arquiteturais.
+- **`vic-dev`** implementa em `src/` e `tests/` sob TDD.
+- **`vic-reviewer`** lanca o agente isolado `agente-vic-reviewer` para revisao de codigo e propoe a linha do ledger.
+- **`vic-qa`** lanca o agente isolado `agente-vic-qa` para QA black box e propoe a linha do ledger.
 
 Skills orquestradoras como `guardrails-setup` delegam a esses agentes isolados. Um agente isolado nunca escreve no ledger, so propoe a linha final no relatorio, quem grava e a skill lancadora que o lancou.
 

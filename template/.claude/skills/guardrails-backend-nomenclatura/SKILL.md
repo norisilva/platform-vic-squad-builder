@@ -1,6 +1,8 @@
 ---
 name: guardrails-backend-nomenclatura
-description: Construtor de guardrails de convencao de nomes, casing, metodo booleano, nome generico isolado e abreviacao ambigua, em backend java. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-brad-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+description: Construtor de guardrails de convencao de nomes, casing, metodo booleano, nome generico isolado e abreviacao ambigua, em backend java. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-vic-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Guardrails de Nomenclatura
@@ -26,4 +28,4 @@ As duas regras via ArchUnit sao verificadas de verdade contra ArchUnit 1.3.0, JU
 - `NomenclaturaTest.java` e classe de teste ArchUnit de verdade, so funciona dentro do modulo, o renderer calcula sozinho `<module-root>/src/test/java/<base_package>/NomenclaturaTest.java`, Maven e Gradle so descobrem teste que esta ali, nunca em `.squad/`.
 - `checkstyle-naming.xml` e config lida pelo build via `configLocation`, fica em `--out-dir`, dentro de `.squad/code_review/guardrails/`, na subpasta `nomenclatura`, criada nesta execucao, pode ser compartilhado entre modulos e importado pelo `checkstyle.xml` principal se `guardrails-backend-checkstyle` ja estiver instalada, ou usado isolado.
 - Squad com mais de um microservico roda o renderer uma vez por modulo, com o `--module-root` e o `base_package` de cada um, o `checkstyle-naming.xml` pode ser reaproveitado entre eles se a convencao de nome for a mesma.
-- Entrada no catalogo sob `java_backend`, persona `brad-reviewer`, prioridade `P1`.
+- Entrada no catalogo sob `java_backend`, persona `vic-reviewer`, prioridade `P1`.

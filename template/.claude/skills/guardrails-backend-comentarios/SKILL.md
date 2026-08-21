@@ -1,6 +1,8 @@
 ---
 name: guardrails-backend-comentarios
-description: Construtor de guardrails para comentarios de codigo objetivos em backend java, sem codigo comentado, sem redundancia, sem emoji, TODO rastreavel. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-brad-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+description: Construtor de guardrails para comentarios de codigo objetivos em backend java, sem codigo comentado, sem redundancia, sem emoji, TODO rastreavel. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-vic-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Guardrails de Comentarios
@@ -22,12 +24,12 @@ Comentario existe para explicar o porque quando o codigo por si so nao deixa cla
 
 ## Fora do alcance mecanico
 
-Redundancia semantica, comentario que parafraseia o codigo sem repetir sintaxe literal, nao e checavel por regex ou AST simples. Isso permanece item de revisao humana do brad-reviewer durante a leitura do codigo, nao guardrail automatizado, registre como achado no report em vez de tentar automatizar.
+Redundancia semantica, comentario que parafraseia o codigo sem repetir sintaxe literal, nao e checavel por regex ou AST simples. Isso permanece item de revisao humana do vic-reviewer durante a leitura do codigo, nao guardrail automatizado, registre como achado no report em vez de tentar automatizar.
 
 ## Artefatos
 
 - Template em `templates/checar_comentarios.py.tmpl`, renderer em `scripts/render_comentarios.py`. O agente nunca escreve o script a mao, sempre roda o renderer, contexto opcional, `max_comment_length`, default 200.
-- O script gerado e Python puro, sem dependencia de build Java, brad-dev integra como passo de CI separado, `python checar_comentarios.py --src {{DIR_SRC}}`. Tokenizer proprio distingue comentario de literal de string ou char, nao trata text block `"""..."""` do Java 15+, limite conhecido e documentado no proprio script.
+- O script gerado e Python puro, sem dependencia de build Java, vic-dev integra como passo de CI separado, `python checar_comentarios.py --src {{DIR_SRC}}`. Tokenizer proprio distingue comentario de literal de string ou char, nao trata text block `"""..."""` do Java 15+, limite conhecido e documentado no proprio script.
 - Verificado de verdade com fixture violando as seis regras e fixture conforme, ambos produzindo o resultado esperado, durante o desenvolvimento deste guardrail. Nao depende de JDK nem Maven para rodar nem para testar, e Python isolado.
 - Saida em `.squad/code_review/guardrails/`, na subpasta `comentarios`, arquivo `checar_comentarios.py`.
-- Entrada no catalogo sob `java_backend`, persona `brad-reviewer`, prioridade `P1`.
+- Entrada no catalogo sob `java_backend`, persona `vic-reviewer`, prioridade `P1`.

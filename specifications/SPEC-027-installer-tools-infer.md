@@ -31,7 +31,7 @@ e `squad-entrevistador.agent.md`. Os tres saem com dois problemas.
 Primeiro, `tools` sai como `['Read', 'Grep', 'Glob', 'Bash', 'Write']`,
 com colchetes e aspas. O formato que os agentes de produto ja usam de
 verdade, gerados fora dessa rotina, por exemplo
-`template/.claude/agents/agente-brad-qa.md` linha 4, e
+`template/.claude/agents/agente-vic-qa.md` linha 4, e
 `tools: Read, Grep, Glob, Bash, Write`, sem colchetes. A propria fixture
 `fixtures/squad-saudavel/.claude/agents/squad-consultor.agent.md`,
 linhas 4 a 9, documenta em comentario esse segundo formato como o
@@ -50,7 +50,7 @@ oposto do design de origem. Os tres arquivos fonte em `agent/` tem
 `agent/squad-entrevistador.agent.md` linha 5, `agent/squad-montador.agent.md`
 linha 5, o mesmo padrao que os agentes de produto expressam via
 `disable-model-invocation: true`, por exemplo
-`template/.claude/agents/agente-brad-qa.md` linha 5, com a descricao
+`template/.claude/agents/agente-vic-qa.md` linha 5, com a descricao
 `Nunca ativar por inferencia de palavra-chave`.
 
 Esse sintoma e observavel na sessao de revisao que descobriu este

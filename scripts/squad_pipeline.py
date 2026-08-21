@@ -97,7 +97,10 @@ def main():
     else:
         # Load DOMINIOS.yaml from target
         _, slug = parse_dominios_yaml(target_dir)
-        if not slug:
+        # github_repo_slug so e usado de fato quando o board e github, board_sync.py
+        # nunca consome esse valor pra jira, exigir o campo tambem nesse caso
+        # bloquearia todo projeto jira sem motivo.
+        if args.board == "github" and not slug:
             print("[ERRO] github_repo_slug ausente no DOMINIOS.yaml.", file=sys.stderr)
             sys.exit(6)
 

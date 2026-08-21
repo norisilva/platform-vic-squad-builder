@@ -1,6 +1,8 @@
 ---
 name: guardrails-setup
-description: Orquestra a construcao inicial ou incremental de guardrails de backend para o revisor, lancando o agente isolado agente-brad-reviewer-guardrails. Roda como etapa posterior a montagem da squad, sob demanda do usuario. Invocar somente por /guardrails-setup ou mencao direta ao nome. Nunca ativar por inferencia de palavra-chave.
+description: Orquestra a construcao inicial ou incremental de guardrails de backend para o revisor, lancando o agente isolado agente-vic-reviewer-guardrails. Roda como etapa posterior a montagem da squad, sob demanda do usuario. Invocar somente por /guardrails-setup ou mencao direta ao nome. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Guardrails Setup
@@ -8,7 +10,7 @@ description: Orquestra a construcao inicial ou incremental de guardrails de back
 Esta skill nao adota persona. A sessao principal atua como orquestradora,
 apresenta o catalogo de skills disponiveis, confirma a selecao com o
 usuario, lanca o agente isolado e administra o ledger. A identidade
-executora vive em `{{DIR_AGENTS}}agente-brad-reviewer-guardrails.md`.
+executora vive em `{{DIR_AGENTS}}agente-vic-reviewer-guardrails.md`.
 
 ## Quando rodar
 
@@ -48,7 +50,7 @@ duplica.
    `.squad/`. Se a squad tiver mais de um microservico, mais de um `pom.xml`
    ou `build.gradle` no repositorio, confirme com o usuario em quais
    modulos construir, um por um ou todos.
-4. Lance o agente `agente-brad-reviewer-guardrails` entregando a selecao
+4. Lance o agente `agente-vic-reviewer-guardrails` entregando a selecao
    confirmada, o `tipo_projeto`, o modulo ou modulos alvo e, se esta for
    uma segunda rodada depois de o usuario responder uma pendencia
    anterior, `decisoes_previas`. O agente isolado nunca pergunta nada ao
@@ -68,8 +70,8 @@ duplica.
 6. Relatorio sem linha proposta, nada a gravar, so relate o ocorrido ao
    usuario e encerre. Relatorio com linha proposta, valide campos
    obrigatorios completos, tipo e status validos. Tipo `handoff`, de
-   `brad-reviewer` para `brad-dev`, quando algum guardrail foi construido
-   nesta rodada. Tipo `decisao`, de e para `brad-reviewer`, quando o
+   `vic-reviewer` para `vic-dev`, quando algum guardrail foi construido
+   nesta rodada. Tipo `decisao`, de e para `vic-reviewer`, quando o
    usuario decidiu deferir ao global sem construir nada localmente.
 7. Atribua o proximo id livre, maior SQ existente mais um, grave por append
    no ledger, ASCII puro, terminada em LF. Agente nunca escreve o ledger.

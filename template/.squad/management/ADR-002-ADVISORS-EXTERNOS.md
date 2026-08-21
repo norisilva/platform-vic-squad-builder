@@ -14,7 +14,7 @@
 ## 1. Contexto
 
 Ao utilizar agentes especialistas externos a esta squad (ex: Agentes globais da empresa, bibliotecas externas corporativas ou endpoints de IA em nuvem), e perigoso o acoplamento direto de nomes e APIs no fluxo de trabalho interno dos nossos agentes. 
-Se uma persona de revisao de codigo (ex: `brad-reviewer`) confia cegamente em um nome externo, qualquer alteracao na nuvem quebra a integridade desta squad.
+Se uma persona de revisao de codigo (ex: `vic-reviewer`) confia cegamente em um nome externo, qualquer alteracao na nuvem quebra a integridade desta squad.
 
 ## 2. Decisao
 

@@ -6,7 +6,7 @@ relatorio, nao gate obrigatorio, o criterio de saida real de SPEC-024
 exige a referencia so nos seis `agent.md` da Fabrica, squad-triagem,
 squad-entrevistador, squad-montador, squad-cards, squad-reviewer-setup e
 squad-qa-setup, todos ja corrigidos. A maioria dos `SKILL.md` de produto,
-`guardrails-backend-*`, `guardrails-qa-*`, `brad-*`, ainda nao cita o
+`guardrails-backend-*`, `guardrails-qa-*`, `vic-*`, ainda nao cita o
 documento, campanha maior, fora do escopo desta SPEC, este lint so
 reporta pra dar visibilidade, nunca falha o build por causa deles.
 

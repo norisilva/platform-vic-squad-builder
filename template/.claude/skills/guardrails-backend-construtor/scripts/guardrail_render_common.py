@@ -35,6 +35,25 @@ def carregar_contexto(caminho: Path) -> dict:
     return dados
 
 
+def mesclar_com_defaults(defaults: dict, contexto: dict) -> dict:
+    """Mescla contexto carregado sobre defaults, sem deixar null apagar default sensato.
+
+    `defaults | contexto` pareceria equivalente, mas o operador de uniao
+    de dict sempre da a vitoria ao lado direito pra qualquer chave em
+    comum, mesmo quando o valor la e `None`. Um contexto.json com uma
+    chave explicitamente nula, digamos `{"effort": null}`, sobrescreveria
+    o default sensato em silencio, viraria a string "None" renderizada no
+    artefato, contradiz a promessa deste modulo de nunca produzir saida
+    adivinhada. Aqui um valor nulo no contexto carregado nunca vence um
+    default existente.
+    """
+    mesclado = dict(defaults)
+    for chave, valor in contexto.items():
+        if valor is not None:
+            mesclado[chave] = valor
+    return mesclado
+
+
 def exigir_chaves(contexto: dict, obrigatorias: list[str]) -> None:
     faltando = [
         chave
@@ -110,7 +129,7 @@ def executar_cli(
     try:
         if not template_path.is_file():
             raise GuardrailRenderError(f"template nao encontrado, {template_path}")
-        contexto = defaults | carregar_contexto(args.context)
+        contexto = mesclar_com_defaults(defaults, carregar_contexto(args.context))
         exigir_chaves(contexto, obrigatorias)
         template_texto = template_path.read_text(encoding="utf-8")
         conteudo = renderizar(template_texto, contexto)
@@ -166,7 +185,7 @@ def executar_cli_classe_java(
     try:
         if not template_path.is_file():
             raise GuardrailRenderError(f"template nao encontrado, {template_path}")
-        contexto = defaults | carregar_contexto(args.context)
+        contexto = mesclar_com_defaults(defaults, carregar_contexto(args.context))
         exigir_chaves(contexto, ["base_package", *obrigatorias])
         raiz_relativa = args.test_source_root or contexto.get("test_source_root", "src/test/java")
         destino = caminho_fonte_java(args.module_root, contexto["base_package"], nome_classe, raiz_relativa)

@@ -39,10 +39,10 @@ graph TD
         QS --> |qa_report.json| T
     end
     subgraph Produto["Camada Produto (template/.claude/skills/)"]
-        PM[brad-pm] --> ARCH[brad-arch]
-        ARCH --> DEV[brad-dev]
-        DEV --> REV[brad-reviewer]
-        DEV --> QA[brad-qa]
+        PM[vic-pm] --> ARCH[vic-arch]
+        ARCH --> DEV[vic-dev]
+        DEV --> REV[vic-reviewer]
+        DEV --> QA[vic-qa]
     end
     Fabrica --> |instanciacao| Produto
 ```

@@ -17,6 +17,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dominios_loader import carregar_dominios_yaml  # noqa: E402
+
 RAIZ = Path(__file__).resolve().parents[3]
 
 # Arquivos vivos da squad. Historicos como RETROSPECTIVA, ADR, HANDOFFS,
@@ -62,7 +65,7 @@ SKILLS_DE_FERRAMENTA = {
 }
 # Persona delegada mantem a skill lancadora e exige agente executor em
 # .claude/agents/agente-<slug>.md. Ver ADR-003.
-PERSONAS_DELEGADAS = {"brad-reviewer", "brad-qa"}
+PERSONAS_DELEGADAS = {"vic-reviewer", "vic-qa"}
 
 RE_CORRUPCAO = re.compile(r"^\s*\d+:\s")
 RE_BACKTICK = re.compile(r"`([^`]+)`")
@@ -83,21 +86,9 @@ class Contexto:
 
 
 def carregar_dominios() -> tuple[dict[str, Any] | None, str | None]:
-    arquivo = RAIZ / ARQUIVO_DOMINIOS
-    if not arquivo.is_file():
-        return None, "mapa de dominios ausente"
-    try:
-        import yaml
-    except ImportError:
-        return None, "pyyaml ausente, instale requirements-dev.txt"
-    try:
-        dados = yaml.safe_load(arquivo.read_text(encoding="utf-8"))
-    except UnicodeDecodeError:
-        return None, "encoding invalida no mapa de dominios, exija UTF-8"
-    except yaml.YAMLError as erro:
-        return None, f"YAML invalido, {erro}"
-    if not isinstance(dados, dict):
-        return None, "raiz do YAML nao e um mapa"
+    dados, erro = carregar_dominios_yaml(RAIZ)
+    if erro:
+        return None, erro
     personas = dados.get("personas")
     if isinstance(personas, list) and not all(
         isinstance(persona, str) for persona in personas
@@ -135,8 +126,16 @@ def caminho_candidato(token: str) -> str | None:
 
 
 def linhas_fora_de_fence(texto: str):
+    linhas = texto.splitlines()
+    # Cerca sem par fecha, arquivo malformado. Cair pra tratar o arquivo
+    # inteiro como fora de fence em vez de manter dentro=True dali pra
+    # frente, senao o resto do arquivo para de ser checado em silencio.
+    marcadores = sum(1 for linha in linhas if linha.lstrip().startswith("```"))
+    if marcadores % 2 != 0:
+        yield from enumerate(linhas, start=1)
+        return
     dentro = False
-    for numero, linha in enumerate(texto.splitlines(), start=1):
+    for numero, linha in enumerate(linhas, start=1):
         if linha.lstrip().startswith("```"):
             dentro = not dentro
             continue

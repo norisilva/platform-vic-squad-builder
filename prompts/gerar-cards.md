@@ -1,6 +1,8 @@
 ---
 name: gerar-cards
 description: Frase de invocacao do agente squad-cards para extrair guardrails e gerar os cards iniciais apos a squad ja montada
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Gerar Cards

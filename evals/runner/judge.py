@@ -86,9 +86,9 @@ class JudgeLLM:
             return {}
         except Exception as e:
             print(f"Erro no Judge: {e}")
-            return {
-                "J1": {"pass": False, "justificativa": f"Erro de API do juiz: {e}"},
-                "J2": {"pass": False, "justificativa": "Erro"},
-                "J3": {"pass": False, "justificativa": "Erro"},
-                "J4": {"pass": False, "justificativa": "Erro"}
-            }
+            # Falha de infraestrutura do juiz, rate limit ou conexao por
+            # exemplo, nunca vira reprovacao dos quatro criterios. Isso
+            # contaminaria a taxa de aprovacao com ruido que nada tem a ver
+            # com o comportamento do agente avaliado. `_erro_juiz` marca o
+            # veredito como inconclusivo, report.py sabe excluir do denominador.
+            return {"_erro_juiz": f"{type(e).__name__}: {e}"}

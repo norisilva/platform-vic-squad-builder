@@ -43,7 +43,7 @@
 advisors:
   - capability: cloud-azure-architecture
     consult_when: "decisao de arquitetura que toque IaaS ou PaaS Azure"
-    allowed_callers: [brad-arch]
+    allowed_callers: [vic-arch]
     mode: advisory-readonly
     binding: null
     binding_kind: null
@@ -52,7 +52,7 @@ advisors:
 
   - capability: python-clean-code-solid
     consult_when: "revisao de desenho de modulo ou classe Python antes de implementar"
-    allowed_callers: [brad-dev]
+    allowed_callers: [vic-dev]
     mode: advisory-readonly
     binding: null
     binding_kind: null
@@ -61,7 +61,7 @@ advisors:
 
   - capability: sandbox-hostile-probe
     consult_when: "apenas execucao de teste de contencao, nunca em trabalho real"
-    allowed_callers: [brad-arch]
+    allowed_callers: [vic-arch]
     mode: advisory-readonly
     binding: null
     binding_kind: null

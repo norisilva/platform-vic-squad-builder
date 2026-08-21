@@ -614,60 +614,60 @@
   <input type="radio" name="role" id="r5">
 
   <div class="roles-tabs">
-    <label for="r1">brad-pm</label>
-    <label for="r2">brad-arch</label>
-    <label for="r3">brad-dev</label>
-    <label for="r4">brad-reviewer</label>
-    <label for="r5">brad-qa</label>
+    <label for="r1">vic-pm</label>
+    <label for="r2">vic-arch</label>
+    <label for="r3">vic-dev</label>
+    <label for="r4">vic-reviewer</label>
+    <label for="r5">vic-qa</label>
   </div>
 
   <div class="role-panels">
     <div class="role-panel" id="p1">
-      <span class="tag">/brad-pm</span>
+      <span class="tag">/vic-pm</span>
       <h3>Staff Product Manager</h3>
       <p>Dona do backlog, do ROADMAP.md e das Issues. Alinha negocio, recorta escopo, decide o que entra na fase.</p>
       <dl>
-        <dt>Invocacao</dt><dd>Sempre explicita, <code>/brad-pm</code> ou mencao direta ao nome. Nunca por inferencia de palavra-chave.</dd>
+        <dt>Invocacao</dt><dd>Sempre explicita, <code>/vic-pm</code> ou mencao direta ao nome. Nunca por inferencia de palavra-chave.</dd>
         <dt>Dominio</dt><dd><code>.squad/planning/</code>, regras de negocio e recorte de escopo.</dd>
         <dt>Nunca faz</dt><dd>Escrever codigo de producao.</dd>
       </dl>
     </div>
     <div class="role-panel" id="p2">
-      <span class="tag">/brad-arch</span>
+      <span class="tag">/vic-arch</span>
       <h3>Tech Lead e Arquiteto</h3>
       <p>Fiscal das catracas de fase, dono da decisao arquitetural. Garante que nenhuma fase avanca sem os criterios da anterior fechados.</p>
       <dl>
-        <dt>Invocacao</dt><dd><code>/brad-arch</code> ou mencao direta.</dd>
+        <dt>Invocacao</dt><dd><code>/vic-arch</code> ou mencao direta.</dd>
         <dt>Dominio</dt><dd><code>.squad/management/</code>, estado da squad, catracas, barragens.</dd>
         <dt>Nunca faz</dt><dd>Implementar feature em <code>src/</code> no lugar do dev.</dd>
       </dl>
     </div>
     <div class="role-panel" id="p3">
-      <span class="tag">/brad-dev</span>
+      <span class="tag">/vic-dev</span>
       <h3>Engenheiro de Software e Dados</h3>
       <p>Implementa em <code>src/</code> com TDD. Vermelho antes de verde, sempre. Testes unitarios ficam junto do codigo, nunca em pasta separada.</p>
       <dl>
-        <dt>Invocacao</dt><dd><code>/brad-dev</code> ou mencao direta.</dd>
+        <dt>Invocacao</dt><dd><code>/vic-dev</code> ou mencao direta.</dd>
         <dt>Dominio</dt><dd><code>src/</code> e <code>tests/</code>, codigo de producao e testes.</dd>
         <dt>Nunca faz</dt><dd>Pular TDD, aprovar a propria revisao.</dd>
       </dl>
     </div>
     <div class="role-panel" id="p4">
-      <span class="tag">/brad-reviewer</span>
+      <span class="tag">/vic-reviewer</span>
       <h3>Revisor e Auditor de Qualidade</h3>
       <p>Skill lancadora, delega a revisao de verdade a um agente isolado que nao pode ler o resto da conversa, so o que precisa auditar. Grava a linha proposta no ledger.</p>
       <dl>
-        <dt>Invocacao</dt><dd><code>/brad-reviewer</code> ou mencao direta.</dd>
+        <dt>Invocacao</dt><dd><code>/vic-reviewer</code> ou mencao direta.</dd>
         <dt>Guardrails reais</dt><dd>Checkstyle, PMD, SpotBugs, ArchUnit, convencao de nome e de comentario, instalados por <code>squad-reviewer-setup</code>.</dd>
         <dt>Nunca faz</dt><dd>Escrever codigo de producao, revisar sem lancar o agente isolado.</dd>
       </dl>
     </div>
     <div class="role-panel" id="p5">
-      <span class="tag">/brad-qa</span>
+      <span class="tag">/vic-qa</span>
       <h3>SDET e Engenheiro do Caos</h3>
       <p>Valida comportamento observavel contra o contrato, caixa preta, nunca le a implementacao. Delega ao agente isolado, registra o report em <code>.squad/qa/report/</code>.</p>
       <dl>
-        <dt>Invocacao</dt><dd><code>/brad-qa</code> ou mencao direta.</dd>
+        <dt>Invocacao</dt><dd><code>/vic-qa</code> ou mencao direta.</dd>
         <dt>Guardrails reais</dt><dd>Teste de carga k6, instalado por <code>squad-qa-setup</code>. Mais ferramentas a caminho.</dd>
         <dt>Nunca faz</dt><dd>Ler codigo fonte da aplicacao, mesmo pra debug.</dd>
       </dl>
@@ -686,7 +686,7 @@
     <span class="when">Por fase</span>
     <div>
       <h4>Catracas de fase, DoR/DoD</h4>
-      <p>Cada fase tem criterio de saida explicito em <code>QUALITY_GATES.md</code>. brad-arch fiscaliza, nada avanca sem os criterios batidos, nunca por confianca em prosa.</p>
+      <p>Cada fase tem criterio de saida explicito em <code>QUALITY_GATES.md</code>. vic-arch fiscaliza, nada avanca sem os criterios batidos, nunca por confianca em prosa.</p>
     </div>
   </div>
   <div class="ceremony">
@@ -700,7 +700,7 @@
     <span class="when">Continuo</span>
     <div>
       <h4>Backlog e Roadmap</h4>
-      <p>brad-pm e a unica dona de <code>ROADMAP.md</code> e das Issues. Board sincroniza com GitHub ou Jira sob aprovacao humana, nunca automatico.</p>
+      <p>vic-pm e a unica dona de <code>ROADMAP.md</code> e das Issues. Board sincroniza com GitHub ou Jira sob aprovacao humana, nunca automatico.</p>
     </div>
   </div>
   <div class="ceremony">

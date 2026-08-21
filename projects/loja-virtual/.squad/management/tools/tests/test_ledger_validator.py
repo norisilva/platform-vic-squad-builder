@@ -13,7 +13,7 @@ from typing import Any
 
 import ledger_validator as lv
 
-ATORES = {"brad-arch", "brad-dev", "brad-qa", "squad", "humano"}
+ATORES = {"vic-arch", "vic-dev", "vic-qa", "squad", "humano"}
 
 BOM = b"\xef\xbb\xbf"
 
@@ -23,7 +23,7 @@ def linha(**sobrescritas: Any) -> dict[str, Any]:
         "id": "SQ-001",
         "tipo": "decisao",
         "status": "fechado",
-        "de": "brad-arch",
+        "de": "vic-arch",
         "para": "squad",
         "data": "2026-08-16",
         "titulo": "Linha de teste",
@@ -279,9 +279,9 @@ def gravar_dominios(raiz: Path, conteudo: bytes) -> None:
 
 
 def test_atores_do_mapa_valido() -> None:
-    atores, aviso = lv.atores_do_mapa({"personas": ["brad-arch", "brad-qa"]})
+    atores, aviso = lv.atores_do_mapa({"personas": ["vic-arch", "vic-qa"]})
     assert aviso is None
-    assert atores == {"brad-arch", "brad-qa", "squad", "humano"}
+    assert atores == {"vic-arch", "vic-qa", "squad", "humano"}
 
 
 def test_atores_do_mapa_indisponivel() -> None:
@@ -334,8 +334,8 @@ def test_validar_ledger_erro_interno_vira_falha(
 
 
 def test_main_verde_devolve_zero(tmp_path: Path, monkeypatch: Any) -> None:
-    gravar(tmp_path, serializar(linha(de="brad-arch")))
-    gravar_dominios(tmp_path, b"personas:\n  - brad-arch\n")
+    gravar(tmp_path, serializar(linha(de="vic-arch")))
+    gravar_dominios(tmp_path, b"personas:\n  - vic-arch\n")
     monkeypatch.setattr(lv, "RAIZ", tmp_path)
     assert lv.main(["--sem-git"]) == 0
 
@@ -344,7 +344,7 @@ def test_main_corrompido_devolve_um_sem_traceback(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
     gravar(tmp_path, b"\xff{lixo}\n")
-    gravar_dominios(tmp_path, b"personas:\n  - brad-arch\n")
+    gravar_dominios(tmp_path, b"personas:\n  - vic-arch\n")
     monkeypatch.setattr(lv, "RAIZ", tmp_path)
     assert lv.main(["--sem-git"]) == 1
 

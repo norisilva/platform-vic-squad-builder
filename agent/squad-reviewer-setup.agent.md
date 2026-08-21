@@ -3,6 +3,7 @@ name: squad-reviewer-setup
 description: "Agente da Fabrica responsavel exclusivamente por orquestrar a montagem dos guardrails de code review numa squad ja instanciada, a partir de um contexto de stack em disco."
 tools: ['execute', 'read']
 infer: false
+model: sonnet
 ---
 
 # Squad Reviewer Setup

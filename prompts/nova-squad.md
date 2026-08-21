@@ -1,6 +1,8 @@
 ---
 name: nova-squad
 description: Formulario de intake para montar uma squad nova com o agente squad-entrevistador
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Nova Squad

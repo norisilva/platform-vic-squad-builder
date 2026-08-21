@@ -1,6 +1,6 @@
 # Reports do Revisor
 
-Destino unico dos relatorios de revisao produzidos pelos agentes isolados do revisor, `agente-brad-reviewer` e `agente-brad-reviewer-guardrails`. Esta pasta e instalada pelo template e nao deve ser removida.
+Destino unico dos relatorios de revisao produzidos pelos agentes isolados do revisor, `agente-vic-reviewer` e `agente-vic-reviewer-guardrails`. Esta pasta e instalada pelo template e nao deve ser removida.
 
 ## Convencao
 

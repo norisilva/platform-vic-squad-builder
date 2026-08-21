@@ -1,6 +1,8 @@
 ---
 name: guardrails-backend-archunit-java
-description: Construtor de guardrails ArchUnit para as praticas modernas de Java 25+ em backend, api legada banida, threads diretas, estado global mutavel e System.exit fora do main. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-brad-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+description: Construtor de guardrails ArchUnit para as praticas modernas de Java 25+ em backend, api legada banida, threads diretas, estado global mutavel e System.exit fora do main. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-vic-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Guardrails ArchUnit, Java 25+
@@ -21,7 +23,7 @@ As quatro regras abaixo sao agnosticas de layout interno de pacotes, nenhuma ass
 - Template em `templates/Java25ConventionsTest.java.tmpl`, renderer em `scripts/render_archunit_java.py`. O agente nunca escreve o teste ArchUnit a mao, sempre roda o renderer.
 - Contexto obrigatorio, `base_package`, o pacote raiz real do codigo do projeto. Nunca preencha com pacote de exemplo.
 - Saida DENTRO do modulo da aplicacao, nunca em `.squad/`. Uso, `python render_archunit_java.py --context contexto.json --module-root caminho/do/modulo`, o renderer calcula sozinho `<module-root>/src/test/java/<base_package>/Java25ConventionsTest.java`, Maven e Gradle so descobrem e rodam teste que esta ali. Squad com mais de um microservico roda o renderer uma vez por modulo, com o `--module-root` e o `base_package` de cada um.
-- Entrada no catalogo sob `java_backend`, persona `brad-arch`, prioridade `P1`, `descricao` cita o caminho real onde a classe foi escrita, um por modulo se houver mais de um.
+- Entrada no catalogo sob `java_backend`, persona `vic-arch`, prioridade `P1`, `descricao` cita o caminho real onde a classe foi escrita, um por modulo se houver mais de um.
 
 ## Fora de escopo
 

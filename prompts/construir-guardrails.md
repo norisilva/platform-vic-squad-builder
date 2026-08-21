@@ -1,6 +1,8 @@
 ---
 name: construir-guardrails
 description: Frase de invocacao da skill guardrails-setup para equipar o revisor de uma squad ja montada com guardrails de backend
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Construir Guardrails

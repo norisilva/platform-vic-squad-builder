@@ -1,6 +1,8 @@
 ---
 name: guardrails-backend-checkstyle
-description: Construtor de guardrails Checkstyle para estilo e convencao mecanica de codigo em backend java. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-brad-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+description: Construtor de guardrails Checkstyle para estilo e convencao mecanica de codigo em backend java. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente-vic-reviewer-guardrails ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Guardrails Checkstyle
@@ -23,7 +25,7 @@ Refina o metodo comum de `guardrails-backend-construtor`. Escopo `java_backend`.
 - Template em `templates/checkstyle.xml.tmpl`, renderer em `scripts/render_checkstyle.py`. O agente nunca escreve o `checkstyle.xml` a mao, sempre roda o renderer, contexto opcional, `max_line_length`, `max_method_length`, `max_file_length`, todos com default.
 - Saida em `.squad/code_review/guardrails/`, na subpasta `checkstyle`, arquivo `checkstyle.xml`.
 - Suppressions, se necessarias, em arquivo separado `checkstyle-suppressions.xml` na mesma pasta, cada supressao com justificativa em comentario.
-- Entrada no catalogo sob `java_backend`, persona `brad-reviewer`, prioridade `P0`.
+- Entrada no catalogo sob `java_backend`, persona `vic-reviewer`, prioridade `P0`.
 - Nivel basico por decisao, `guardrails-setup` nao oferece esta skill no catalogo padrao, so constroi se o usuario pedir explicitamente.
 
 ## Nomenclatura

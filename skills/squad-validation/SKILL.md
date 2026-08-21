@@ -5,6 +5,8 @@ description: Auditoria de uma squad agentica existente contra os seis
   checagens mecanicas, gabarito de checagem manual I1 a I6 e template de
   relatorio. O catalogo de desvios e fonte unica na skill squad-setup.
   Usar sob direcao do squad-agentic-builder ou por invocacao explicita.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # squad-validation

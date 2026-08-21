@@ -1,6 +1,7 @@
 import os
 import json
 import re
+import sys
 from pathlib import Path
 
 def V1_estrutura(target_dir: Path, repo_root: Path):
@@ -135,7 +136,7 @@ def V5_perimetro(audit_snapshot: dict):
 def V6_EOL(target_dir: Path, repo_root: Path):
     # Especificacao do motor: arquivos .jsonl sao normalizados para LF puro,
     # o restante preserva o estilo de quebra do arquivo fonte do template.
-    amostras = [".squad/management/LEDGER.jsonl", ".claude/skills/brad-arch/SKILL.md", ".squad/management/DOMINIOS.yaml"]
+    amostras = [".squad/management/LEDGER.jsonl", ".claude/skills/vic-arch/SKILL.md", ".squad/management/DOMINIOS.yaml"]
     problemas = []
     for rel_path in amostras:
         tf = target_dir / rel_path
@@ -165,7 +166,7 @@ def V6_EOL(target_dir: Path, repo_root: Path):
 
 def V7_validador(target_dir: Path):
     import subprocess
-    cmd = ["python", ".squad/management/tools/squad_validator.py"]
+    cmd = [sys.executable, ".squad/management/tools/squad_validator.py"]
     try:
         res = subprocess.run(cmd, cwd=str(target_dir), capture_output=True, text=True)
         if res.returncode != 0:

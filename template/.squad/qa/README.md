@@ -14,4 +14,4 @@ Nao armazene testes unitarios aqui. Os testes unitarios pertencem a `{{DIR_TESTS
 | `report/` | Reports de execucao de QA, ver `report/README.md` |
 | `METODO.md` | Doutrina de operacao do QA como caixa preta |
 
-`CATALOGO_GUARDRAILS_QA.yaml` e instalado pelo agente `squad-qa-setup` da Fabrica, `scripts/squad_qa_setup.py`, nunca pelo `brad-qa` daqui de dentro da squad. `brad-qa` so consome o que ja foi instalado, `guardrails/k6/k6-script.js` por exemplo, nunca escreve config de guardrail a mao.
+`CATALOGO_GUARDRAILS_QA.yaml` e instalado pelo agente `squad-qa-setup` da Fabrica, `scripts/squad_qa_setup.py`, nunca pelo `vic-qa` daqui de dentro da squad. `vic-qa` so consome o que ja foi instalado, `guardrails/k6/k6-script.js` por exemplo, nunca escreve config de guardrail a mao.

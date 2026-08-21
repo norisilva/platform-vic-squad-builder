@@ -60,9 +60,9 @@ formato: cada arquivo SPEC-NNN e uma unidade de trabalho fechada, prosa compacta
 
 | id | titulo curto | status |
 |---|---|---|
-| [SPEC-029](SPEC-029-agente-brad-biz-brd.md) | Persona brad-biz e formulario BRD deterministico | corrigido |
-| [SPEC-030](SPEC-030-bre-bpmn-brad-biz.md) | Estagio 2, modelagem de processo BRE/BPMN, brad-biz | planejado |
-| [SPEC-031](SPEC-031-arquitetura-solucao-enxuta.md) | Estagio 3, arquitetura de solucao enxuta, 12-factor mais C4 Context, brad-arch | planejado |
+| [SPEC-029](SPEC-029-agente-vic-biz-brd.md) | Persona vic-biz e formulario BRD deterministico | corrigido |
+| [SPEC-030](SPEC-030-bre-bpmn-vic-biz.md) | Estagio 2, modelagem de processo BRE/BPMN, vic-biz | corrigido |
+| [SPEC-031](SPEC-031-arquitetura-solucao-enxuta.md) | Estagio 3, arquitetura de solucao enxuta, 12-factor mais C4 Context, vic-arch | planejado |
 
 Tres estagios encadeados, BRD primeiro, ja implementado, BRE/BPMN
 dependente do BRD existir, so plano por enquanto, arquitetura de
@@ -203,11 +203,11 @@ atual. Detalhe completo na secao "Correcao Posterior, Decisao Tomada e
 Instalacao Global Reconciliada" de
 [SPEC-013](SPEC-013-renomeacao-triagem.md).
 
-[SPEC-029](SPEC-029-agente-brad-biz-brd.md), primeiro passo de uma
+[SPEC-029](SPEC-029-agente-vic-biz-brd.md), primeiro passo de uma
 camada nova, descoberta de negocio antes da squad rodar, gap real
-identificado por comparacao direta contra `brad-pm` e `brad-arch`,
+identificado por comparacao direta contra `vic-pm` e `vic-arch`,
 nenhuma persona ate entao cobria o trabalho de antes da feature
-existir. Persona `brad-biz` publicada com formulario BRD deterministico,
+existir. Persona `vic-biz` publicada com formulario BRD deterministico,
 parser proprio sem LLM na camada de validacao, testado contra squad
 real construida por `squad_builder.py`. Suite subiu de 200 para 205
 testes, toda verde. Rodada uma fase de revisao e hardening contra o
@@ -217,10 +217,17 @@ silenciosa de slug apagando iniciativa diferente sem aviso, excecao
 `UnicodeDecodeError` crua em vez de erro tratado, registrados na secao
 "Fase de Revisao e Hardening" da propria SPEC, nao corrigidos nesta
 rodada por pedido explicito de manter o escopo em plano e spec.
-[SPEC-030](SPEC-030-bre-bpmn-brad-biz.md) e
-[SPEC-031](SPEC-031-arquitetura-solucao-enxuta.md), Estagios 2 e 3,
-BRE/BPMN e arquitetura de solucao enxuta, escritas como plano completo,
-status `planejado`, nenhuma implementada ainda.
+[SPEC-030](SPEC-030-bre-bpmn-vic-biz.md), Estagio 2, modelagem de
+processo BRE/BPMN, publicada, `processo_parser.py` e
+`render_bpmn_mermaid.py` reusam a separacao de `brd_parser.py`, mais
+checagem de integridade de grafo, passo orfao, raia inexistente e id
+duplicado viram `PENDENTE`. Os cinco itens que a propria SPEC listava
+como checklist de hardening foram tratados de proposito desde a
+primeira versao, nenhum deferido, diferenca deliberada em relacao ao
+Estagio 1. Suite subiu de 205 para 223 testes, toda verde.
+[SPEC-031](SPEC-031-arquitetura-solucao-enxuta.md), Estagio 3,
+arquitetura de solucao enxuta, continua so plano completo, status
+`planejado`, dependente deste Estagio 2, nao implementada ainda.
 
 ## Backlog rastreado, fora do escopo das especificacoes acima
 

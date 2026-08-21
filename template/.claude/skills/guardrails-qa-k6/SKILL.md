@@ -1,6 +1,8 @@
 ---
 name: guardrails-qa-k6
 description: Construtor de teste de carga k6 para a esteira de QA pesado da squad, black-box via HTTP. Refina o metodo de guardrails-backend-construtor. Usar sob direcao do agente squad-qa-setup ou por invocacao explicita. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Guardrails QA K6
@@ -22,7 +24,7 @@ Contexto aceita, todos com default sensato se omitidos, nenhuma chave e obrigato
 - Template em `templates/k6-script.js.tmpl`, renderer em `scripts/render_k6.py`. O agente nunca escreve o script k6 a mao, sempre roda o renderer.
 - Uso, `python render_k6.py --context contexto.json --out destino/k6-script.js`.
 - Saida em `.squad/qa/guardrails/`, na subpasta `k6`, arquivo `k6-script.js`, pronto para rodar com `k6 run k6-script.js` contra o ambiente alvo declarado em `contexto_infra.ambiente_alvo`.
-- Entrada no catalogo sob os tres tipos de projeto backend, `java_backend`, `python_backend`, `node_backend`, persona `brad-qa`, severidade de falha `bloqueante`.
+- Entrada no catalogo sob os tres tipos de projeto backend, `java_backend`, `python_backend`, `node_backend`, persona `vic-qa`, severidade de falha `bloqueante`.
 
 ## Limites
 

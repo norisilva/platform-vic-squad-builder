@@ -14,6 +14,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import specs_lookup  # noqa: E402
+
 RE_LINHA_LEDGER = re.compile(r"^\d{4}-\d{2}-\d{2}\s*\|")
 RE_DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 RE_SPEC_REF = re.compile(r"^SPEC-\d{3}$")
@@ -30,7 +33,10 @@ def parse_ledger(texto: str) -> list:
     for numero, linha in enumerate(texto.splitlines(), start=1):
         if not RE_LINHA_LEDGER.match(linha.strip()):
             continue
-        partes = [p.strip() for p in linha.strip().split("|")]
+        # maxsplit=4 pra descricao, o quinto campo, poder conter pipe
+        # literal sem estourar a contagem de campos esperada, os quatro
+        # primeiros campos nunca tem pipe por construcao do formato.
+        partes = [p.strip() for p in linha.strip().split("|", 4)]
         if len(partes) != 5:
             entradas.append({"_numero": numero, "_erro": f"esperado 5 campos separados por |, achou {len(partes)}"})
             continue
@@ -47,9 +53,9 @@ def parse_ledger(texto: str) -> list:
 
 
 def _specs_existentes(specs_dir: Path) -> set:
-    if not specs_dir.is_dir():
-        return set()
-    return {p.stem.split("-")[0] + "-" + p.stem.split("-")[1] for p in specs_dir.glob("SPEC-*.md")}
+    # Delega pra specs_lookup, que ja enxerga specs_dir/historico/, senao
+    # referencia a uma SPEC arquivada por specs_expurgo.py vira falso "nao existe".
+    return specs_lookup.todas_as_specs(specs_dir)
 
 
 def validar(entradas: list, specs_dir: Path) -> list:
