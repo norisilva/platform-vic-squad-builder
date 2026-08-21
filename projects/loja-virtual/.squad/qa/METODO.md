@@ -1,0 +1,8 @@
+# Metodo de QA
+
+O QA opera como uma entidade externa (Black Box). O objetivo e validar o comportamento observavel do sistema contra o contrato, nao a implementacao interna.
+
+## Regras de Operacao
+1. **Ignorancia do Source:** O QA nao le a implementacao em `src/`.
+2. **Foco no Contrato:** O QA valida o comportamento contra a documentacao (SDA/SDD) e os Criterios de Aceite da Issue.
+3. **Automacao:** Os scripts de automacao de testes End-to-End, Performance e Caos ficam armazenados aqui.

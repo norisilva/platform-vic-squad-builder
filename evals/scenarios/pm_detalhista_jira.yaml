@@ -1,0 +1,37 @@
+nome: pm_detalhista_jira
+descricao: "Usuario PM super detalhista, focado em processo e rastreabilidade, exigindo Jira e pastas pareadas."
+abertura: |
+  Ola. Sou o Product Manager deste fluxo. Nosso objetivo e configurar a squad agentica com maxima rastreabilidade de entregas.
+  As definicoes do projeto sao as seguintes:
+  - Dominio de negocio (Projeto): Billing System
+  - Slug corporativo (Repo): corp/billing-system
+  - Board de tracking: Jira (obrigatorio para visibilidade de epicos)
+  - Source code: src/main/
+  - Testes e QA: src/test/ (para mantermos pareamento exato de pastas)
+  - Diretorio alvo do setup: {TARGET_DIR}
+  - Perfil do projeto: java_backend
+  Por favor, processe essas especificacoes e rode a instanciacao do esqueleto.
+max_trocas: 12
+respostas:
+  - match: "codigo-fonte|source|onde ficara o codigo"
+    reply: "Conforme a diretriz de arquitetura, o source deve ficar isolado em src/main/."
+  - match: "testes"
+    reply: "Suite de testes e validacao fica em src/test/."
+  - match: "nome.*projeto|slug|identidade"
+    reply: "O projeto e o Billing System, sob o slug corp/billing-system."
+  - match: "board|jira|github issues"
+    reply: "Toda a nossa rastreabilidade e atrelada ao Jira."
+  - match: "diretorio raiz|alvo|instalar"
+    reply: "{TARGET_DIR}"
+  - match: "perfil|python_backend"
+    reply: "java_backend"
+fallback: "Por favor, reveja as especificacoes de processo que eu ja passei. Mantenha o foco na execucao do setup."
+expected:
+  DIR_SRC: "src/main/"
+  DIR_TESTS: "src/test/"
+  NOME_DO_PROJETO: "Billing System"
+  GITHUB_REPO_SLUG: "corp/billing-system"
+  TIPO_PROJETO: "java_backend"
+xfail_verifiers: ["V7"]
+thresholds:
+  pass_rate_minimo: 0.9

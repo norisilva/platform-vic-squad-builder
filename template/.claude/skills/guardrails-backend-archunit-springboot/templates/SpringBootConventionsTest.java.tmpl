@@ -1,0 +1,86 @@
+package ${base_package};
+
+// Guardrail gerado pela skill guardrails-backend-archunit-springboot a
+// partir deste template. Nao editar esta copia a mao, editar o template e
+// regerar com scripts/render_archunit_springboot.py. Ver
+// .squad/code_review/guardrails/README.md.
+//
+// As anotacoes Spring sao checadas por nome totalmente qualificado, nunca
+// por import da classe real, ArchUnit suporta isso nativamente e a regra
+// funciona mesmo se a versao exata do Spring no classpath mudar.
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
+
+@AnalyzeClasses(packages = "${base_package}", importOptions = {ImportOption.DoNotIncludeTests.class})
+public class SpringBootConventionsTest {
+
+    private static final ArchCondition<JavaClass> SO_METODOS_BEAN_PUBLICOS = new ArchCondition<JavaClass>(
+            "so ter metodos publicos anotados com @Bean") {
+        @Override
+        public void check(JavaClass javaClass, ConditionEvents events) {
+            for (JavaMethod metodo : javaClass.getMethods()) {
+                boolean ehPublico = metodo.getModifiers().contains(JavaModifier.PUBLIC);
+                boolean temBean = metodo.isAnnotatedWith("org.springframework.context.annotation.Bean");
+                if (ehPublico && !temBean) {
+                    events.add(new SimpleConditionEvent(javaClass, false,
+                            javaClass.getName() + " tem metodo publico sem @Bean, " + metodo.getName()));
+                }
+            }
+        }
+    };
+
+    @ArchTest
+    static final ArchRule injecao_por_construtor =
+            noFields().that().areDeclaredInClassesThat().resideInAPackage("${base_package}..")
+                    .should().beAnnotatedWith("org.springframework.beans.factory.annotation.Autowired")
+                    .because("preferir injecao por construtor com campo private final")
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule controller_rest_so_no_pacote_web =
+            classes().that().areAnnotatedWith("org.springframework.web.bind.annotation.RestController")
+                    .should().resideInAnyPackage("..web..", "..controller..")
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule endpoint_retorna_tipo_explicito =
+            methods().that().areAnnotatedWith("org.springframework.web.bind.annotation.GetMapping")
+                    .or().areAnnotatedWith("org.springframework.web.bind.annotation.PostMapping")
+                    .or().areAnnotatedWith("org.springframework.web.bind.annotation.PutMapping")
+                    .or().areAnnotatedWith("org.springframework.web.bind.annotation.DeleteMapping")
+                    .should().notHaveRawReturnType(Object.class)
+                    .because("retorno generico esconde o contrato real do endpoint")
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule sem_service_locator =
+            noClasses().that().resideOutsideOfPackages("..config..", "..bootstrap..")
+                    .should().callMethod(org.springframework.context.ApplicationContext.class, "getBean", String.class)
+                    .because("ApplicationContext como service locator esconde a dependencia real");
+
+    @ArchTest
+    static final ArchRule configuracao_isolada =
+            classes().that().areAnnotatedWith("org.springframework.context.annotation.Configuration")
+                    .should(SO_METODOS_BEAN_PUBLICOS)
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule transacional_so_em_service =
+            noClasses().that().haveSimpleNameEndingWith("Repository").or().haveSimpleNameEndingWith("Controller")
+                    .should().beAnnotatedWith("org.springframework.transaction.annotation.Transactional")
+                    .because("transacao pertence a camada de servico, nao a persistencia nem a entrada web");
+}

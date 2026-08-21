@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catracas de Fase &mdash; squad-agentic-builder</title>
+<meta name="description" content="Criterio de saida de cada fase do roadmap da propria Fabrica, com validador automatico.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+</head>
+<body>
+
+<div class="topnav">
+  <a class="brand" href="index.html"><span class="dot"></span>squad-agentic-builder</a>
+  <nav>
+    <a href="index.html">Inicio</a>
+    <a href="comece-aqui.html">Comece Aqui</a>
+    <a href="instalacao.html">Instalacao</a>
+    <a href="guia-do-usuario.html">Guia do Usuario</a>
+    <a href="arquitetura.html">Arquitetura</a>
+    <a href="fronteiras.html">Fronteiras</a>
+    <a href="catracas.html" aria-current="page">Catracas</a>
+    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">GitHub &#8599;</a>
+  </nav>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Documentacao tecnica</span>
+    <h1>Catracas de Fase da Fabrica</h1>
+    <p class="lede">Nenhuma fase posterior do roadmap da Fabrica comeca antes da anterior fechar a propria catraca. Mesma doutrina de DoR/DoD que a squad ja aplica a produto, aplicada ao proprio ecossistema que a define.</p>
+  </div>
+</header>
+
+<section class="page wide">
+  <div class="callout">
+    <span class="eyebrow">Fonte canonica</span>
+    <p><a href="https://github.com/norisilva/squad-consultor/blob/main/specifications/SPEC-022-catracas-meta.md" target="_blank" rel="noopener">specifications/SPEC-022-catracas-meta.md</a>. Checagem automatica pra tudo que e determinavel sem julgamento humano, status de SPEC e existencia de artefato, roda por <code>python scripts/phase_gate_validator.py</code>.</p>
+  </div>
+
+  <div style="margin: 1.5rem 0 2.5rem; display:flex; gap:1.5rem; flex-wrap:wrap; font-size:0.85rem; color:var(--ink-soft)">
+    <span><span class="pill auto">automatica</span> checada pelo validador</span>
+    <span><span class="pill manual">manual</span> exige rodar a suite de testes ou confirmar comportamento de verdade</span>
+  </div>
+
+  <div class="gate">
+    <div class="gate-head">
+      <h3>Catraca Fase 0 &rarr; Fase 1</h3>
+    </div>
+    <ul>
+      <li><span class="pill auto">auto</span> Todas as SPECs 001-007 com status <code>corrigido</code> ou <code>risco aceito</code>.</li>
+      <li><span class="pill manual">manual</span> Suite de testes verde, 112+ testes. <code>pytest tests/ -q</code>.</li>
+    </ul>
+  </div>
+
+  <div class="gate">
+    <div class="gate-head">
+      <h3>Catraca Fase 1 &rarr; Fase 2</h3>
+    </div>
+    <ul>
+      <li><span class="pill auto">auto</span> SPECs 010-013, 024, 025, 026 e 027 com status <code>corrigido</code>.</li>
+      <li><span class="pill auto">auto</span> <code>squad_builder.py</code> e <code>squad_cards_generator.py</code> existem como entrypoints autonomos.</li>
+      <li><span class="pill manual">manual</span> <code>squad_builder.py</code> reusa o resolvedor de hooks de <code>squad_pipeline.py</code>, sem reimplementacao, conforme SPEC-025. Os dois testes de regressao em <code>tests/test_squad_builder.py</code> precisam continuar verdes.</li>
+      <li><span class="pill auto">auto</span> Nenhuma referencia viva a <code>squad-operador</code> fora de <code>specifications/</code>, conforme SPEC-026.</li>
+      <li><span class="pill manual">manual</span> Agente instalado pro cliente Claude sai com <code>disable-model-invocation: true</code> quando a fonte tem <code>infer: false</code>, conforme SPEC-027. Rodar <code>instalar.py</code> contra um alvo de teste e inspecionar o arquivo gerado.</li>
+      <li><span class="pill manual">manual</span> Suite de testes verde.</li>
+      <li><span class="pill auto">auto</span> <a href="fronteiras.html"><code>docs/AGENT_BOUNDARIES.md</code></a> publicado.</li>
+    </ul>
+  </div>
+
+  <div class="gate">
+    <div class="gate-head">
+      <h3>Catraca Fase 2 &rarr; Fase 3</h3>
+    </div>
+    <ul>
+      <li><span class="pill auto">auto</span> SPECs 014-016 com status <code>corrigido</code>.</li>
+      <li><span class="pill manual">manual</span> <code>squad-reviewer-setup</code> instalado e funcional.</li>
+      <li><span class="pill manual">manual</span> Teste de contrato do <code>reviewer_context.json</code> e <code>reviewer_report.json</code> verde. <code>pytest tests/test_squad_reviewer_setup.py -q</code>.</li>
+    </ul>
+  </div>
+
+  <div class="gate">
+    <div class="gate-head">
+      <h3>Catraca Fase 3 &rarr; Fase 4</h3>
+    </div>
+    <ul>
+      <li><span class="pill auto">auto</span> SPECs 017-020 com status <code>corrigido</code>.</li>
+      <li><span class="pill auto">auto</span> <code>vic-qa</code> tem ao menos uma skill de guardrail real com teste de integracao.</li>
+      <li><span class="pill manual">manual</span> Suite completa verde. <code>pytest tests/ -q</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>squad-agentic-builder, ecossistema de agentes que constroem squads agenticas</p>
+  <div class="links">
+    <a href="index.html">Inicio</a>
+    <a href="arquitetura.html">Arquitetura</a>
+    <a href="fronteiras.html">Fronteiras</a>
+  </div>
+</footer>
+
+</body>
+</html>

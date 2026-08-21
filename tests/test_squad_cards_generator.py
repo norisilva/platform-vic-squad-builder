@@ -1,0 +1,117 @@
+"""SPEC-011 e SPEC-012.
+
+squad_cards_generator.py so faz sentido depois que squad_builder.py ja
+instanciou a squad, entao todo teste aqui monta o alvo de verdade
+primeiro chamando squad_builder.py, sem mock, mesma disciplina de
+test_pipeline_e2e.py.
+"""
+
+import sys
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+def get_config_data():
+    return {
+        "{{PATH_LEDGER}}": ".squad/management/LEDGER.jsonl",
+        "{{PATH_DOMINIOS}}": ".squad/management/DOMINIOS.yaml",
+        "{{PATH_ADVISORS}}": ".squad/integration/ADVISORS.yaml",
+        "{{PATH_QUALITY_GATES}}": ".squad/management/general-rules/QUALITY_GATES.md",
+        "{{PATH_PROCESS}}": ".squad/management/general-rules/PROCESS.md",
+        "{{PATH_PROTOCOLO_WORKTREES}}": ".squad/management/PROTOCOLO_WORKTREES.md",
+        "{{PATH_FEATURE_SPEC_TEMPLATE}}": ".squad/planning/templates/FEATURE_SPEC_TEMPLATE.md",
+        "{{DIR_DOCS_FEATURES}}": "docs/features/",
+        "{{DIR_DOCS_ARCH}}": "docs/architecture/",
+        "{{DIR_DOCS_GUIDES}}": "docs/guides/",
+        "{{DIR_SKILLS}}": ".claude/skills/",
+        "{{DIR_AGENTS}}": ".claude/agents/",
+        "{{DIR_SRC}}": "src/",
+        "{{DIR_TESTS}}": "tests/",
+        "{{DIR_QA}}": ".squad/qa/",
+        "{{DIR_CODE_REVIEW}}": ".squad/code_review/",
+        "{{DIR_TOOLS}}": ".squad/management/tools/",
+        "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
+        "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
+        "{{TIPO_PROJETO}}": "python_backend",
+    }
+
+
+def _repo_root():
+    return Path(__file__).resolve().parent.parent
+
+
+def _build_squad(temp_dir: Path) -> Path:
+    target_dir = Path(temp_dir) / "alvo"
+    config_path = Path(temp_dir) / "squad_config.json"
+    config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+
+    builder_script = _repo_root() / "scripts" / "squad_builder.py"
+    res = subprocess.run(
+        [sys.executable, str(builder_script), "--config", str(config_path), "--target", str(target_dir)],
+        capture_output=True, text=True,
+    )
+    assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+    return target_dir
+
+
+def test_cards_generator_golden_via_target():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+
+        cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
+        manifest_path = Path(temp_dir) / "cards_manifest.json"
+        cmd = [sys.executable, str(cards_script), "--target", str(target_dir), "--manifest-out", str(manifest_path)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+        assert "[PIPELINE OK]" in res.stdout
+
+        assert manifest_path.exists()
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        assert len(manifest) > 0
+        for card in manifest:
+            assert set(card.keys()) >= {"titulo", "descricao", "persona", "prioridade", "dominio"}
+            assert card["dominio"] in ("code_review", "qa")
+
+        # cards_reviewer.json e cards_qa.json continuam sendo gravados dentro
+        # do alvo, mesmo artefato que squad_pipeline.py sempre produziu, o
+        # board_sync.py chamado a parte depois da aprovacao humana depende
+        # deles existirem exatamente nesses caminhos.
+        assert (target_dir / ".squad" / "management" / "tools" / "cards_reviewer.json").exists()
+        assert (target_dir / ".squad" / "management" / "tools" / "cards_qa.json").exists()
+
+
+def test_cards_generator_via_run_file():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+
+        run_file_path = Path(temp_dir) / "squad_run.json"
+        run_file_path.write_text(json.dumps({
+            "config": str(Path(temp_dir) / "squad_config.json"),
+            "target": str(target_dir),
+            "board": "none",
+        }), encoding="utf-8")
+
+        cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
+        manifest_path = Path(temp_dir) / "cards_manifest.json"
+        cmd = [sys.executable, str(cards_script), "--run-file", str(run_file_path), "--manifest-out", str(manifest_path)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+        assert manifest_path.exists()
+
+
+def test_cards_generator_sem_squad_instanciada_retorna_2():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo_nunca_montado"
+        cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
+        cmd = [sys.executable, str(cards_script), "--target", str(target_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 2
+        assert "squad-montador" in res.stderr
+
+
+def test_cards_generator_sem_run_file_nem_target_retorna_2():
+    cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
+    res = subprocess.run([sys.executable, str(cards_script)], capture_output=True, text=True)
+    assert res.returncode == 2

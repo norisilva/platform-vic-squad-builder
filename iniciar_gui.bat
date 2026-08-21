@@ -4,7 +4,7 @@ setlocal
 :: Checa se o python ja esta no PATH
 python --version >nul 2>&1
 IF %ERRORLEVEL% EQU 0 (
-    echo Iniciando o Squad Consultor UI...
+    echo Iniciando o Squad Agentic Builder UI...
     python instalar_gui.py
     exit /b
 )
@@ -12,14 +12,14 @@ IF %ERRORLEVEL% EQU 0 (
 :: Se nao estiver no PATH, tenta achar o Python em caminhos comuns de instalacao de usuario local
 set "LOCAL_PYTHON=%LocalAppData%\Programs\Python\Python311\python.exe"
 if exist "%LOCAL_PYTHON%" (
-    echo Iniciando o Squad Consultor UI...
+    echo Iniciando o Squad Agentic Builder UI...
     "%LOCAL_PYTHON%" instalar_gui.py
     exit /b
 )
 
 echo.
 echo [ATENCAO] Python nao foi encontrado no seu sistema.
-echo Para executar o Squad Consultor UI, o Python e necessario.
+echo Para executar o Squad Agentic Builder UI, o Python e necessario.
 echo Baixando o instalador do Python 3.11 (isso pode levar alguns minutos)...
 echo.
 

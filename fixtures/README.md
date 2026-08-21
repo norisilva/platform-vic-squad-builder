@@ -1,6 +1,6 @@
 # Fixtures de Teste
 
-Este diretorio contem repositorios sinteticos para testar e validar o comportamento do `squad-consultor`.
+Este diretorio contem repositorios sinteticos para testar e validar o comportamento do `squad-agentic-builder`.
 
 ## 1. squad-saudavel
 **Objetivo:** Exercitar o caminho feliz. Um repositorio pequeno, porem com todos os fundamentos validados (mapa de dominios e ledger coerentes).

@@ -1,0 +1,52 @@
+# Mapa de dominios da squad. Fonte unica de propriedade de caminho.
+# Regra de casamento: prefixo mais longo vence. Caminho sem dono exige
+# marcador [estrutural] na mensagem de commit quando a guarda existir.
+versao: 1
+atualizado_em: "2026-08-17"
+metadata:
+  version: "1.0"
+  last_updated: "auto"
+  tipo_projeto: "{{TIPO_PROJETO}}"
+  github_repo_slug: "{{GITHUB_REPO_SLUG}}"
+personas:
+  - vic-pm
+  - vic-arch
+  - vic-dev
+  - vic-reviewer
+  - vic-qa
+  - vic-biz
+dominios:
+  - caminho: {{DIR_SRC}}
+    dono: vic-dev
+  - caminho: {{DIR_TESTS}}
+    dono: vic-qa
+    codonos: [vic-dev]
+  - caminho: .squad/planning/discovery/
+    dono: vic-biz
+    codonos: [vic-pm]
+  - caminho: .squad/planning/
+    dono: vic-pm
+  - caminho: .squad/management/
+    dono: vic-arch
+  - caminho: .squad/code_review/
+    dono: vic-reviewer
+  - caminho: .squad/qa/
+    dono: vic-qa
+  - caminho: .squad/integration/
+    dono: vic-arch
+  - caminho: {{DIR_DOCS_ARCH}}
+    dono: vic-arch
+  - caminho: {{DIR_DOCS_FEATURES}}
+    dono: vic-pm
+    codonos: [vic-arch]
+  - caminho: {{DIR_DOCS_GUIDES}}
+    dono: vic-qa
+  - caminho: .squad/management/general-rules/
+    dono: vic-arch
+  - caminho: {{DIR_SKILLS}}
+    dono: vic-arch
+  - caminho: {{DIR_AGENTS}}
+    dono: vic-arch
+  - caminho: .github/
+    dono: vic-arch
+    codonos: [vic-reviewer]

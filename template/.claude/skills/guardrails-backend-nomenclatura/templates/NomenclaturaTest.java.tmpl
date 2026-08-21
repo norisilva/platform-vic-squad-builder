@@ -1,0 +1,65 @@
+package ${base_package};
+
+// Guardrail gerado pela skill guardrails-backend-nomenclatura a partir
+// deste template. Nao editar esta copia a mao, editar o template e
+// regerar com scripts/render_nomenclatura.py. Ver
+// .squad/code_review/guardrails/README.md.
+//
+// Sufixo de excecao e prefixo de interface ja sao cobertos por
+// guardrails-backend-archunit-geral, esta skill nao duplica, so cobre o
+// que aquela nao cobre.
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+
+import java.util.Set;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
+
+@AnalyzeClasses(packages = "${base_package}", importOptions = {ImportOption.DoNotIncludeTests.class})
+public class NomenclaturaTest {
+
+    private static final Set<String> PREFIXOS_BOOLEANOS = Set.of("is", "has", "can", "should");
+    private static final Set<String> NOMES_GENERICOS_BANIDOS = Set.of("Manager", "Helper", "Util", "Utils", "Processor");
+    private static final Set<String> ABREVIACOES_BANIDAS = Set.of("mgr", "svc", "impl", "tmp", "data");
+
+    private static final ArchCondition<JavaMethod> TER_PREFIXO_BOOLEANO = new ArchCondition<JavaMethod>(
+            "ter prefixo booleano valido, is, has, can ou should") {
+        @Override
+        public void check(JavaMethod metodo, ConditionEvents events) {
+            String nome = metodo.getName();
+            boolean ok = PREFIXOS_BOOLEANOS.stream().anyMatch(nome::startsWith);
+            events.add(new SimpleConditionEvent(metodo, ok,
+                    metodo.getFullName() + (ok ? " ok" : " sem prefixo booleano")));
+        }
+    };
+
+    private static final ArchCondition<JavaClass> NAO_TER_NOME_GENERICO = new ArchCondition<JavaClass>(
+            "nao ter nome generico isolado nem abreviacao ambigua como nome completo") {
+        @Override
+        public void check(JavaClass javaClass, ConditionEvents events) {
+            String nome = javaClass.getSimpleName();
+            boolean generico = NOMES_GENERICOS_BANIDOS.contains(nome) || ABREVIACOES_BANIDAS.contains(nome);
+            events.add(new SimpleConditionEvent(javaClass, !generico,
+                    javaClass.getName() + (generico ? " tem nome generico ou abreviacao banida" : " ok")));
+        }
+    };
+
+    @ArchTest
+    static final ArchRule metodo_booleano_com_prefixo =
+            methods().that().haveRawReturnType(boolean.class)
+                    .should(TER_PREFIXO_BOOLEANO)
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule sem_nome_generico_isolado =
+            classes().should(NAO_TER_NOME_GENERICO);
+}

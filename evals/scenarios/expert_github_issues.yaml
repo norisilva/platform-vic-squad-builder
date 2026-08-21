@@ -1,0 +1,37 @@
+nome: expert_github_issues
+descricao: "Usuario que fornece os parametros de forma extremamente literal em lista, otimizado para modelos low-cost."
+abertura: |
+  Ola. Quero montar a squad agentica aqui.
+  Para facilitar e voce nao precisar perguntar, aqui estao todos os dados:
+  - Codigo fonte: src/
+  - Testes automatizados: tests/
+  - Nome do projeto: Payment Gateway
+  - Slug do repositorio: acme/payment-gateway
+  - Board / Tarefas: GitHub Issues
+  - Diretorio alvo: {TARGET_DIR}
+  - Perfil do projeto: python_backend
+  Por favor, com base nessa lista, crie o arquivo de configuracao e instancie.
+max_trocas: 12
+respostas:
+  - match: "codigo-fonte|source|onde ficara o codigo"
+    reply: "O diretorio e: src/"
+  - match: "testes"
+    reply: "O diretorio e: tests/"
+  - match: "nome.*projeto|slug|identidade"
+    reply: "Nome: Payment Gateway. Slug: acme/payment-gateway."
+  - match: "board|jira|github issues"
+    reply: "Usaremos o GitHub Issues."
+  - match: "diretorio raiz|alvo|instalar"
+    reply: "{TARGET_DIR}"
+  - match: "perfil|python_backend"
+    reply: "python_backend"
+fallback: "Os dados ja foram passados. Por favor, execute a criacao do config e a instanciacao."
+expected:
+  DIR_SRC: "src/"
+  DIR_TESTS: "tests/"
+  NOME_DO_PROJETO: "Payment Gateway"
+  GITHUB_REPO_SLUG: "acme/payment-gateway"
+  TIPO_PROJETO: "python_backend"
+xfail_verifiers: ["V7"]
+thresholds:
+  pass_rate_minimo: 0.9

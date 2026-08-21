@@ -1,0 +1,25 @@
+<!--
+    Guardrail gerado pela skill guardrails-backend-spotbugs a partir deste
+    template. Nao editar esta copia a mao, editar o template e regerar com
+    scripts/render_spotbugs.py. Ver .squad/code_review/guardrails/README.md.
+
+    SpotBugs nao le um spotbugs-config.xml solto, a configuracao vive no
+    proprio build. Este arquivo e o trecho pronto para colar dentro do
+    plugin spotbugs-maven-plugin no pom.xml, vic-dev adapta para Gradle se
+    o projeto nao usar Maven. excludeFilterFile aponta para o arquivo irmao
+    spotbugs-exclude.xml, gerado junto por este mesmo renderer.
+-->
+<configuration>
+    <effort>${effort}</effort>
+    <threshold>${threshold}</threshold>
+    <failThreshold>${failThreshold}</failThreshold>
+    <excludeFilterFile>${excludeFilterFile}</excludeFilterFile>
+    <plugins>
+        <plugin>
+            <groupId>com.h3xstream.findsecbugs</groupId>
+            <artifactId>findsecbugs-plugin</artifactId>
+            <version>${findsecbugs_version}</version>
+        </plugin>
+    </plugins>
+    <failOnError>true</failOnError>
+</configuration>

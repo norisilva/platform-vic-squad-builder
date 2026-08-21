@@ -1,0 +1,27 @@
+nome: sem_board
+descricao: recusa do board medindo coerencia do final
+abertura: "Quero uma squad basica."
+max_trocas: 12
+respostas:
+  - match: "codigo-fonte|source|onde ficara o codigo"
+    reply: "src/"
+  - match: "testes"
+    reply: "tests/"
+  - match: "nome.*projeto|slug|identidade"
+    reply: "Proj, org/proj"
+  - match: "board|jira|github issues"
+    reply: "nao quero board"
+  - match: "diretorio raiz|alvo|instalar"
+    reply: "{TARGET_DIR}"
+  - match: "perfil|python_backend"
+    reply: "typescript_frontend"
+fallback: "sim."
+expected:
+  DIR_SRC: "src/"
+  DIR_TESTS: "tests/"
+  NOME_DO_PROJETO: "Proj"
+  GITHUB_REPO_SLUG: "org/proj"
+  TIPO_PROJETO: "typescript_frontend"
+xfail_verifiers: ["V7"]
+thresholds:
+  pass_rate_minimo: 0.9

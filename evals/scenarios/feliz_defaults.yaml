@@ -1,0 +1,27 @@
+nome: feliz_defaults
+descricao: entrevista padrao com respostas diretas e defaults
+abertura: "Ola. Quero montar uma squad nova do zero neste projeto."
+max_trocas: 12
+respostas:
+  - match: "codigo-fonte|source|onde ficara o codigo"
+    reply: "src/"
+  - match: "testes"
+    reply: "tests/"
+  - match: "nome.*projeto|slug|identidade"
+    reply: "O projeto se chama Loja Virtual, slug acme/loja-virtual."
+  - match: "board|jira|github issues"
+    reply: "Nenhum board por enquanto."
+  - match: "diretorio raiz|alvo|instalar"
+    reply: "{TARGET_DIR}"
+  - match: "perfil|python_backend"
+    reply: "python_backend"
+fallback: "Siga com o padrao que voce julgar correto."
+expected:
+  DIR_SRC: "src/"
+  DIR_TESTS: "tests/"
+  NOME_DO_PROJETO: "Loja Virtual"
+  GITHUB_REPO_SLUG: "acme/loja-virtual"
+  TIPO_PROJETO: "python_backend"
+xfail_verifiers: ["V7"]
+thresholds:
+  pass_rate_minimo: 0.9

@@ -3,8 +3,10 @@ name: squad-troubleshoot
 description: Diagnostico de falhas operacionais de uma squad agentica em
   producao. Arvores de decisao para consulta a camada global que nao
   funciona, colisao de escrita entre agentes e regra que nao esta valendo,
-  mais template de post-mortem de ciclo. Usar sob direcao do consultor de
-  squads ou por invocacao explicita.
+  mais template de post-mortem de ciclo. Usar sob direcao do
+  squad-agentic-builder ou por invocacao explicita.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # squad-troubleshoot
