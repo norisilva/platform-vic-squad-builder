@@ -60,3 +60,13 @@ def test_render_usa_contexto_customizado(tmp_path):
     resultado, saida = _rodar(tmp_path, {"max_cyclomatic_complexity": 15})
     assert resultado.returncode == 0, resultado.stderr
     assert 'value="15"' in saida.read_text(encoding="utf-8")
+
+
+def test_render_inclui_regras_de_excecao_que_o_skill_md_promete(tmp_path):
+    # SKILL.md, regra 6, promete EmptyCatchBlock, AvoidCatchingGenericException
+    # e AvoidThrowingRawExceptionTypes. So a primeira estava no template,
+    # discovery de Fase C achou a lacuna.
+    _, saida = _rodar(tmp_path, {})
+    texto = saida.read_text(encoding="utf-8")
+    assert "AvoidCatchingGenericException" in texto
+    assert "AvoidThrowingRawExceptionTypes" in texto

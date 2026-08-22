@@ -15,7 +15,7 @@ As duas regras via ArchUnit sao verificadas de verdade contra ArchUnit 1.3.0, JU
 
 ## Regras construidas
 
-1. Casing convencional. Classe e interface em PascalCase, metodo e variavel em camelCase, constante em UPPER_SNAKE_CASE, pacote em lowercase. Falha, identificador fora do padrao do proprio tipo. Nivel basico, via Checkstyle.
+1. Casing convencional. Classe e interface em PascalCase, metodo, variavel local, campo de instancia e parametro em camelCase, constante em UPPER_SNAKE_CASE, pacote em lowercase. Falha, identificador fora do padrao do proprio tipo. Nivel basico, via Checkstyle.
 2. Metodo booleano com prefixo `is`, `has`, `can` ou `should`. Falha, metodo com retorno `boolean` sem um desses prefixos.
 3. Nome generico banido como nome completo. Classe chamada exatamente `Manager`, `Helper`, `Util`, `Utils` ou `Processor`, sem nenhum qualificador de dominio, e sinal de responsabilidade mal definida. Falha, simple name igual a um desses termos. `PedidoValidator` ou `PagamentoProcessor` continuam permitidos, so o termo isolado falha.
 4. Abreviacao ambigua banida como nome completo. Classe chamada exatamente `mgr`, `svc`, `impl`, `tmp` ou `data`. Falha, simple name igual a um desses termos.

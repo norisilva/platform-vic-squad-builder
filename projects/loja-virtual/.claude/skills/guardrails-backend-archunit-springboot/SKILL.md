@@ -7,7 +7,7 @@ version: 1.0.0
 
 # Guardrails ArchUnit, Spring Boot 4+
 
-Refina o metodo comum de `guardrails-backend-construtor`. Escopo `java_backend` com Spring Boot 4 ou superior declarado no build. Se o build declarar Spring Boot 3 ou anterior, reporte a incompatibilidade de versao e pergunte se deve prosseguir mesmo assim.
+Refina o metodo comum de `guardrails-backend-construtor`. Escopo `java_backend` com Spring Boot 4 ou superior declarado no build. Se o build declarar Spring Boot 3 ou anterior, reporte a incompatibilidade de versao e encerre sem construir. O agente isolado nunca pergunta nada ao usuario diretamente nem espera resposta sincrona, mesma regra que `guardrails-setup/SKILL.md` ja define pra qualquer skill deste catalogo.
 
 As seis regras abaixo sao verificadas de verdade contra ArchUnit 1.3.0, JUnit 5.11 e Maven Surefire, com fixture violando e fixture conforme, durante o desenvolvimento deste guardrail. As anotacoes Spring sao checadas pelo nome totalmente qualificado, o teste gerado nao precisa importar as classes reais do Spring para as checagens de anotacao, so `ApplicationContext` exige a dependencia real no classpath, ja presente em qualquer projeto Spring Boot.
 

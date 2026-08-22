@@ -27,4 +27,4 @@ As quatro regras abaixo sao agnosticas de layout interno de pacotes, nenhuma ass
 
 ## Fora de escopo
 
-Regras de camada arquitetural, hexagonal, MVC, ou de framework, Spring, ficam nas skills especificas quando existirem, esta skill nao duplica nem assume padrao de dominio.
+Regras de camada arquitetural, hexagonal ou MVC, ficam fora do escopo desta squad por decisao, a empresa ja cobre em outra camada, esta skill nao duplica. Regras especificas do framework Spring ja existem em `guardrails-backend-archunit-springboot`, esta skill nao assume padrao de dominio nenhum.

@@ -150,7 +150,7 @@ def verificar_texto(texto: str, max_linha: int = MAX_COMENTARIO_LINHA) -> list[d
                     "detalhe": "TODO ou FIXME sem identificador entre parenteses, formato TODO(SQ-042)",
                 })
 
-        if tipo == "bloco" and re.sub(r"[\s*]", "", stripped) == "":
+        if tipo == "bloco" and re.sub(r"[\s*.\-!,;:]", "", stripped) == "":
             violacoes.append({
                 "linha": numero_linha, "regra": "bloco-vazio",
                 "detalhe": "comentario de bloco vazio ou so com pontuacao",

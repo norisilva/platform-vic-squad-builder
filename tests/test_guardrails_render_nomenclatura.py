@@ -69,3 +69,14 @@ def test_render_e_deterministico(tmp_path):
     _, java1, _ = _rodar(tmp_path / "a", {"base_package": "com.acme.lojavirtual"})
     _, java2, _ = _rodar(tmp_path / "b", {"base_package": "com.acme.lojavirtual"})
     assert java1.read_bytes() == java2.read_bytes()
+
+
+def test_render_checkstyle_cobre_campo_e_parametro_alem_de_variavel_local(tmp_path):
+    # SKILL.md regra 1 promete casing de "variavel" de forma generica, sem
+    # qualificar "local". So LocalVariableName estava no template, campo
+    # de instancia e parametro de metodo nunca eram fiscalizados,
+    # discovery de Fase C achou a lacuna.
+    _, _, caminho_checkstyle = _rodar(tmp_path, {"base_package": "com.acme.lojavirtual"})
+    xml = caminho_checkstyle.read_text(encoding="utf-8")
+    assert "MemberName" in xml
+    assert "ParameterName" in xml

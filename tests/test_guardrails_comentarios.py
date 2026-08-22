@@ -101,6 +101,16 @@ def test_deteccao_bloco_vazio(tmp_path):
     assert any(v["regra"] == "bloco-vazio" for v in violacoes)
 
 
+def test_deteccao_bloco_so_com_pontuacao(tmp_path):
+    # SKILL.md regra 5 promete "bloco vazio ou so com pontuacao", o regex
+    # so removia espaco e asterisco, bloco tipo "..." ou "!!!" passava
+    # sem disparar, discovery de Fase C achou a lacuna.
+    mod = _carregar_modulo_gerado(tmp_path)
+    for conteudo in ("/*\n * ...\n */\n", "/*\n * ----\n */\n", "/*\n * !!!\n */\n"):
+        violacoes = mod.verificar_texto(conteudo)
+        assert any(v["regra"] == "bloco-vazio" for v in violacoes), conteudo
+
+
 def test_deteccao_javadoc_com_enchimento(tmp_path):
     mod = _carregar_modulo_gerado(tmp_path)
     texto = "/**\n * Basicamente calcula o valor.\n */\n"

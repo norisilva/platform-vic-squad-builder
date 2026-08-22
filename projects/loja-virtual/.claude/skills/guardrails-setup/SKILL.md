@@ -40,9 +40,11 @@ duplica.
 
 ## Protocolo de orquestracao
 
-1. Confirme o `tipo_projeto` da squad, no `squad_config` ou no metadata de
-   `.squad/management/DOMINIOS.yaml`. Diferente de `java_backend`, informe
-   que o escopo atual nao cobre esse tipo e encerre.
+1. Confirme o `tipo_projeto` da squad no metadata de
+   `.squad/management/DOMINIOS.yaml`. `squad_config.json` nunca esta
+   presente neste ponto, apagado pelo cleanup da pipeline antes desta
+   skill poder rodar. Diferente de `java_backend`, informe que o escopo
+   atual nao cobre esse tipo e encerre.
 2. Apresente o catalogo acima, confirme com o usuario a selecao de skills
    para esta execucao.
 3. As skills `guardrails-backend-archunit-*` e `guardrails-backend-nomenclatura`

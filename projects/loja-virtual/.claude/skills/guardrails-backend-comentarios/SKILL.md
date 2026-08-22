@@ -18,7 +18,7 @@ Comentario existe para explicar o porque quando o codigo por si so nao deixa cla
 1. Sem codigo comentado. Nenhuma linha comentada com `//` ou bloco `/* */` pode conter estrutura de codigo valido, ponto e virgula final, chamada de metodo com parenteses fechando, chave de bloco. Falha, linha comentada que casa com o padrao de codigo. Codigo morto se remove, nao se comenta.
 2. Sem emoji em comentario nem em javadoc. Falha, qualquer caractere fora do bloco ASCII em comentario, mesma regra do texto do projeto.
 3. TODO e FIXME rastreaveis. Todo `// TODO` ou `// FIXME` referencia um id de item, ledger ou issue, no formato `TODO(SQ-042): descricao curta`. Falha, TODO ou FIXME sem identificador entre parenteses.
-4. Javadoc de metodo publico sem enchimento. Proibir frases de preenchimento no inicio da descricao, `Este metodo`, `Esta funcao serve para`, `Basicamente`, `Simplesmente`. Comece direto pelo verbo de acao. Falha, javadoc comecando com um desses termos.
+4. Javadoc de metodo publico sem enchimento. Proibir frases de preenchimento no inicio da descricao, `Este metodo`, `Esta funcao serve para`, `Basicamente`, `Simplesmente`, `Apenas`. Comece direto pelo verbo de acao. Falha, javadoc comecando com um desses termos.
 5. Comentario de bloco vazio ou so com pontuacao e proibido, se o bloco precisa de explicacao ela vai no comentario, se nao precisa o comentario e removido.
 6. Limite de linha por comentario de linha unica, comentario acima de 200 caracteres numa unica linha e sinal de excesso de narrativa, quebrar ou reduzir ao essencial.
 

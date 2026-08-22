@@ -21,7 +21,7 @@ Construir guardrails e transformar convencao em verificacao mecanica. O produto 
 
 ## Metodo comum
 
-1. Identifique o `tipo_projeto` da squad no `squad_config` ou no metadata de `.squad/management/DOMINIOS.yaml`. Se nao for `java_backend`, a skill nao executa, reporte e encerre.
+1. Identifique o `tipo_projeto` da squad no metadata de `.squad/management/DOMINIOS.yaml`. `squad_config.json` nunca esta presente neste ponto, apagado pelo cleanup da pipeline antes de `guardrails-setup` poder rodar. Se nao for `java_backend`, a skill nao executa, reporte e encerre.
 2. Leia o que ja existe em `.squad/code_review/CATALOGO_GUARDRAILS.yaml` e em `.squad/code_review/guardrails/` antes de criar. O catalogo ja nasce com uma linha generica de baseline para `java_backend`, "Configurar Checkstyle", "Configurar PMD", "Criar suite ArchUnit", entre outras. Guardrail novo nao duplica nem contradiz guardrail existente, se o titulo da linha existente cobre o mesmo tema da skill em execucao, SUBSTITUA aquela linha pela versao enriquecida com o que foi de fato construido, nunca acrescente uma segunda linha para o mesmo tema.
 3. Duas categorias de artefato, nunca confunda uma pela outra.
    - Config ou script que o build so referencia, checkstyle, pmd, spotbugs, comentarios, a metade checkstyle-naming da nomenclatura. Fica em `.squad/code_review/guardrails/<ferramenta>/`, dominio da propria squad, o build aponta pra la via `configLocation` ou similar, ou o script e chamado com `--src`. Nunca precisa entrar em `src/` da aplicacao.
