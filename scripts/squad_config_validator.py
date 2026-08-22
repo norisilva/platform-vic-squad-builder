@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from squad_config_constants import CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS  # noqa: E402
+from squad_config_constants import BOARDS_VALIDOS, CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS  # noqa: E402
 
 
 def get_required_keys(repo_root: Path) -> list:
@@ -109,6 +109,17 @@ def main():
         elif tipo_val not in TIPOS_PROJETO_VALIDOS:
             erros.append(
                 f"A chave {tipo_key} ('{tipo_val}') deve ser uma das opcoes aceitas: {TIPOS_PROJETO_VALIDOS}"
+            )
+
+    # 5. Validacao de BOARD (SPEC-046, opcional, mas se presente deve ter valor valido)
+    board_key = "{{BOARD}}"
+    if board_key in data:
+        board_val = data[board_key]
+        if not isinstance(board_val, str):
+            erros.append(f"A chave {board_key} deve ser uma string.")
+        elif board_val not in BOARDS_VALIDOS:
+            erros.append(
+                f"A chave {board_key} ('{board_val}') deve ser uma das opcoes aceitas: {BOARDS_VALIDOS}"
             )
 
     if erros:

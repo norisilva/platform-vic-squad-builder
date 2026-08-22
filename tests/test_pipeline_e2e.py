@@ -36,7 +36,8 @@ def test_pipeline_golden():
             "{{DIR_TOOLS}}": ".squad/management/tools/",
             "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
             "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
-            "{{TIPO_PROJETO}}": "python_backend"
+            "{{TIPO_PROJETO}}": "python_backend",
+            "{{BOARD}}": "none"
         }
         config_path.write_text(json.dumps(config_data), encoding="utf-8")
         
@@ -120,7 +121,8 @@ def get_config_data():
         "{{DIR_TOOLS}}": ".squad/management/tools/",
         "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
         "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
-        "{{TIPO_PROJETO}}": "python_backend"
+        "{{TIPO_PROJETO}}": "python_backend",
+        "{{BOARD}}": "none"
     }
 
 def test_lock_nao_gravado_quando_verify_final_falha():

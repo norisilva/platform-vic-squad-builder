@@ -36,6 +36,7 @@ def get_config_data():
         "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
         "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
         "{{TIPO_PROJETO}}": "java_backend",
+        "{{BOARD}}": "none",
     }
 
 

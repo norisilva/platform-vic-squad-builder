@@ -17,6 +17,9 @@ import json
 import subprocess
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from squad_config_constants import BOARDS_VALIDOS  # noqa: E402
+
 
 def parse_dominios_yaml(target_dir: Path):
     dominios_path = target_dir / ".squad" / "management" / "DOMINIOS.yaml"
@@ -213,7 +216,7 @@ def carregar_run_file(path: Path, exigir_board: bool = True):
     if faltando:
         print(f"[ERRO] Run file sem os campos: {faltando}", file=sys.stderr)
         sys.exit(2)
-    if exigir_board and data["board"] not in ("github", "jira", "none"):
+    if exigir_board and data["board"] not in BOARDS_VALIDOS:
         print(f"[ERRO] Board invalido no run file: {data['board']}", file=sys.stderr)
         sys.exit(2)
     target = Path(data["target"])

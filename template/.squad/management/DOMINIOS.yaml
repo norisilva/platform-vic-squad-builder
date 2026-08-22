@@ -8,6 +8,12 @@ metadata:
   last_updated: "auto"
   tipo_projeto: "{{TIPO_PROJETO}}"
   github_repo_slug: "{{GITHUB_REPO_SLUG}}"
+  # SPEC-046, correcao de rumo. board era escolhido na entrevista e
+  # descartado apos a montagem, so squad_pipeline.py usava o valor uma
+  # vez para disparar board_sync.py. Agora sobrevive aqui, github, jira
+  # ou none, para qualquer persona rodando dentro da squad ja montada
+  # consultar sem depender de doutrina hardcoded pro GitHub.
+  board: "{{BOARD}}"
 personas:
   - vic-pm
   - vic-arch

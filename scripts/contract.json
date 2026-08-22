@@ -19,6 +19,7 @@
     "{{PATH_FEATURE_SPEC_TEMPLATE}}",
     "{{NOME_DO_PROJETO}}",
     "{{GITHUB_REPO_SLUG}}",
-    "{{TIPO_PROJETO}}"
+    "{{TIPO_PROJETO}}",
+    "{{BOARD}}"
   ]
 }

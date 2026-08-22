@@ -23,13 +23,14 @@ from pathlib import Path
 from pipeline_common import parse_dominios_yaml, write_report, run_stage, carregar_run_file
 from squad_builder import run_builder
 from squad_cards_generator import run_cards_generator
+from squad_config_constants import BOARDS_VALIDOS
 
 
 def main():
     parser = argparse.ArgumentParser(description="Orquestrador deterministico da Squad Agentica.")
     parser.add_argument("--config", help="Caminho para o JSON squad_config.json")
     parser.add_argument("--target", help="Caminho do diretorio onde a squad sera instalada")
-    parser.add_argument("--board", choices=["github", "jira", "none"], help="Ferramenta de board")
+    parser.add_argument("--board", choices=BOARDS_VALIDOS, help="Ferramenta de board")
     parser.add_argument("--sync", choices=["dry", "on", "off"], required=True, help="Modo de sync do board")
     parser.add_argument("--run-file", help="Caminho do squad_run.json. Substitui --config, --target e --board.")
     args = parser.parse_args()

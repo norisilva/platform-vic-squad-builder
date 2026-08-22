@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from squad_config_constants import CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS  # noqa: E402
+from squad_config_constants import BOARDS_VALIDOS, CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS  # noqa: E402
 
 def get_defaults():
     repo_root = Path(__file__).resolve().parent.parent
@@ -107,7 +107,7 @@ def main():
             dados[campo] = valor
         
         if campo == "board":
-            if valor not in ["github", "jira", "none"]:
+            if valor not in BOARDS_VALIDOS:
                 pendentes.append(f"PENDENTE: {campo} (invalido, use github, jira ou none)")
         elif campo == "alvo_absoluto":
             if not Path(valor).is_absolute():
@@ -129,6 +129,11 @@ def main():
     defaults["{{NOME_DO_PROJETO}}"] = dados["nome_do_projeto"]
     defaults["{{GITHUB_REPO_SLUG}}"] = dados["github_repo_slug"]
     defaults["{{TIPO_PROJETO}}"] = dados["tipo_projeto"]
+    # SPEC-046. Antes desta correcao, board so ia para squad_run.json e
+    # nunca sobrevivia a instanciacao. Agora tambem entra em
+    # squad_config.json, a mesma chave que squad_instantiator.py usa para
+    # substituir {{BOARD}} dentro de DOMINIOS.yaml.
+    defaults["{{BOARD}}"] = dados["board"]
     
     repo_root = Path(__file__).resolve().parent.parent
     config_tmp_path = repo_root / "squad_config.tmp.json"
@@ -148,7 +153,8 @@ def main():
             "{{DIR_TESTS}}": "tests_dir",
             "{{NOME_DO_PROJETO}}": "nome_do_projeto",
             "{{GITHUB_REPO_SLUG}}": "github_repo_slug",
-            "{{TIPO_PROJETO}}": "tipo_projeto"
+            "{{TIPO_PROJETO}}": "tipo_projeto",
+            "{{BOARD}}": "board"
         }
         
         # Output as pendencias baseadas nos erros

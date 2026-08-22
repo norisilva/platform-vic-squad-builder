@@ -36,6 +36,7 @@ def get_config_data():
         "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
         "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
         "{{TIPO_PROJETO}}": "java_backend",
+        "{{BOARD}}": "none",
     }
 
 
@@ -208,9 +209,12 @@ def test_processo_parser_formulario_valido_gera_json_md_mmd_deterministicos():
         assert "analisa -->|Nao| recusa" in processo_mmd
 
         # roda de novo com o mesmo formulario, os tres arquivos saem byte a byte identicos.
+        # form_path some apos o [OK] da primeira rodada, disciplina de
+        # limpeza de arquivo temporario, entao reescreve antes de repetir.
         json_antes = (slug_dir / "processo.json").read_text(encoding="utf-8")
         md_antes = (slug_dir / "processo.md").read_text(encoding="utf-8")
         mmd_antes = (slug_dir / "processo.mmd").read_text(encoding="utf-8")
+        form_path.write_text(FORM_PROCESSO_VALIDO, encoding="utf-8")
         res_2 = subprocess.run(cmd, capture_output=True, text=True)
         assert res_2.returncode == 0
         assert (slug_dir / "processo.json").read_text(encoding="utf-8") == json_antes
@@ -373,3 +377,22 @@ def test_squad_validator_continua_aceitando_a_squad_com_estagio_2_instalado():
         res = subprocess.run([sys.executable, str(validator_script)], capture_output=True, text=True, cwd=str(target_dir))
         assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
         assert "[OK]" in res.stdout
+
+
+def test_processo_parser_apaga_formulario_tmp_apos_ok():
+    """Mesma disciplina que brd_parser.py ganhou, SKILL.md ja prometia
+    isso desde o Estagio 2 ('mesma disciplina do Estagio 1') sem nenhum
+    unlink real por tras."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+        out_dir = _gerar_brd(target_dir, Path(temp_dir))
+
+        form_path = Path(temp_dir) / "processo_form.tmp"
+        form_path.write_text(FORM_PROCESSO_VALIDO, encoding="utf-8")
+        cmd = [
+            sys.executable, str(_processo_parser_script(target_dir)), str(form_path),
+            "--slug", SLUG_BRD, "--out-dir", str(out_dir),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+        assert not form_path.exists()

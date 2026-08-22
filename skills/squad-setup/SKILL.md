@@ -35,9 +35,16 @@ O bloco abaixo e a fonte unica dos valores padrao das chaves estruturais. O `scr
   "{{DIR_TOOLS}}": ".squad/management/tools/",
   "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
   "{{GITHUB_REPO_SLUG}}": "org/repo",
-  "{{TIPO_PROJETO}}": "python_backend"
+  "{{TIPO_PROJETO}}": "python_backend",
+  "{{BOARD}}": "none"
 }
 ```
+
+Correcao de rumo, SPEC-046. `{{BOARD}}` entrou no dicionario porque
+board passou a ser chave obrigatoria de `squad_config.json`, mesma
+disciplina que `{{TIPO_PROJETO}}` ja seguia, e a persona precisa de um
+jeito real de descobrir esse dado depois da squad montada em vez de doutrina
+hardcoded pro GitHub.
 
 ## 2. Caminho canonico, a pipeline
 

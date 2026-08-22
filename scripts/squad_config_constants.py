@@ -18,6 +18,13 @@ TIPOS_PROJETO_VALIDOS = [
     "outro",
 ]
 
+# SPEC-046. Mesmos tres valores que intake_parser.py, pipeline_common.py e
+# squad_pipeline.py ja aceitavam cada um com a propria copia da lista
+# antes desta extracao, board agora tambem atravessa squad_config.json e
+# precisa da mesma checagem de valor que squad_config_validator.py ja faz
+# para TIPO_PROJETO.
+BOARDS_VALIDOS = ["github", "jira", "none"]
+
 # Chaves do contrato que intake_parser.py e squad_config_validator.py
 # injetam a partir das respostas da entrevista, nunca exigidas dos
 # defaults publicados em contract.json ou no SKILL.md.
@@ -27,4 +34,5 @@ CHAVES_INJETADAS = {
     "{{NOME_DO_PROJETO}}",
     "{{GITHUB_REPO_SLUG}}",
     "{{TIPO_PROJETO}}",
+    "{{BOARD}}",
 }

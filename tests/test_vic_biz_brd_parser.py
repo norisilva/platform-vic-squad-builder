@@ -36,6 +36,7 @@ def get_config_data():
         "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
         "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
         "{{TIPO_PROJETO}}": "java_backend",
+        "{{BOARD}}": "none",
     }
 
 
@@ -116,6 +117,9 @@ def test_brd_parser_formulario_valido_gera_json_e_md_deterministicos():
 
         # roda de novo com o mesmo formulario, saida byte a byte identica,
         # prova de que o parser e deterministico, nao so "funciona uma vez".
+        # form_path some apos o [OK] da primeira rodada, disciplina de
+        # limpeza de arquivo temporario, entao reescreve antes de repetir.
+        form_path.write_text(FORM_VALIDO, encoding="utf-8")
         res_2 = subprocess.run(cmd, capture_output=True, text=True)
         assert res_2.returncode == 0
         assert (slug_dir / "brd.json").read_text(encoding="utf-8") == json.dumps(brd_json, indent=2, ensure_ascii=False) + "\n"
@@ -243,4 +247,44 @@ def test_brd_parser_falha_com_erro_limpo_se_arquivo_nao_for_utf8():
         res = subprocess.run(cmd, capture_output=True, text=True)
         assert res.returncode == 2
         assert "formulario de entrada deve estar salvo em UTF-8" in res.stderr
+
+
+def test_brd_parser_apaga_formulario_tmp_apos_ok():
+    """SKILL.md promete a mesma disciplina de limpeza que intake_parser.py
+    aplica ao intake_form.tmp, mas ate esta correcao nenhum unlink existia
+    no script, so no texto. Cobre so o nome convencional *.tmp, mesmo
+    padrao que todo o resto desta suite ja usa para o formulario."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+        out_dir = target_dir / ".squad" / "planning" / "discovery"
+        form_path = Path(temp_dir) / "form.tmp"
+        form_path.write_text(FORM_VALIDO, encoding="utf-8")
+
+        cmd = [sys.executable, str(_brd_parser_script(target_dir)), str(form_path), "--out-dir", str(out_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+        assert not form_path.exists()
+
+
+def test_brd_parser_nao_apaga_formulario_sem_falhar_e_nao_apaga_nome_fora_do_padrao_tmp():
+    """Formulario pendente sobrevive para o humano corrigir, e um arquivo
+    sem sufixo .tmp nunca e apagado automaticamente, mesma cautela que
+    intake_parser.py aplica checando o nome exato antes de apagar."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+        out_dir = target_dir / ".squad" / "planning" / "discovery"
+
+        form_path_pendente = Path(temp_dir) / "form.tmp"
+        form_path_pendente.write_text("BRD_FORM_INICIO\ntitulo: X\nBRD_FORM_FIM\n", encoding="utf-8")
+        cmd = [sys.executable, str(_brd_parser_script(target_dir)), str(form_path_pendente), "--out-dir", str(out_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 1
+        assert form_path_pendente.exists()
+
+        form_path_nome_real = Path(temp_dir) / "form_definitivo.md"
+        form_path_nome_real.write_text(FORM_VALIDO, encoding="utf-8")
+        cmd2 = [sys.executable, str(_brd_parser_script(target_dir)), str(form_path_nome_real), "--out-dir", str(out_dir)]
+        res2 = subprocess.run(cmd2, capture_output=True, text=True)
+        assert res2.returncode == 0, f"{res2.stdout}\n{res2.stderr}"
+        assert form_path_nome_real.exists()
 
