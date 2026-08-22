@@ -1,6 +1,7 @@
 ---
-proposito: indice completo das especificacoes do ecossistema squad-consultor, cobrindo correcoes da Fase 0 (guardrails java) e planejamento das Fases 1 a 4 (decomposicao da Fabrica)
+proposito: indice completo das especificacoes do ecossistema squad-consultor, cobrindo correcoes da Fase 0 (guardrails java) e planejamento das Fases 1 a 6 (decomposicao da Fabrica e squad para microservicos)
 formato: cada arquivo SPEC-NNN e uma unidade de trabalho fechada, prosa compacta, campos fixos, pensada para leitura e execucao por agente, nao para consumo humano
+historico: a narrativa completa de correcoes de rumo, revisoes cepticas e decisoes de cada fase mora em specifications/historico/, este arquivo mantem so tabela de status e resumo curto por fase. Reorganizado assim por pedido explicito do usuario, pra nao gastar contexto lendo historico velho toda vez que o indice for consultado ou atualizado.
 ---
 
 # Indice de especificacoes
@@ -64,170 +65,62 @@ formato: cada arquivo SPEC-NNN e uma unidade de trabalho fechada, prosa compacta
 | [SPEC-030](SPEC-030-bre-bpmn-vic-biz.md) | Estagio 2, modelagem de processo BRE/BPMN, vic-biz | corrigido |
 | [SPEC-031](SPEC-031-arquitetura-solucao-enxuta.md) | Estagio 3, arquitetura de solucao enxuta, 12-factor mais C4 Context, vic-arch | planejado |
 
-Tres estagios encadeados, BRD primeiro, ja implementado, BRE/BPMN
-dependente do BRD existir, so plano por enquanto, arquitetura de
-solucao enxuta por ultimo, dependente dos dois primeiros, tambem so
-plano. TOGAF ADM completo descartado do escopo inteiro por nao passar
-no criterio de reprodutibilidade, a maior parte das suas fases produz
-prosa de julgamento, nao artefato deterministico, ficou so 12-factor
-mais diagrama C4 Context, os dois genuinamente checaveis de forma
-mecanica. SPEC-030 e SPEC-031 escritas com contrato de entrada e saida
-ja fechado, formato de formulario, schema, script e teste planejado,
-prontas pra execucao direta quando autorizadas, nenhuma decisao de
-design pendente. As duas ja carregam secao "Fase de Revisao e
-Hardening planejada" informada pelos tres achados reais que a auditoria
-de hardening contra o `brd_parser.py` do Estagio 1 encontrou, injecao
-de caractere especial em artefato de texto gerado, colisao silenciosa
-de identificador, e excecao crua em vez de erro tratado, mesma classe
-de risco que qualquer novo parser desta familia precisa verificar de
-proposito antes de fechar como corrigido.
+Resumo das Fases 0 a 5, suite de testes subiu de 127 pra 223 ao longo
+dessas fases, `pytest tests/ -q`, toda verde. So SPEC-007 (risco aceito
+por decisao explicita) e SPEC-031 (plano completo, implementacao nao
+autorizada ainda) continuam sem status `corrigido`. Narrativa completa de
+cada fechamento, revisao ceptica e correcao de rumo em
+[historico/fase-0-a-5.md](historico/fase-0-a-5.md).
 
-Ordem de execucao seguida, SPEC-001 primeiro, era o unico achado capaz
-de mascarar violacao real em producao sem aviso algum, corrigido.
-SPEC-002 em seguida, bloqueava qualquer execucao real da skill
-guardrails-setup nova, corrigido. SPEC-004 adiantado na fila, decisao
-de produto tomada, rota A, criar o hook de verdade, corrigido.
-SPEC-003, SPEC-005 e SPEC-006 corrigidos, os dois ultimos diretamente
-pelo usuario, so verificados por mim depois do fato. SPEC-007 surgiu ao
-revisar o proprio teste de integracao real do PMD que o usuario
-adicionou por conta propria, mesmo bloqueante quanto os outros, mas
-fica como risco aceito por decisao explicita, nao corrigido.
+## Fase 6: Squad para Sistema em Microservicos
 
-Achado de severidade baixa original, contagem de teste real contra
-Maven no resumo da sessao anterior estava errada, dez testes e nao
-oito, ja nao se aplica mais, o guardrail PMD ganhou teste de integracao
-real, `tests/test_guardrails_pmd_integration.py`, adicionado pelo
-usuario. Foi exatamente revisando esse teste que o SPEC-007 apareceu.
+| id | titulo curto | status |
+|---|---|---|
+| [SPEC-032](SPEC-032-fundamentos-discovery-microservicos.md) | Fundamentos do discovery, causa raiz e descoberta de configuracao pelo IDE | em discovery |
+| [SPEC-033](SPEC-033-vocabulario-hub-spoke-servico.md) | Vocabulario e taxonomia, hub, spoke, servico, malha | planejado |
+| [SPEC-034](SPEC-034-convivencia-modelo-repositorio-unico.md) | Convivencia entre modelo hub e spokes e modelo de repositorio unico | planejado |
+| [SPEC-035](SPEC-035-schema-dominios-ledger-servico.md) | Extensao de schema, DOMINIOS.yaml e LEDGER.jsonl ganham dimensao de servico | em discovery |
+| [SPEC-036](SPEC-036-hook-guarda-spoke-para-hub.md) | Mecanismo do hook de guarda, ledger do hub alcancado a partir de um spoke | em discovery |
+| [SPEC-037](SPEC-037-guardrail-compartilhado-ci-spokes.md) | Distribuicao de guardrail compartilhado pra CI de cada spoke | em discovery |
+| [SPEC-038](SPEC-038-fluxo-montagem-hub-e-spoke.md) | Fluxo de montagem, montar hub e registrar spoke | em discovery |
+| [SPEC-039](SPEC-039-board-multi-repositorio-github-jira.md) | Board multi repositorio, GitHub Projects e extensao do gerador Jira | planejado |
+| [SPEC-040](SPEC-040-validador-squad-hub-e-spokes.md) | Validador de squad hub e spokes | corrigido |
+| [SPEC-041](SPEC-041-fixture-simulacao-hub-e-spokes.md) | Fixture de simulacao, hub com spokes de mentira pra validar o desenho | em discovery |
+| [SPEC-042](SPEC-042-extensao-vscode-companheira.md) | Extensao de VS Code companheira, camada deterministica pro modelo hub e spokes | em discovery |
+| [SPEC-043](SPEC-043-migracao-repositorio-unico-para-hub.md) | Migracao, squad existente de repositorio unico virando hub e spokes | em discovery |
+| [SPEC-044](SPEC-044-politica-merge-ledger-jsonl.md) | Documentacao afirma politica de merge union do ledger que nao existe no codigo | corrigido |
 
-SPEC-025, SPEC-026 e SPEC-027 nao vieram de planejamento previo, vieram
-de revisao ceptica da propria entrega de SPEC-010, feita numa sessao sem
-acesso ao historico da sessao que implementou aquela SPEC, so aos
-arquivos em disco. Tres dos seis pontos levantados na leitura inicial se
-provaram infundados depois de investigar a fundo, formato de frontmatter
-diferente entre `agent/` e `template/.claude/agents/` e por design, dois
-camadas com ciclos de vida distintos, referencia a
-`docs/AGENT_BOUNDARIES.md` ja tem SPEC-024 cobrindo, e o formato de
-`prompts/montar-squad.md` bate com a convencao. Os outros tres
-sobreviveram a verificacao, rodei o comando real de instalacao contra
-`instalar.py` e confirmei o bug de SPEC-027 no arquivo gerado, rodei
-`python scripts/squad_builder.py --run-file` e confirmei que o arquivo
-nao existe, o que motivou revisitar o criterio de saida de SPEC-012 e
-abrir SPEC-025 para o risco especifico de regressao no resolvedor de
-hooks, e grep no repositorio inteiro confirmou os quatro arquivos vivos
-de SPEC-026 sem cobertura em spec nenhuma ate este ponto.
+Discovery em andamento pra squad cobrir sistema em microservicos, hub
+sem codigo de producao mais N repositorios spoke aninhados, cada um com
+git e CI proprios. Causa raiz, vocabulario (SPEC-033), convivencia com
+o modelo de repositorio unico (SPEC-034) e board multi repositorio
+GitHub/Jira (SPEC-039) fecharam design, status `planejado`. Schema de
+`DOMINIOS.yaml`/`LEDGER.jsonl`, hook de guarda entre spoke e hub,
+guardrail compartilhado de CI, fluxo de montagem, fixture de simulacao,
+migracao e a extensao de VS Code companheira continuam `em discovery`.
+SPEC-040, validador de squad hub e spokes, e SPEC-044 sao as duas com
+implementacao real ja feita e verde, status `corrigido`,
+`squad_validator.py` ganhou deteccao de topologia e tres checagens
+novas de spoke, `pytest tests/test_squad_validator_topologia.py
+tests/test_squad_validator_hub_checks.py -q` com 16 testes, toda verde.
+Numero da suite completa deliberadamente nao citado aqui, uma sessao
+paralela esta editando o mesmo diretorio de trabalho ao mesmo tempo,
+ver `DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md` na raiz do
+repositorio, entao o total de `pytest tests/ -q` neste momento reflete
+trabalho de duas sessoes misturado, nao so esta SPEC.
 
-SPEC-011 a SPEC-017 implementadas em sessao unica seguinte a de
-refinamento, todas com TDD real contra squad construida por
-`squad_builder.py`, nunca mock. `scripts/pipeline_common.py` extraido
-como nucleo compartilhado, `squad_builder.py` e `squad_cards_generator.py`
-reusam o resolvedor de hooks, cumprindo SPEC-025 por construcao.
-`squad_reviewer_setup.py` e `squad_qa_setup.py` seguem o mesmo formato,
-mapa fechado de id de guardrail para renderer real, ignorados/erros
-graciosos em vez de abortar o lote inteiro. Suite subiu de 127 para 149
-testes, toda verde. SPEC-018 a SPEC-024, Fase 3 em diante mais o mapa de
-fronteiras, continuam pendentes, fora do escopo pedido nesta rodada.
-
-Achado critico durante SPEC-013, documentado em detalhe na propria SPEC,
-o agente `squad-consultor` de fato instalado hoje em
-`C:\Users\Windows 11\.claude\agents\squad-consultor.agent.md`, o que
-qualquer sessao de Claude Code nesta maquina realmente invoca, e uma
-versao de 200 linhas de um sistema de seis invariantes de convivencia
-com camada global, completamente diferente do dispatcher simples que
-este repositorio declara hoje em `agent/`. Nenhuma SPEC de 010 a 027
-menciona esse vocabulario. Os fixtures em `fixtures/squad-saudavel/`
-parecem ser snapshot da mesma versao antiga. A instalacao global esta
-obsoleta em relacao ao working tree, so sera substituida quando alguem
-rodar `python instalar.py --global-install` de novo. Reconciliar os dois
-sistemas, ou confirmar que sao produtos paralelos legitimos, e decisao
-do dono do repositorio, registrada e nao decidida nesta sessao.
-
-Decisao tomada e executada na sessao de auditoria ceptica de SPEC-011 a
-SPEC-027, Opcao A, aposentar o sistema de seis invariantes. Arquivo
-global arquivado em
-[docs/archive/squad-consultor-seis-invariantes-legado.agent.md](../docs/archive/squad-consultor-seis-invariantes-legado.agent.md)
-antes da sobregravacao, `python instalar.py --global-install` rodado de
-verdade, instalacao global conferida em disco batendo com o `agent/`
-atual, seis arquivos, nenhum `squad-consultor.agent.md` sobrando.
-Detalhe completo na secao "Correcao Posterior, Decisao Tomada e
-Instalacao Global Reconciliada" de
-[SPEC-013](SPEC-013-renomeacao-triagem.md).
-
-SPEC-018 a SPEC-027 implementadas na sessao seguinte, "18 em diante".
-`guardrails-qa-k6` saiu completo, catalogo, parser dedicado
-`scripts/qa_guardrails_catalog.py`, SKILL.md, renderer e template,
-testado inclusive com `node --check` real contra o JS gerado. Achado no
-caminho, dois criterios "o parser existente ja da conta" e "o
-scaffolding de pasta ja existe" eram falsos, corrigidos com
-`scripts/qa_guardrails_catalog.py` novo e `template/.squad/qa/guardrails/`
-criado, `squad_validator.py` ganhou `guardrails-qa-k6` em
-`SKILLS_DE_FERRAMENTA`. Achado tambem, e mais serio, um bug real que a
-propria sessao anterior introduziu, `squad_reviewer_setup.py` escrevia
-`checkstyle.xml`/`pmd-ruleset.xml`/`spotbugs-config.xml` na raiz da
-squad em vez de `.squad/code_review/guardrails/<ferramenta>/`, caminho
-que os proprios SKILL.md sempre documentaram, corrigido no mesmo dia,
-detalhe completo na secao "Correcao Posterior" de
-[SPEC-014](SPEC-014-contrato-reviewer-setup.md).
-
-`docs/AGENT_BOUNDARIES.md` e `docs/ARCHITECTURE.md` publicados,
-`ECOSYSTEM_LEDGER.md` criado com historico retroativo de 25 entregas,
-`docs/PHASE_GATES.md` e `scripts/phase_gate_validator.py` publicados e
-rodados de verdade contra o repositorio, as quatro catracas de fase
-abrem pelos criterios automaticos. SPEC-026 e SPEC-027, os dois achados
-que sobraram sem cobertura na revisao anterior, corrigidos, incluindo
-dois arquivos a mais que a leitura manual original nao tinha achado,
-`template/.claude/skills/guardrails-setup/SKILL.md` e um comentario em
-`evals/runner/driver.py`, ambos descobertos porque o proprio
-`phase_gate_validator.py` novo rodou um grep real no repositorio
-inteiro em vez de confiar na lista fixa da spec original.
-
-Suite subiu de 149 para 197 testes, toda verde, `pytest tests/ -q`.
-Nenhuma SPEC de 010 a 027 ficou pendente, so SPEC-007 permanece risco
-aceito por decisao explicita do usuario, nunca corrigido de verdade.
-
-Auditoria ceptica posterior, rodada contra o estado corrigido de 010 a
-027 sem acesso ao historico das sessoes anteriores, so aos arquivos em
-disco, confirmou as Resolucoes das dezessete SPECs revisadas e achou um
-gap real, [SPEC-028](SPEC-028-guardrails-orfaos-reviewer-setup.md),
-`nomenclatura` e `comentarios` prontas no template desde antes mas
-nunca mapeadas no `RENDERERS` do reviewer-setup, corrigido no mesmo
-dia. Suite subiu de 197 para 200 testes, toda verde.
-
-Mesma sessao de auditoria, decisao tomada e executada sobre a
-instalacao global desatualizada que SPEC-013 tinha registrado sem
-decidir, Opcao A, aposentar o sistema de seis invariantes. Arquivo
-global de 200 linhas arquivado em
-[docs/archive/squad-consultor-seis-invariantes-legado.agent.md](../docs/archive/squad-consultor-seis-invariantes-legado.agent.md)
-antes da sobregravacao, `python instalar.py --global-install` rodado de
-verdade, instalacao global conferida em disco batendo com o `agent/`
-atual. Detalhe completo na secao "Correcao Posterior, Decisao Tomada e
-Instalacao Global Reconciliada" de
-[SPEC-013](SPEC-013-renomeacao-triagem.md).
-
-[SPEC-029](SPEC-029-agente-vic-biz-brd.md), primeiro passo de uma
-camada nova, descoberta de negocio antes da squad rodar, gap real
-identificado por comparacao direta contra `vic-pm` e `vic-arch`,
-nenhuma persona ate entao cobria o trabalho de antes da feature
-existir. Persona `vic-biz` publicada com formulario BRD deterministico,
-parser proprio sem LLM na camada de validacao, testado contra squad
-real construida por `squad_builder.py`. Suite subiu de 200 para 205
-testes, toda verde. Rodada uma fase de revisao e hardening contra o
-`brd_parser.py` recem publicado, tres achados reais confirmados por
-reproducao direta, injecao de `|` corrompendo tabela markdown, colisao
-silenciosa de slug apagando iniciativa diferente sem aviso, excecao
-`UnicodeDecodeError` crua em vez de erro tratado, registrados na secao
-"Fase de Revisao e Hardening" da propria SPEC, nao corrigidos nesta
-rodada por pedido explicito de manter o escopo em plano e spec.
-[SPEC-030](SPEC-030-bre-bpmn-vic-biz.md), Estagio 2, modelagem de
-processo BRE/BPMN, publicada, `processo_parser.py` e
-`render_bpmn_mermaid.py` reusam a separacao de `brd_parser.py`, mais
-checagem de integridade de grafo, passo orfao, raia inexistente e id
-duplicado viram `PENDENTE`. Os cinco itens que a propria SPEC listava
-como checklist de hardening foram tratados de proposito desde a
-primeira versao, nenhum deferido, diferenca deliberada em relacao ao
-Estagio 1. Suite subiu de 205 para 223 testes, toda verde.
-[SPEC-031](SPEC-031-arquitetura-solucao-enxuta.md), Estagio 3,
-arquitetura de solucao enxuta, continua so plano completo, status
-`planejado`, dependente deste Estagio 2, nao implementada ainda.
+Esta fase ja passou por multiplas rodadas de revisao ceptica, interna e
+por sessoes de IA sem acesso a conversa nenhuma, so aos arquivos em
+disco, achando e corrigindo doutrina violada, atribuicao tecnica errada,
+contradicao interna, erro de tempo verbal descrevendo codigo nao
+implementado como se existisse, e uma formula matematica que duplicava
+prefixo. Cada achado esta documentado como nota de "correcao de rumo"
+dentro do proprio arquivo afetado, nunca apagado. Narrativa completa de
+cada rodada em
+[historico/fase-6-microservicos.md](historico/fase-6-microservicos.md).
+Prompt de revisao pronto pra proxima rodada em
+[REVISAO_SESSAO_HUB_SPOKES_HANDOFF.md](../REVISAO_SESSAO_HUB_SPOKES_HANDOFF.md),
+na raiz do repositorio.
 
 ## Backlog rastreado, fora do escopo das especificacoes acima
 
@@ -273,3 +166,30 @@ promete, Java 21 ou 25, ainda cai na mesma armadilha, sem aviso nenhum.
 Fix real confirmado e documentado, subir o plugin pra 3.26.0 ou mais
 recente. Revisitar quando o risco deixar de ser aceitavel. Detalhe
 completo em [SPEC-007](SPEC-007-pmd-plugin-silencioso-java21.md).
+
+## Fase 7: Drift entre Doutrina do Template e Codigo Real
+
+| id | titulo curto | status |
+|---|---|---|
+| [SPEC-045](SPEC-045-loja-virtual-artefato-regenerado.md) | projects/loja-virtual vira artefato gerado a partir do template, nunca mais editado a mao | corrigido |
+| [SPEC-046](SPEC-046-persistencia-board-em-dominios-yaml.md) | campo board escolhido na entrevista nunca persistia dentro da squad instanciada | corrigido |
+
+Discovery faseado das seis personas nucleo, tres agentes isolados e doze
+skills de ferramenta do template, comparando o que cada `SKILL.md`
+afirma contra o que o codigo por tras de fato faz, ponto de partida um
+bug de referencia ja confirmado em `vic-pm`, comando de board hardcoded
+e campo de configuracao de Fabrica que nunca sobrevivia a instanciacao.
+Fase A, as seis personas nucleo, fechada, achados registrados e
+corrigidos, correcao de rumo isolada aplicada direto no `SKILL.md`
+afetado quando o bug era pequeno e localizado, SPEC nova quando exigia
+decidir onde persistir dado novo. `projects/loja-virtual`, squad
+instanciada uma vez ha muito tempo e mantida manualmente em sincronia
+com o template desde entao, causa raiz de boa parte do drift achado,
+resolvida por completo em SPEC-045 antes de fechar a Fase A, agora
+artefato gerado sob demanda com guarda de desvio propria em
+`tests/test_loja_virtual_atualizada.py`. `pytest tests/ -q`, 249
+testes, toda verde. Fase B, os tres agentes isolados que as personas
+delegadas acionam, e Fase C, as doze skills de ferramenta e guardrail,
+continuam pendentes. Narrativa completa em
+[DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](../DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md),
+na raiz do repositorio.
