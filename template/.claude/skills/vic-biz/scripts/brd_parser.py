@@ -254,6 +254,14 @@ def main(argv=None) -> int:
     brd_json_path.write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     brd_md_path.write_text(renderizar_markdown(dados), encoding="utf-8")
 
+    # Correcao de rumo, SPEC-045/046. SKILL.md ja prometia a mesma
+    # disciplina de limpeza que intake_parser.py aplica a intake_form.tmp,
+    # mas nenhum script de vic-biz apagava o formulario de fato ate aqui.
+    # So apaga nome que segue a convencao *.tmp, nunca um arquivo real que
+    # o humano nomeou por conta propria.
+    if caminho_form.suffix == ".tmp":
+        caminho_form.unlink(missing_ok=True)
+
     print(f"[OK] {brd_json_path} e {brd_md_path} gerados")
     return 0
 

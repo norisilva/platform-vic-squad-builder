@@ -312,6 +312,11 @@ def main(argv=None) -> int:
     processo_md_path.write_text(texto_md, encoding="utf-8")
     processo_mmd_path.write_text(texto_mmd, encoding="utf-8")
 
+    # Correcao de rumo, SPEC-045/046. Mesma disciplina de limpeza que
+    # brd_parser.py ganhou, SKILL.md ja prometia isso desde o Estagio 2.
+    if caminho_form.suffix == ".tmp":
+        caminho_form.unlink(missing_ok=True)
+
     print(f"[OK] {processo_json_path}, {processo_md_path} e {processo_mmd_path} gerados")
     return 0
 
