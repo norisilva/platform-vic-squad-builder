@@ -198,8 +198,19 @@ com o template desde entao, causa raiz de boa parte do drift achado,
 resolvida por completo em SPEC-045 antes de fechar a Fase A, agora
 artefato gerado sob demanda com guarda de desvio propria em
 `tests/test_loja_virtual_atualizada.py`, regenerada de novo apos as
-mudancas de Fase B. `pytest tests/ -q`, 249 testes, toda verde. Fase C,
-as doze skills de ferramenta e guardrail, continua pendente. Narrativa
-completa em
+mudancas de Fase B. Fase C, as doze skills de ferramenta e guardrail,
+tambem fechada, nenhum achado exigiu SPEC nova, todos correcao de rumo
+isolada, doze arquivos corrigidos, tres deles com fix real de
+comportamento alem de texto, `pmd-ruleset.xml.tmpl` ganhou duas regras
+de excecao que o proprio `SKILL.md` ja prometia e o template nunca
+tinha, `checkstyle-naming.xml.tmpl` ganhou checagem de casing de campo e
+parametro alem de variavel local, `checar_comentarios.py.tmpl` passou a
+detectar bloco de comentario so com pontuacao, nao so vazio, os tres com
+teste novo provando vermelho antes da correcao. Discovery de drift entre
+template e codigo real das 21 skills e agentes originalmente listadas
+esta completo com o fechamento desta fase, as tres fases mais a Tarefa
+Adicional de `projects/loja-virtual`. `pytest tests/ -q`, 252 testes,
+toda verde. Narrativa completa em
 [DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](../DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md),
-na raiz do repositorio.
+na raiz do repositorio, revisao ceptica independente em
+[REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](../REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md).
