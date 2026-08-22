@@ -1,154 +1,115 @@
 # Handoff, discovery faseado de drift entre skills/agentes do template e o codigo real
 
-Segunda versao, 2026-08-22, sobrescrita apos fechar a Fase A mais a
-"Tarefa adicional". Primeira versao no historico do git deste arquivo,
-nao apagada, so substituida como o metodo pede. Esta sessao roda em
-paralelo a outra sessao que continua o trabalho da Fase 6, hub e
-spokes, em `specifications/`. As duas mexem no mesmo repositorio ao
-mesmo tempo, ver "Coordenacao com sessao paralela" no fim deste
-arquivo antes de commitar qualquer coisa.
+Terceira versao, 2026-08-22, sobrescrita apos fechar a Fase B. Historico
+completo das duas versoes anteriores, e o que cada uma encontrou, mora
+no git log deste arquivo, nunca apagado, so substituido como o metodo
+pede. Esta sessao roda em paralelo a outra sessao que continua o
+trabalho da Fase 6, hub e spokes, em `specifications/`. As duas mexem no
+mesmo repositorio ao mesmo tempo, ver "Coordenacao com sessao paralela"
+no fim deste arquivo antes de commitar qualquer coisa.
 
-## O que esta fase encontrou e corrigiu
+## Fases fechadas ate aqui
 
-### Tarefa adicional, loja-virtual, fechada
-
+**Tarefa adicional**, `projects/loja-virtual`, resolvida em
 [SPEC-045](specifications/SPEC-045-loja-virtual-artefato-regenerado.md).
-`projects/loja-virtual` era squad instanciada uma vez, ha mais de um
-ano, mantida a mao desde entao, causa raiz confirmada de boa parte do
-drift achado na Fase A abaixo. Decidido, continua existindo como pasta
-versionada no git, SPEC-034 e SPEC-041 da Fase 6 ja a citam como
-fixture viva, mas passa a ser artefato gerado. Fonte unica nova,
-`fixtures/loja-virtual/squad_config.source.json`. Regenerar depois de
-mudanca legitima em `template/` e um comando so,
+Deixou de ser editada a mao, `fixtures/loja-virtual/squad_config.source.json`
+e a fonte unica versionada, regenerar e um comando so,
+`python scripts/squad_builder.py --config fixtures/loja-virtual/squad_config.source.json --target projects/loja-virtual`,
+seguido de limpar `__pycache__`/`pipeline_report.json` gerados como
+efeito colateral da propria montagem. **Qualquer mudanca em `template/`
+daqui pra frente precisa regenerar `loja-virtual` antes de rodar a
+suite**, `tests/test_loja_virtual_atualizada.py` falha alto se alguem
+esquecer, ja aconteceu duas vezes nesta sessao, apos SPEC-046 e depois
+de novo apos SPEC-047, os dois ciclos regeneraram e confirmaram verde.
 
-```bash
-python scripts/squad_builder.py --config fixtures/loja-virtual/squad_config.source.json --target projects/loja-virtual
-```
+**Fase A**, as seis personas nucleo, fechada.
+[SPEC-046](specifications/SPEC-046-persistencia-board-em-dominios-yaml.md)
+fechou o bug de referencia, campo `board` agora persiste em
+`metadata.board` de `DOMINIOS.yaml`, com a assimetria de confianca real
+entre GitHub e Jira corrigida em `vic-pm/SKILL.md` e `ROADMAP.md`
+depois de correcao apontada pelo dono do repositorio durante a propria
+implementacao. Achados menores corrigidos direto em `vic-dev`,
+`vic-reviewer`, `guardrails-qa-k6`, handoff `vic-biz` -> `vic-pm`
+implementado dos dois lados, limpeza de `.tmp` do `vic-biz` corrigida
+com TDD real.
 
-Guarda de desvio permanente em `tests/test_loja_virtual_atualizada.py`,
-roda em todo `pytest tests/ -q`, compara byte a byte contra um build
-fresco do template atual, falha alto se alguem voltar a editar a mao
-ou esquecer de regenerar. Regeneracao real ja aplicada nesta sessao, 26
-arquivos atualizados, 24 arquivos novos que o template ganhou desde a
-instanciacao original, incluindo a persona `vic-biz` inteira, Fase 5,
-que loja-virtual nunca tinha. Nenhum conteudo real perdido,
-`LEDGER.jsonl` tinha uma linha so e `src/`/`tests/` so `.gitkeep` antes
-de comecar.
+**Fase B**, os tres agentes isolados, fechada.
+[SPEC-047](specifications/SPEC-047-handoff-por-veredito-reviewer-qa.md).
+`agente-vic-reviewer.md` prometia "execucao do auditor proprio" que
+`.squad/code_review/METODO.md` nunca definiu desde a criacao do
+arquivo, promessa removida do contrato em vez de mecanismo inventado
+sem base real. Regra de handoff por veredito, "destino do handoff
+conforme o metodo", nunca escrita em `code_review/METODO.md` nem
+`qa/METODO.md`, fechada evidenciando a partir do texto ja existente em
+`vic-dev/SKILL.md` (dev entrega ao reviewer) e `vic-pm/SKILL.md` (PM so
+fecha apos aprovacao de QA), cadeia reconstruida sem inventar do zero,
+dev -> reviewer -> QA -> PM, reprovacao em qualquer ponto volta ao dev.
+`agente-vic-reviewer-guardrails.md`, investigado inteiro, sem achado
+proprio, ja e o unico dos tres que documenta os proprios ramos de
+handoff com precisao, virou o padrao usado pra fechar os outros dois.
 
-### SPEC-046, o bug de referencia, board nunca persistia
+Achado transversal novo, invariante 6 de `docs/AGENT_BOUNDARIES.md`,
+"todo agente e toda persona declara no proprio `.md` a referencia a
+este documento", violado pelos 21 arquivos do escopo inteiro deste
+discovery, confirmado por `grep -l "AGENT_BOUNDARIES"` vazio contra
+`template/.claude/agents/*.md` e `template/.claude/skills/*/SKILL.md`
+antes desta fase. Corrigido nos tres agentes de Fase B. **Pendente nos
+seis arquivos de Fase A, ja fechada, e nos doze de Fase C**, registrado
+aqui pra quem continuar nao redescobrir do zero, so aplicar a mesma
+linha "Fronteira canonica, `docs/AGENT_BOUNDARIES.md`" nos arquivos que
+ainda faltam.
 
-[SPEC-046](specifications/SPEC-046-persistencia-board-em-dominios-yaml.md).
-Board github, jira ou none, escolhido na entrevista, nunca sobrevivia a
-instanciacao, `squad_run.json` carregava uma vez e descartava.
-Corrigido, `{{BOARD}}` e a 21a chave obrigatoria de `squad_config.json`,
-`metadata.board` agora existe de verdade em `DOMINIOS.yaml` de qualquer
-squad instanciada pelo caminho canonico. `vic-pm/SKILL.md` parou de
-hardcodar `gh issue list` como unico caminho.
+`pytest tests/ -q`, 249 testes, toda verde apos cada correcao desta
+fase, confirmado por mim mesmo.
 
-Correcao de rumo achada pelo dono do repositorio durante a propria
-implementacao, minha primeira versao do texto de `vic-pm/SKILL.md`
-tratava github e jira como equivalentes, "consulte o board". Nao sao.
-`docs/guia-do-usuario.html` ja documentava a assimetria real, confirmada
-lendo `board_sync.py` linha a linha, github chama `gh` CLI direto com a
-autenticacao da maquina, jira nunca chama API nenhuma, so gera
-`jira_sync.sh` que o humano roda por conta propria com a credencial
-exportada no proprio ambiente, nunca dentro da sessao de IA. Corrigido
-para refletir isso com precisao, tanto em `vic-pm/SKILL.md` quanto em
-`template/ROADMAP.md`.
+## Proxima fase, Fase C
 
-Decisao deliberadamente nao tomada nesta SPEC, o mesmo padrao
-estrutural existe para o resultado do `squad_qa_setup.py`, qual
-guardrail de QA foi pedido, instalado ou ignorado tambem nunca persiste
-dentro da squad instanciada, achado investigando `vic-qa/SKILL.md`.
-Registrado como decisao em aberto dentro de SPEC-046, nao esquecido.
+Comeca a Fase C, as doze skills de ferramenta, guardrail e integracao,
+ainda nao investigadas nesta sessao, exceto um item ja resolvido
+antecipadamente.
 
-### Fase A, seis personas nucleo, fechada
+- `template/.claude/skills/github-issue-sync/SKILL.md`
+- `template/.claude/skills/guardrails-setup/SKILL.md`, ja lido por
+  completo durante a Fase B enquanto investigava
+  `agente-vic-reviewer-guardrails.md`, sem achado proprio confirmado
+  ainda, mas nao tratado como fechado, aplicar as quatro perguntas de
+  drift formalmente quando a Fase C comecar.
+- `template/.claude/skills/guardrails-backend-construtor/SKILL.md`
+- `template/.claude/skills/guardrails-backend-archunit-java/SKILL.md`
+- `template/.claude/skills/guardrails-backend-archunit-springboot/SKILL.md`
+- `template/.claude/skills/guardrails-backend-archunit-geral/SKILL.md`
+- `template/.claude/skills/guardrails-backend-checkstyle/SKILL.md`
+- `template/.claude/skills/guardrails-backend-pmd/SKILL.md`
+- `template/.claude/skills/guardrails-backend-spotbugs/SKILL.md`
+- `template/.claude/skills/guardrails-backend-nomenclatura/SKILL.md`
+- `template/.claude/skills/guardrails-backend-comentarios/SKILL.md`
+- `template/.claude/skills/guardrails-qa-k6/SKILL.md`, ja fechado na
+  Fase A, achado de `contexto_infra.ambiente_alvo` corrigido, nao
+  precisa reabrir, so as outras onze skills desta lista precisam da
+  investigacao formal.
 
-Todas as seis investigadas, quatro perguntas de drift aplicadas a cada
-uma, achados corrigidos ou registrados.
+Pendencia adicional achada durante a Fase B, fora do escopo dos 21
+arquivos mas vale registrar, `guardrails-qa-k6/SKILL.md` cita
+`node_backend` como um dos tres `tipo_projeto_aplicavel` no catalogo,
+`.squad/qa/CATALOGO_GUARDRAILS_QA.yaml` confirma o mesmo valor, mas
+`node_backend` nunca aparece em `TIPOS_PROJETO_VALIDOS` de
+`scripts/squad_config_constants.py`. Nao investigado a fundo, candidato
+a achado real da Fase C quando chegar em `guardrails-qa-k6` de novo ou
+em qualquer skill que cite `tipo_projeto_aplicavel`.
 
-- **vic-pm**, o bug de referencia, corrigido acima. Achado adicional
-  durante a correcao, um segundo `gh issue list` hardcoded no passo 1
-  do Fluxo de trabalho, alem do da regra Anti-Impulso ja conhecida,
-  tambem corrigido. Novo passo explicito adicionado, checar `brd.json`
-  de `vic-biz` antes de lapidar feature do zero, fechando do lado
-  consumidor um contrato que so `vic-biz/SKILL.md` prometia antes.
-- **vic-arch**, sem achado proprio. Confirmou, por comparacao direta,
-  que `metadata.tipo_projeto`/`github_repo_slug` sempre sobrevivem pelo
-  caminho canonico, a lacuna aparente era `loja-virtual` estar
-  desatualizada, nao falta de mecanismo, resolvido por SPEC-045.
-- **vic-dev**, `description` do frontmatter hardcodava `"em src"`
-  literal em vez de generico, unica das seis personas com esse
-  problema, corrigido. Achado maior, um segundo mecanismo de
-  instanciacao, `skills/squad-setup/scripts/scaffold-squad.py`, gera
-  `DOMINIOS.yaml` sem bloco `metadata` nenhum. Confirmado que esse
-  script esta orfao, zero referencia em qualquer `.py` ou `.md` do
-  repositorio, e que `projects/loja-virtual` provavelmente nasceu dessa
-  mistura, ver SPEC-045. Script fica fora de escopo, nao removido, nao
-  chamado por nada hoje, candidato a discovery proprio se for reativado.
-- **vic-reviewer**, corrigido, "Ver tambem" nao avisava que
-  `guardrails-setup` cobre so `java_backend` hoje. Tres achados
-  registrados sem correcao de codigo nesta rodada, todos doutrina do
-  agente isolado maior que o metodo real cobre, `METODO.md` nunca
-  define "auditor proprio" que `agente-vic-reviewer.md` promete
-  executar, nem regra de destino de handoff por veredito aprovado ou
-  reprovado, ao contrario do agente irmao `agente-vic-reviewer-guardrails.md`
-  que enumera os quatro ramos com precisao. Candidatos a Fase B, que
-  investiga os agentes isolados diretamente.
-- **vic-qa**, achado de persistencia de resultado do setup de QA
-  registrado em SPEC-046 acima. Achado de texto isolado corrigido,
-  `guardrails-qa-k6/SKILL.md` afirmava que `contexto_infra.ambiente_alvo`
-  determina o alvo do teste k6, o renderer real ignora esse campo, so
-  `base_url` importa.
-- **vic-biz**, dois achados corrigidos. `vic-pm/SKILL.md` nao
-  implementava o lado consumidor do handoff `brd.json`, corrigido junto
-  com o achado de vic-pm acima. `brd_parser.py` e `processo_parser.py`
-  prometiam "mesma disciplina" de limpeza de arquivo temporario que
-  `intake_parser.py`, mas nenhum dos dois script fazia `unlink` de
-  verdade, so o texto prometia. Corrigido com TDD real, quatro testes
-  novos, `.tmp` e o unico sufixo apagado automaticamente, nunca um
-  arquivo com nome real que o humano escolheu.
-
-`pytest tests/ -q`, 249 testes, toda verde, confirmado por mim mesmo
-depois de cada correcao, numero inclui os testes desta sessao mais o
-que a sessao paralela de Fase 6 ja tinha adicionado antes.
-
-## O que a Fase A NAO encontrou
-
-Nenhum achado nesta rodada em `vic-arch/SKILL.md` isoladamente, a
-suspeita inicial de lacuna estrutural em `metadata.tipo_projeto` se
-resolveu como sintoma de `loja-virtual` desatualizada, nao bug de
-mecanismo, confirmado e fechado por SPEC-045.
-
-## Proxima fase, Fase B
-
-Comeca a Fase B, os tres agentes isolados que as personas delegadas
-acionam, ainda nao investigados nesta sessao.
-
-- `template/.claude/agents/agente-vic-reviewer.md`, ja tem dois
-  achados conhecidos herdados da Fase A acima, "auditor proprio"
-  indefinido e regra de handoff por veredito ausente em `METODO.md`,
-  comece por ali.
-- `template/.claude/agents/agente-vic-reviewer-guardrails.md`
-- `template/.claude/agents/agente-vic-qa.md`
-
-Mesmo metodo da rodada anterior, ler o arquivo inteiro, aplicar as
-quatro perguntas de drift, corrigir na hora se for achado pequeno e
-localizado, abrir SPEC nova se for estrutural, rodar a suite inteira
-depois de cada correcao, registrar achado por achado. Fase C, as doze
-skills de ferramenta e guardrail, continua depois da Fase B, um item
-ja resolvido antecipadamente durante a Fase A, `guardrails-qa-k6`
-acima, nao precisa ser reaberto quando a Fase C comecar.
+Mesmo metodo das duas fases anteriores, ler o arquivo inteiro, aplicar
+as quatro perguntas de drift, corrigir na hora se for achado pequeno e
+localizado, abrir SPEC nova se for estrutural, regenerar
+`projects/loja-virtual` e rodar a suite inteira depois de qualquer
+mudanca em `template/`, registrar achado por achado.
 
 ## Coordenacao com sessao paralela
 
-Confirmado nesta sessao, `specifications/README.md` foi editado pela
-sessao paralela entre minha primeira leitura e a minha escrita, releitura
-do arquivo antes de editar pegou a mudanca deles a tempo, sem conflito.
-Registraram nota propria no resumo da Fase 6 avisando que o numero total
-de `pytest tests/ -q` naquele momento misturava trabalho das duas
-sessoes, mesma disciplina que este arquivo tambem segue. `metadata.board`,
-campo novo desta fase, e `metadata.github_project_number`, campo que
-SPEC-039 da Fase 6 reserva no mesmo bloco `metadata.yaml`, sao aditivos,
-registrado como nota de coordenacao dentro da propria SPEC-046. Nenhuma
-SPEC de Fase 6 foi editada por esta sessao.
+`specifications/README.md` continua sendo editado pelas duas sessoes,
+releitura do arquivo antes de cada escrita confirmou, nas duas vezes
+desta fase, que a versao no disco batia com a ultima leitura, sem
+conflito. Nenhuma SPEC de Fase 6 foi editada por esta sessao.
+`metadata.board`, campo de SPEC-046, continua aditivo em relacao a
+`metadata.github_project_number` que SPEC-039 da Fase 6 reserva no
+mesmo bloco `metadata` de `DOMINIOS.yaml`, nenhuma colisao nova
+apareceu nesta fase.

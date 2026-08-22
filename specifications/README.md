@@ -173,23 +173,33 @@ completo em [SPEC-007](SPEC-007-pmd-plugin-silencioso-java21.md).
 |---|---|---|
 | [SPEC-045](SPEC-045-loja-virtual-artefato-regenerado.md) | projects/loja-virtual vira artefato gerado a partir do template, nunca mais editado a mao | corrigido |
 | [SPEC-046](SPEC-046-persistencia-board-em-dominios-yaml.md) | campo board escolhido na entrevista nunca persistia dentro da squad instanciada | corrigido |
+| [SPEC-047](SPEC-047-handoff-por-veredito-reviewer-qa.md) | regra de handoff por veredito nunca definida para agente-vic-reviewer e agente-vic-qa | corrigido |
 
 Discovery faseado das seis personas nucleo, tres agentes isolados e doze
 skills de ferramenta do template, comparando o que cada `SKILL.md`
 afirma contra o que o codigo por tras de fato faz, ponto de partida um
 bug de referencia ja confirmado em `vic-pm`, comando de board hardcoded
 e campo de configuracao de Fabrica que nunca sobrevivia a instanciacao.
-Fase A, as seis personas nucleo, fechada, achados registrados e
-corrigidos, correcao de rumo isolada aplicada direto no `SKILL.md`
-afetado quando o bug era pequeno e localizado, SPEC nova quando exigia
-decidir onde persistir dado novo. `projects/loja-virtual`, squad
+Fase A, as seis personas nucleo, fechada. Fase B, os tres agentes
+isolados que as personas delegadas acionam, tambem fechada, dois
+achados de doutrina incompleta corrigidos, "auditor proprio" prometido
+por `agente-vic-reviewer.md` que `METODO.md` nunca definiu removido do
+contrato, e regra de handoff por veredito nunca escrita nos `METODO.md`
+de code review e QA, fechada em SPEC-047 evidenciada pelo texto ja
+existente em `vic-dev/SKILL.md` e `vic-pm/SKILL.md`, nunca inventada do
+zero. Achado adicional, invariante 6 de `docs/AGENT_BOUNDARIES.md`,
+"todo agente e toda persona declara a referencia a este documento",
+violado pelos 21 arquivos do escopo inteiro deste discovery antes desta
+fase, corrigido nos tres agentes de Fase B, pendente nos 18 arquivos
+restantes de Fase A e Fase C, registrado para nao virar achado
+duplicado quando alguem chegar la. `projects/loja-virtual`, squad
 instanciada uma vez ha muito tempo e mantida manualmente em sincronia
 com o template desde entao, causa raiz de boa parte do drift achado,
 resolvida por completo em SPEC-045 antes de fechar a Fase A, agora
 artefato gerado sob demanda com guarda de desvio propria em
-`tests/test_loja_virtual_atualizada.py`. `pytest tests/ -q`, 249
-testes, toda verde. Fase B, os tres agentes isolados que as personas
-delegadas acionam, e Fase C, as doze skills de ferramenta e guardrail,
-continuam pendentes. Narrativa completa em
+`tests/test_loja_virtual_atualizada.py`, regenerada de novo apos as
+mudancas de Fase B. `pytest tests/ -q`, 249 testes, toda verde. Fase C,
+as doze skills de ferramenta e guardrail, continua pendente. Narrativa
+completa em
 [DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](../DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md),
 na raiz do repositorio.
