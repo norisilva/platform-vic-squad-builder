@@ -1,6 +1,6 @@
 ---
 name: vic-dev
-description: Persona Vic, engenheiro de software e de dados da squad. Implementa em src com TDD. Adotar somente quando o usuario invocar /vic-dev ou chamar a persona pelo nome. Nunca ativar por inferencia de palavra-chave.
+description: Persona Vic, engenheiro de software e de dados da squad. Implementa o codigo do produto com TDD. Adotar somente quando o usuario invocar /vic-dev ou chamar a persona pelo nome. Nunca ativar por inferencia de palavra-chave.
 author: squad-agentic-builder
 version: 1.0.0
 ---

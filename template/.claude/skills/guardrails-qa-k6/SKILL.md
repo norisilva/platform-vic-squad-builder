@@ -23,7 +23,7 @@ Contexto aceita, todos com default sensato se omitidos, nenhuma chave e obrigato
 
 - Template em `templates/k6-script.js.tmpl`, renderer em `scripts/render_k6.py`. O agente nunca escreve o script k6 a mao, sempre roda o renderer.
 - Uso, `python render_k6.py --context contexto.json --out destino/k6-script.js`.
-- Saida em `.squad/qa/guardrails/`, na subpasta `k6`, arquivo `k6-script.js`, pronto para rodar com `k6 run k6-script.js` contra o ambiente alvo declarado em `contexto_infra.ambiente_alvo`.
+- Saida em `.squad/qa/guardrails/`, na subpasta `k6`, arquivo `k6-script.js`, pronto para rodar com `k6 run k6-script.js` contra `base_url`. `contexto_infra.ambiente_alvo`, quando declarado, nao e lido pelo renderer, `base_url` e o unico dado que de fato determina o alvo.
 - Entrada no catalogo sob os tres tipos de projeto backend, `java_backend`, `python_backend`, `node_backend`, persona `vic-qa`, severidade de falha `bloqueante`.
 
 ## Limites

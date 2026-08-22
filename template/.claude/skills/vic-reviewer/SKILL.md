@@ -36,6 +36,8 @@ lanca o agente isolado e administra o ledger. A identidade executora vive em
 ## Ver tambem
 
 Esta skill so revisa codigo ja escrito. Para construir guardrails
-mecanicos, ArchUnit, Checkstyle, PMD, SpotBugs, nomenclatura, comentarios,
-use a skill `guardrails-setup`, que roda sob demanda, tipicamente depois da
-squad montada, e nao faz parte deste protocolo.
+mecanicos use a skill `guardrails-setup`, que roda sob demanda, tipicamente
+depois da squad montada, e nao faz parte deste protocolo. Cobertura atual
+de `guardrails-setup` e so `java_backend`, ArchUnit, Checkstyle, PMD,
+SpotBugs, nomenclatura, comentarios, demais tipo_projeto ainda nao tem
+skill construtora pronta.
