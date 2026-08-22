@@ -10,3 +10,8 @@ squad_config.tmp.json
 squad_config.lock.json
 intake_form.tmp
 squad_run.harness.json
+
+# SPEC-045. pipeline_report.json e saida de execucao do squad_builder.py,
+# metadado de log de uma montagem especifica, nunca conteudo de squad.
+# Casa em qualquer profundidade, inclusive dentro de projects/loja-virtual/.
+pipeline_report.json

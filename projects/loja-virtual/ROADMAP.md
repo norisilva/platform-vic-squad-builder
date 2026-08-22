@@ -3,11 +3,13 @@
 O controle tatico (issues e board) e feito exclusivamente no sistema de tickets padrao do time (ex: Jira, GitHub Issues).
 O controle estrategico (Epicos e Features) e mantido neste documento.
 
-Para verificar o estado atual das issues abertas:
-```bash
-# Exemplo usando GitHub CLI
-gh issue list -R acme/loja-virtual --state open
-```
+Board configurado para esta squad, `none`, ver `metadata.board` em
+`.squad/management/DOMINIOS.yaml`. Quando `github`, consulte o estado
+das issues abertas com `gh issue list -R acme/loja-virtual --state open`.
+Quando `jira`, a credencial do Jira nunca entra na sessao de IA, por
+desenho, pergunte ao time o estado atual do board configurado na
+organizacao. Quando `none`, nao ha board remoto, use este arquivo como
+unica fonte tatica.
 
 ## Ciclo Obrigatorio por Feature
 

@@ -24,7 +24,7 @@ Se uma persona de revisao de codigo (ex: `vic-reviewer`) confia cegamente em um 
 - Eles sao apenas oraculos. O agente interno consome o oraculo e a decisao final continua sendo inteiramente do agente local.
 
 **Acoplamento ocorre por Capability, nao por nome.**
-A unica camada que mapeia conhecimento externo e o arquivo `.squad/management/ADVISORS.md`. As personas locais chamam as capabilities mapeadas ali (ex: `cloud-azure-architecture`). O "binding" (quem atende de fato no mundo real) fica oculto do agente e da logica de negocios.
+A unica camada que mapeia conhecimento externo e o arquivo `.squad/integration/ADVISORS.yaml`. As personas locais chamam as capabilities mapeadas ali (ex: `cloud-azure-architecture`). O "binding" (quem atende de fato no mundo real) fica oculto do agente e da logica de negocios.
 
 ## 3. Consequencias
 

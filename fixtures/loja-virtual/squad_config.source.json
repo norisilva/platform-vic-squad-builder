@@ -1,0 +1,23 @@
+{
+  "{{PATH_LEDGER}}": ".squad/management/LEDGER.jsonl",
+  "{{PATH_DOMINIOS}}": ".squad/management/DOMINIOS.yaml",
+  "{{PATH_ADVISORS}}": ".squad/integration/ADVISORS.yaml",
+  "{{PATH_QUALITY_GATES}}": ".squad/management/general-rules/QUALITY_GATES.md",
+  "{{PATH_PROCESS}}": ".squad/management/general-rules/PROCESS.md",
+  "{{PATH_PROTOCOLO_WORKTREES}}": ".squad/management/PROTOCOLO_WORKTREES.md",
+  "{{PATH_FEATURE_SPEC_TEMPLATE}}": ".squad/planning/templates/FEATURE_SPEC_TEMPLATE.md",
+  "{{DIR_DOCS_FEATURES}}": "docs/features/",
+  "{{DIR_DOCS_ARCH}}": "docs/architecture/",
+  "{{DIR_DOCS_GUIDES}}": "docs/guides/",
+  "{{DIR_SKILLS}}": ".claude/skills/",
+  "{{DIR_AGENTS}}": ".claude/agents/",
+  "{{DIR_SRC}}": "src/",
+  "{{DIR_TESTS}}": "tests/",
+  "{{DIR_QA}}": ".squad/qa/",
+  "{{DIR_CODE_REVIEW}}": ".squad/code_review/",
+  "{{DIR_TOOLS}}": ".squad/management/tools/",
+  "{{NOME_DO_PROJETO}}": "Loja Virtual",
+  "{{GITHUB_REPO_SLUG}}": "acme/loja-virtual",
+  "{{TIPO_PROJETO}}": "python_backend",
+  "{{BOARD}}": "none"
+}

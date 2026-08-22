@@ -1,9 +1,9 @@
 # Regras de Operacao da Squad Agentica
 
-Voce esta operando em um repositorio estruturado e governado por um modelo de Squad Agentica (Consultor). Siga estas diretrizes ao sugerir ou executar codigo:
+Voce esta operando em um repositorio estruturado e governado por um modelo de Squad Agentica, squad-agentic-builder. Siga estas diretrizes ao sugerir ou executar codigo:
 
 ## 1. Fronteiras e Dominios
-Respeite estritamente a propriedade de arquivos e pastas definida em `.squad/DOMINIOS.yaml`. Nao sugira alteracoes em pastas das quais a persona ou o usuario atual nao sao donos.
+Respeite estritamente a propriedade de arquivos e pastas definida em `.squad/management/DOMINIOS.yaml`. Nao sugira alteracoes em pastas das quais a persona ou o usuario atual nao sao donos.
 
 ## 2. Qualidade e Processos
 - Qualquer feature nova deve seguir o fluxo descrito em `.squad/management/general-rules/PROCESS.md`.

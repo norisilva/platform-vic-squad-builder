@@ -19,7 +19,7 @@ A sessao de IA secundaria deve ser iniciada tendo este novo diretorio como raiz.
 ## Execucao
 
 - **Hooks Compartilhados**: Todos os worktrees compartilham o mesmo `.git` e gatilhos de `pre-commit`.
-- **Merge de Ledger**: O `LEDGER.jsonl` permite appends paralelos gracas a politica de merge union (`.gitattributes`). Ids duplicados gerados durante o paralelismo serao acusados pelo validador e devem ser renumerados na resolucao de conflitos.
+- **Merge de Ledger**: O `LEDGER.jsonl` e texto append-only, um objeto JSON por linha, entao o merge padrao do git ja combina appends paralelos sem conflito, sem exigir nenhum merge driver configurado. Ids duplicados gerados durante o paralelismo sao acusados por `ledger_validator.py` e devem ser renumerados na resolucao de conflitos.
 - A Guarda de Staging e o controle por DOMINIOS.yaml aplicam-se uniformemente a qualquer worktree em uso.
 
 ## Fechamento e Limpeza

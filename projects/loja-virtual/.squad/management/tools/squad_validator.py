@@ -17,6 +17,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dominios_loader import carregar_dominios_yaml  # noqa: E402
+
 RAIZ = Path(__file__).resolve().parents[3]
 
 # Arquivos vivos da squad. Historicos como RETROSPECTIVA, ADR, HANDOFFS,
@@ -46,7 +49,20 @@ ARQUIVO_LEDGER = ".squad/management/LEDGER.jsonl"
 ARQUIVO_DOMINIOS = ".squad/management/DOMINIOS.yaml"
 DIRETORIO_SKILLS = ".claude/skills"
 DIRETORIO_AGENTES = ".claude/agents"
-SKILLS_DE_FERRAMENTA = {"github-issue-sync"}
+SKILLS_DE_FERRAMENTA = {
+    "github-issue-sync",
+    "guardrails-setup",
+    "guardrails-backend-construtor",
+    "guardrails-backend-archunit-java",
+    "guardrails-backend-archunit-springboot",
+    "guardrails-backend-archunit-geral",
+    "guardrails-backend-checkstyle",
+    "guardrails-backend-pmd",
+    "guardrails-backend-spotbugs",
+    "guardrails-backend-nomenclatura",
+    "guardrails-backend-comentarios",
+    "guardrails-qa-k6",
+}
 # Persona delegada mantem a skill lancadora e exige agente executor em
 # .claude/agents/agente-<slug>.md. Ver ADR-003.
 PERSONAS_DELEGADAS = {"vic-reviewer", "vic-qa"}
@@ -67,30 +83,38 @@ class Contexto:
     com_bom: set[Path] = field(default_factory=set)
     dominios: dict[str, Any] | None = None
     erro_dominios: str | None = None
+    # SPEC-040. "unico" por default silencioso quando metadata.topologia
+    # esta ausente, retrocompativel com toda squad de repositorio unico
+    # ja instanciada. Valor presente mas fora de {"hub", "unico"} nunca
+    # normaliza sozinho pra "unico", sobrevive intacto ate checar_dominios
+    # pra virar falha estrutural real, nunca default silencioso.
+    topologia: str = "unico"
+    spokes: list[str] = field(default_factory=list)
 
 
 def carregar_dominios() -> tuple[dict[str, Any] | None, str | None]:
-    arquivo = RAIZ / ARQUIVO_DOMINIOS
-    if not arquivo.is_file():
-        return None, "mapa de dominios ausente"
-    try:
-        import yaml
-    except ImportError:
-        return None, "pyyaml ausente, instale requirements-dev.txt"
-    try:
-        dados = yaml.safe_load(arquivo.read_text(encoding="utf-8"))
-    except UnicodeDecodeError:
-        return None, "encoding invalida no mapa de dominios, exija UTF-8"
-    except yaml.YAMLError as erro:
-        return None, f"YAML invalido, {erro}"
-    if not isinstance(dados, dict):
-        return None, "raiz do YAML nao e um mapa"
+    dados, erro = carregar_dominios_yaml(RAIZ)
+    if erro:
+        return None, erro
     personas = dados.get("personas")
     if isinstance(personas, list) and not all(
         isinstance(persona, str) for persona in personas
     ):
         return None, "persona nao textual no mapa de dominios"
     return dados, None
+
+
+def detectar_spokes() -> list[str]:
+    """Subpastas diretas de RAIZ, nome sem comecar com ponto, com .git
+    proprio. Deliberadamente nao recursivo, SPEC-040, so filho direto do
+    hub, nunca aninhamento em qualquer profundidade."""
+    spokes = []
+    for caminho in sorted(RAIZ.iterdir()):
+        if not caminho.is_dir() or caminho.name.startswith("."):
+            continue
+        if (caminho / ".git").exists():
+            spokes.append(caminho.name)
+    return spokes
 
 
 def montar_contexto() -> Contexto:
@@ -105,6 +129,19 @@ def montar_contexto() -> Contexto:
             contexto.com_bom.add(arquivo)
         contexto.textos[arquivo] = bruto.decode("utf-8", errors="replace")
     contexto.dominios, contexto.erro_dominios = carregar_dominios()
+    if contexto.dominios is not None:
+        metadata = contexto.dominios.get("metadata")
+        valor_topologia = metadata.get("topologia") if isinstance(metadata, dict) else None
+        # Achado de code review, o comentario do dataclass promete que
+        # valor presente e invalido sobrevive intacto ate checar_dominios,
+        # nunca normaliza sozinho. So era verdade pra string, int, lista e
+        # booleano caiam no default "unico" em silencio. Agora qualquer
+        # valor presente e nao nulo sobrevive, independente do tipo,
+        # cumprindo a promessa do comentario de verdade.
+        if valor_topologia is not None:
+            contexto.topologia = valor_topologia
+    if contexto.topologia == "hub":
+        contexto.spokes = detectar_spokes()
     return contexto
 
 
@@ -184,6 +221,14 @@ def checar_dominios(contexto: Contexto, falhas: list[str]) -> None:
     if contexto.dominios is None:
         falhas.append(f"[FALHA] {ARQUIVO_DOMINIOS}:1 {contexto.erro_dominios}")
         return
+    metadata = contexto.dominios.get("metadata")
+    if isinstance(metadata, dict):
+        valor_topologia = metadata.get("topologia")
+        if valor_topologia is not None and valor_topologia not in ("hub", "unico"):
+            falhas.append(
+                f"[FALHA] {ARQUIVO_DOMINIOS}:1 metadata.topologia invalida, "
+                f"{valor_topologia!r}, use hub ou unico"
+            )
     personas = contexto.dominios.get("personas")
     if not isinstance(personas, list) or not personas:
         falhas.append(f"[FALHA] {ARQUIVO_DOMINIOS}:1 lista personas ausente ou vazia")
@@ -297,6 +342,83 @@ def checar_ascii(contexto: Contexto, falhas: list[str]) -> None:
             )
 
 
+# SPEC-040, Fase 2. As tres checagens abaixo so fazem sentido pra squad
+# hub, retorno antecipado identico ao padrao que checar_personas ja usa
+# quando contexto.dominios e None.
+def checar_spokes_orfaos(contexto: Contexto, falhas: list[str]) -> None:
+    if contexto.topologia != "hub":
+        return
+    dominios = contexto.dominios.get("dominios") if contexto.dominios else None
+    if not isinstance(dominios, list):
+        return
+    for spoke in contexto.spokes:
+        prefixo = f"{spoke}/"
+        tem_entrada = any(
+            isinstance(entrada, dict) and str(entrada.get("caminho", "")).startswith(prefixo)
+            for entrada in dominios
+        )
+        if not tem_entrada:
+            falhas.append(
+                f"[FALHA] {ARQUIVO_DOMINIOS}:1 spoke {spoke} sem entrada "
+                "correspondente em DOMINIOS.yaml, spoke orfao"
+            )
+
+
+def _linha_ignora_spoke(linha: str, spoke: str) -> bool:
+    """Compara token inteiro apos strip de espaco, comentario e barra
+    final, nunca substring solta. Achado de code review, "spoke in
+    linha" aceitava "novo-pagamento/" como entrada valida pro spoke
+    "pagamento", falso negativo real, "pagamento" e substring de
+    "novo-pagamento" sem ser o mesmo spoke."""
+    texto = linha.strip()
+    if not texto or texto.startswith("#"):
+        return False
+    return texto.rstrip("/") == spoke
+
+
+def checar_spokes_gitignore(contexto: Contexto, falhas: list[str]) -> None:
+    if contexto.topologia != "hub" or not contexto.spokes:
+        return
+    arquivo_gitignore = RAIZ / ".gitignore"
+    if not arquivo_gitignore.is_file():
+        for spoke in contexto.spokes:
+            falhas.append(
+                f"[FALHA] .gitignore:1 spoke {spoke} sem entrada em .gitignore, "
+                "arquivo ausente"
+            )
+        return
+    linhas = arquivo_gitignore.read_text(encoding="utf-8", errors="replace").splitlines()
+    for spoke in contexto.spokes:
+        if not any(_linha_ignora_spoke(linha, spoke) for linha in linhas):
+            falhas.append(
+                f"[FALHA] .gitignore:1 spoke {spoke} sem entrada em .gitignore"
+            )
+
+
+def checar_spokes_git(contexto: Contexto, falhas: list[str]) -> None:
+    if contexto.topologia != "hub":
+        return
+    dominios = contexto.dominios.get("dominios") if contexto.dominios else None
+    if not isinstance(dominios, list):
+        return
+    ignorar = {".squad", ".claude", ".github"}
+    vistos: set[str] = set()
+    for entrada in dominios:
+        if not isinstance(entrada, dict):
+            continue
+        caminho = str(entrada.get("caminho", ""))
+        primeiro_segmento = caminho.split("/", 1)[0]
+        if not primeiro_segmento or primeiro_segmento in ignorar or primeiro_segmento in vistos:
+            continue
+        vistos.add(primeiro_segmento)
+        pasta = RAIZ / primeiro_segmento
+        if pasta.is_dir() and not (pasta / ".git").exists():
+            falhas.append(
+                f"[FALHA] {primeiro_segmento}/:1 spoke {primeiro_segmento} virou "
+                "pasta comum sem identidade de repositorio, .git proprio ausente"
+            )
+
+
 CHECAGENS = {
     "pontos": checar_pontos,
     "ledger": checar_ledger,
@@ -306,6 +428,9 @@ CHECAGENS = {
     "corrupcao": checar_corrupcao,
     "bom": checar_bom,
     "ascii": checar_ascii,
+    "spokes-orfaos": checar_spokes_orfaos,
+    "spokes-gitignore": checar_spokes_gitignore,
+    "spokes-git": checar_spokes_git,
 }
 
 

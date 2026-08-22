@@ -22,7 +22,16 @@
 #                    ausencia de consulta
 #   binding_kind     agent, skill, prompt ou none. Preferencia declarada
 #                    por agent, contexto isolado contem melhor conteudo
-#                    nao auditavel
+#                    nao auditavel. Nota de escopo, hoje todo agente
+#                    isolado desta squad consulta um binding preenchido
+#                    so por Read de artefato ja materializado no caminho
+#                    de notes, nunca por invocacao ativa, porque nenhum
+#                    binding real existe ainda neste ambiente. Isso nao
+#                    e decisao permanente contra integracao com agente
+#                    externo, e requisito real de produto em aberto, quem
+#                    materializa o artefato quando existir um binding
+#                    real fica pra ser desenhado quando esse binding
+#                    existir de fato
 #   pinned_at        data ou versao observada do binding no bucket
 #   notes            contexto operacional
 #

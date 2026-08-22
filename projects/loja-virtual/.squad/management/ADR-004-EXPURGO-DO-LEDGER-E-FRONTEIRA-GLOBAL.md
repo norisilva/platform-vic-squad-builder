@@ -23,7 +23,7 @@ Linhas com status fechado ou obsoleto que ultrapassem as janelas temporais de ex
 As ferramentas de orquestracao da squad garantem que ids transferidos sejam congelados e validados entre os dois arquivos para que o log historico do projeto nunca seja perdido, mas saia da "memoria de curto prazo" operacional.
 
 **2. Fronteira Externa de Ferramental**
-As ferramentas de orquestracao (validadores do ledger, scripts de setup da squad, expurgo, etc.) nao pertencem ao repositorio do produto final gerado, mas ao motor da **Squad Consultor** (agente construtor de repositorios). 
+As ferramentas de orquestracao (validadores do ledger, scripts de setup da squad, expurgo, etc.) nao pertencem ao repositorio do produto final gerado, mas ao motor do **Squad Agentic Builder** (agente construtor de repositorios). 
 O repositorio instanciado deve ser o mais limpo possivel. Os validadores de qualidade (`.squad/tools`) devem sempre apontar ou herdar execucoes do utilitario raiz (CLI/Motor corporativo), mantendo o projeto final totalmente desacoplado da maquina orquestradora.
 
 ## 3. Consequencias

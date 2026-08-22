@@ -3,10 +3,15 @@
 Este documento descreve o modelo de squad agentica deste repositorio para leitores
 humanos. O que ele e, o que resolve, como resolve e quais limitacoes de ambiente ele
 assume. Este repositorio e o campo de prova, o objetivo e validar o modelo em projeto
-humanos. O que ele e, o que resolve, como resolve e quais limitacoes de ambiente ele
-assume. Este repositorio e o campo de prova, o objetivo e validar o modelo em projeto
 real antes de propo-lo em ambiente corporativo restrito. O registro historico de como o
 modelo evoluiu vive nos anexos da secao 13.
+
+Esta squad, cinco personas descritas na secao 1, e o produto que a Fabrica do
+repositorio `squad-agentic-builder` constroi, agente `squad-montador`, `scripts/squad_builder.py`.
+Este documento descreve como a squad opera depois de construida, nunca como ela e
+construida, isso mora em `docs/ARCHITECTURE.md` do repositorio `squad-agentic-builder`, fora
+desta squad ja instanciada, sem caminho relativo daqui porque a squad instanciada vive
+em outro repositorio, sem relacao de pasta com a Fabrica que a gerou.
 
 ## 1. O que e
 
@@ -29,7 +34,7 @@ abaixo sao premissas de projeto, nao acidentes.
 | Sem API key de LLM | Politica de seguranca corporativa | Nao ha agente residente nem chamada programatica de modelo. Tudo roda como sessao de chat |
 | Sem LLM local | Restricao de infraestrutura e compliance | Nao ha roteador semantico executavel. Roteamento probabilistico de persona foi abolido |
 | Sem framework de orquestracao | AutoGen, CrewAI e similares exigem runtime e chaves | A orquestracao e o proprio repositorio, skills nativas, arquivos de estado e git |
-| Somente git e Python garantidos | Minimo comum de qualquer maquina de desenvolvimento | Determinismo vem de validador e hooks de pre-commit, os unicos executaveis sempre presentes |
+| Somente git e Python garantidos | Minimo comum de qualquer maquina de desenvolvimento | Determinismo vem de validador e hooks de git, instalados automaticamente pela pipeline de instanciacao, ver secao 9, nunca de framework externo |
 
 Extensoes toleraveis quando a dor justificar, SQLite local e servicos em container via
 Podman, Redis, Mongo e afins. Nenhuma esta em uso hoje. O criterio de adocao esta na
@@ -57,7 +62,7 @@ secao 11.
 | `/Vic-reviewer` | Vic, Revisor | `.squad/code_review/` | Concorrencia, DoD, auditor AST, laudos TD |
 | `/Vic-qa` | Vic, SDET | `.squad/qa/`, `docs/user/` | Caos, contrato, black-box, cego para src por metodo |
 
-Ferramenta auxiliar, `/github-issue-sync` cria Issues no GitHub somente sob autoridade
+Ferramenta auxiliar, `board_sync.py` atualiza o Board somente sob autoridade
 da Vic-pm.
 
 Contrato de invocacao. Invocacao somente explicita da skill ou mencao direta ao nome,
@@ -144,8 +149,12 @@ Coautoria de agente e decisao em aberto do Tech Lead.
 - Commit por dominio. `git add -A` e proibido, cada persona adiciona apenas os proprios
   caminhos.
 - Commit que cruza dominios de personas diferentes exige marcador `[handoff]`,
-  `[intervencao]` ou `[estrutural]` na mensagem. A guarda de staging, hook de
-  commit-msg, reprova sem o marcador.
+  `[intervencao]` ou `[estrutural]` na mensagem. A guarda de staging,
+  `staging_guard.py`, roda como hook `commit-msg` e reprova sem o marcador.
+  So pega o cruzamento quando os dois dominios sao staged juntos no mesmo
+  commit, commit por dominio, o padrao recomendado nesta mesma secao, nao
+  aciona a guarda, a exigencia nesse caso vem do campo `caminhos` da linha
+  de ledger do handoff, nao do hook.
 - Sessao paralela de persona usa worktree dedicado, protocolo em
   `.squad/management/PROTOCOLO_WORKTREES.md`. Trabalho serial fica na arvore principal.
 - Caminho citado e contrato. Commit que move ou renomeia caminho citado por regra viva
@@ -153,14 +162,28 @@ Coautoria de agente e decisao em aberto do Tech Lead.
 
 ## 9. Validacao mecanica
 
-`python .squad/management/tools/squad_validator.py` roda como hook de pre-commit e como
+`python .squad/management/tools/squad_validator.py` roda como hook `pre-commit` e como
 step bloqueante do quality gate. Checagens, caminhos citados existem, schema do mapa de
 dominios, casamento entre personas, skills e agentes executores, corrupcao de prefixo
 numerico, BOM e ASCII puro nos arquivos vivos. A checagem do ledger e delegada ao modulo
 dedicado `.squad/management/tools/ledger_validator.py`, camadas de bytes, schema,
-sequencia continua de ids e append-only contra HEAD, com testes do ledger com os testes em `tests/` rodando no quality gate. Hooks se instalam com
-`python -m pre_commit install`. Nesta maquina o executavel pre-commit nao esta no PATH,
-a invocacao e sempre por modulo.
+sequencia continua de ids e append-only contra HEAD, com testes do ledger com os testes
+em `tests/` rodando no quality gate.
+
+Os dois hooks, `pre-commit` rodando `squad_validator.py` e `commit-msg` rodando
+`staging_guard.py`, sao gravados nativamente pelo estagio `install_hook` do construtor
+deterministico da Fabrica, `scripts/squad_builder.py`, agente `squad-montador`, sem
+depender de pacote externo, so git e python. O destino real e sempre perguntado ao proprio git, `git rev-parse
+--git-path hooks`, entao respeita `core.hooksPath` quando a empresa ja centraliza hooks
+por politica corporativa, nao assume `.git/hooks` as cegas. Instalados automaticamente sempre que o
+alvo ja e raiz de repositorio git no momento da instanciacao. Squad instanciada antes
+do `git init`, ou cujo `.git` viva num diretorio pai, monorepo por exemplo, fica sem
+hook ativo, reinstanciar por cima de uma squad ja em uso real reescreve o template
+inteiro e nao e seguro so pra religar o hook. Nesse caso, copie
+`.squad/management/tools/squad_validator.py` e `staging_guard.py` a mao pra
+`.git/hooks/pre-commit` e `.git/hooks/commit-msg` respectivamente, mesmo formato que o
+construtor geraria, ou peca ajuda ao `squad-triagem`. Hook ja existente no alvo, gravado
+por outra ferramenta, nunca e sobrescrito pelo construtor.
 
 ## 10. Mapa de dominio, espelho humano
 
@@ -182,7 +205,8 @@ Divergencia entre esta tabela e `DOMINIOS.yaml` se resolve a favor do YAML.
 ## 11. Extensoes e criterio de adocao
 
 - **SQLite** entra somente se o ledger precisar de consulta relacional ou de
-  concorrencia de escrita alem do que texto com merge union suporta. Quando entrar, sera
+  concorrencia de escrita alem do que texto append-only, um objeto JSON por
+  linha, suporta sob o merge padrao do git. Quando entrar, sera
   derivado do texto versionado, nunca a fonte, para preservar revisao por diff.
 - **Servicos em Podman**, Redis, Mongo e afins, entram por necessidade do produto ou de
   volume de dados, nunca para o estado da squad.
@@ -191,7 +215,7 @@ Divergencia entre esta tabela e `DOMINIOS.yaml` se resolve a favor do YAML.
 - **Fronteira com a camada global.** O ferramental de organizacao da squad, validador
   de estado, validador do ledger, expurgo e guarda de staging, e mecanismo do modelo e
   nao do produto. O plano registrado em ADR-004 e migra-lo em sessao futura para as
-  skills globais do kit do consultor de squads, ficando neste repositorio somente a
+  skills globais do kit do squad-agentic-builder, ficando neste repositorio somente a
   configuracao local. Nenhuma migracao acontece sem linha de decisao no ledger.
 
 ## 12. Criterio de validacao do modelo

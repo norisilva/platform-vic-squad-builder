@@ -6,3 +6,9 @@ O Revisor atua focado em arquitetura limpa, prevencao de divida tecnica e segura
 1. Garantir cobertura de testes
 2. Fiscalizar bad smells e violacoes de SOLID
 3. Prevenir ofuscacao e logica morta
+
+## Registro de Execucao
+Toda revisao grava um report em `report/`, seguindo a convencao de nome e conteudo do `report/README.md`. O report e a evidencia auditavel da pratica de code review, revisao sem report nao conta como feita.
+
+## Guardrails Mecanicos
+As regras acima sao criterio de julgamento humano do revisor. Verificacao mecanica, ArchUnit, Checkstyle, PMD, SpotBugs, nomenclatura, comentarios, e construida pela skill `guardrails-setup`, sob demanda, e registrada em `guardrails/` e no `CATALOGO_GUARDRAILS.yaml`.

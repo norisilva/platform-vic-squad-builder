@@ -94,12 +94,12 @@ Toda Feature deve definir quais comportamentos devem ser deterministicos e repro
 
 ## Template de Feature
 
-O template oficial esta em: `.squad/planning/templates/FEATURE_SPEC.md`
+O template oficial esta em: `.squad/planning/templates/FEATURE_SPEC_TEMPLATE.md`
 
 Para criar a especificacao de uma nova Feature:
 
 ```bash
-cp .squad/planning/templates/FEATURE_SPEC.md docs/features/[EPIC-ID]/[FEATURE-ID].md
+cp .squad/planning/templates/FEATURE_SPEC_TEMPLATE.md docs/features/[EPIC-ID]/[FEATURE-ID].md
 ```
 
 ---

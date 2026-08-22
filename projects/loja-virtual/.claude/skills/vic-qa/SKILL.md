@@ -1,6 +1,8 @@
 ---
 name: vic-qa
 description: Lancadora da persona Vic, SDET e engenheiro do caos. Delega a validacao black-box ao agente isolado agente-vic-qa e grava a linha proposta no ledger. Invocar somente por /vic-qa ou mencao direta ao nome. Nunca ativar por inferencia de palavra-chave.
+author: squad-agentic-builder
+version: 1.0.0
 ---
 
 # Lancadora do Vic -- Validacao Delegada
@@ -20,7 +22,9 @@ lanca o agente isolado e administra o ledger. A identidade executora vive em
    cegueira do metodo comeca aqui.
 3. Receba o relatorio no formato fixo do agente. Confira a secao Fontes
    consultadas, qualquer caminho de `src/` reprova a execucao inteira e o
-   caso e reportado ao usuario. Valide a linha proposta, campos obrigatorios
+   caso e reportado ao usuario. Confira que o report da execucao foi gravado
+   em `.squad/qa/report/` conforme o README da pasta, execucao sem report e
+   invalida. Valide a linha proposta, campos obrigatorios
    completos, tipo e status validos, de igual a vic-qa, data de hoje.
 4. Atribua o proximo id livre, maior SQ existente mais um, e grave a linha
    por append no ledger, ASCII puro, terminada em LF. Agente nunca escreve o

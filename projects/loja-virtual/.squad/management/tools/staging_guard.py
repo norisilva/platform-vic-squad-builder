@@ -81,7 +81,14 @@ def em_merge() -> bool:
 
 
 def carregar_regras() -> tuple[Regras | None, str | None]:
-    """Carrega DOMINIOS.yaml com diagnostico em vez de traceback."""
+    """Carrega DOMINIOS.yaml com diagnostico em vez de traceback.
+
+    Duplica o prefixo de leitura que dominios_loader.py tambem oferece
+    a squad_validator.py e ledger_validator.py, de proposito, nunca
+    importa esse modulo irmao. staging_guard.py precisa continuar
+    copiavel como arquivo unico, squad aninhada sem instanciacao
+    completa e um cenario real, ver tests/test_staging_guard.py.
+    """
     if not ARQUIVO_DOMINIOS.is_file():
         return None, "mapa de dominios ausente em .squad/management/DOMINIOS.yaml"
     try:

@@ -1,0 +1,59 @@
+package ${base_package};
+
+// Guardrail gerado pela skill guardrails-backend-archunit-java a partir
+// deste template. Nao editar esta copia a mao, editar o template e
+// regerar com scripts/render_archunit_java.py. Ver
+// .squad/code_review/guardrails/README.md.
+//
+// Todas as regras abaixo sao agnosticas de layout de pacote interno, nao
+// assumem nenhuma subpasta como dominio, eventos ou bootstrap. So exigem
+// o pacote base real do projeto.
+
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Hashtable;
+import java.util.Stack;
+import java.util.Vector;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
+
+@AnalyzeClasses(packages = "${base_package}", importOptions = {ImportOption.DoNotIncludeTests.class})
+public class Java25ConventionsTest {
+
+    private static final DescribedPredicate<JavaClass> TEM_METODO_MAIN = new DescribedPredicate<JavaClass>("ter metodo main") {
+        @Override
+        public boolean test(JavaClass javaClass) {
+            return javaClass.tryGetMethod("main", String[].class).isPresent();
+        }
+    };
+
+    @ArchTest
+    static final ArchRule sem_api_legada =
+            noClasses().should().dependOnClassesThat()
+                    .belongToAnyOf(Date.class, Calendar.class, Vector.class, Hashtable.class, Stack.class)
+                    .because("usar java.time e as collections modernas no lugar da api legada");
+
+    @ArchTest
+    static final ArchRule sem_thread_direta =
+            noClasses().should().dependOnClassesThat().belongToAnyOf(Thread.class)
+                    .because("preferir Executors.newVirtualThreadPerTaskExecutor ou StructuredTaskScope");
+
+    @ArchTest
+    static final ArchRule sem_campo_estatico_mutavel =
+            noFields().that().arePublic().and().areStatic().should().notBeFinal()
+                    .because("campo publico estatico mutavel e estado global sem controle");
+
+    @ArchTest
+    static final ArchRule system_exit_so_no_main =
+            noClasses().that(DescribedPredicate.not(TEM_METODO_MAIN))
+                    .should().callMethod(System.class, "exit", int.class)
+                    .because("encerrar a JVM fora do metodo main quebra o controle de ciclo de vida");
+}

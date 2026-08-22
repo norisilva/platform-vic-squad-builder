@@ -1,0 +1,66 @@
+package ${base_package};
+
+// Guardrail gerado pela skill guardrails-backend-archunit-geral a partir
+// deste template. Nao editar esta copia a mao, editar o template e
+// regerar com scripts/render_archunit_geral.py. Ver
+// .squad/code_review/guardrails/README.md.
+//
+// Baseline de higiene arquitetural sem assumir padrao de camada nenhum.
+// allowEmptyShould(true) evita falha de build em projeto jovem que ainda
+// nao tem classe utilitaria, excecao customizada ou interface para
+// checar, ausencia de caso nao e violacao.
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+
+@AnalyzeClasses(packages = "${base_package}", importOptions = {ImportOption.DoNotIncludeTests.class})
+public class ArquiteturaGeralTest {
+
+    private static final ArchCondition<JavaClass> NAO_TER_PREFIXO_I = new ArchCondition<JavaClass>(
+            "nao ter prefixo I seguido de maiuscula") {
+        @Override
+        public void check(JavaClass javaClass, ConditionEvents events) {
+            String nome = javaClass.getSimpleName();
+            boolean temPrefixo = nome.length() > 1 && nome.charAt(0) == 'I' && Character.isUpperCase(nome.charAt(1));
+            events.add(new SimpleConditionEvent(javaClass, !temPrefixo,
+                    javaClass.getName() + (temPrefixo ? " tem prefixo I" : " ok")));
+        }
+    };
+
+    @ArchTest
+    static final ArchRule sem_ciclo_de_pacotes =
+            slices().matching("${base_package}.(*)..").should().beFreeOfCycles().allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule classes_utilitarias_corretas =
+            classes().that().haveSimpleNameEndingWith("Utils").or().haveSimpleNameEndingWith("Helper")
+                    .should().haveModifier(JavaModifier.FINAL)
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule excecao_com_sufixo_correto =
+            classes().that().areAssignableTo(RuntimeException.class)
+                    .should().haveSimpleNameEndingWith("Exception")
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule interface_sem_prefixo_i =
+            classes().that().areInterfaces()
+                    .should(NAO_TER_PREFIXO_I)
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule sem_dependencia_de_teste_em_producao =
+            noClasses().should().dependOnClassesThat().resideInAnyPackage("org.junit..", "org.mockito..");
+}

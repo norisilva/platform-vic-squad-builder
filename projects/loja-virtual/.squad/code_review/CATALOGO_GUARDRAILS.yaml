@@ -1,0 +1,81 @@
+# Lido por guardrails_extractor.py com parser proprio de duas camadas, sem
+# suporte a YAML aninhado ou valor multilinha. Cada entrada e plana,
+# titulo, descricao, persona, prioridade, cada campo string de uma linha
+# so. As entradas abaixo sao baseline generica, recomendacao ainda nao
+# construida. Quando uma skill guardrails-backend-* constroi o guardrail de
+# verdade em java_backend, ela SUBSTITUI a linha do mesmo tema pela versao
+# enriquecida, nunca duplica.
+python_backend:
+  - titulo: "Configurar ruff como linter e formatter do projeto"
+    descricao: "Instalar ruff. Criar ruff.toml com regras E, F, W, I, UP, B, SIM, C4. Integrar no CI."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Configurar mypy com strict mode"
+    descricao: "Instalar mypy. Criar mypy.ini com strict = true. Toda funcao publica deve ter type hints. Integrar no CI."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Criar auditor AST de arquitetura"
+    descricao: "Criar script ast.parse em .squad/code_review/tools/ para proibir chamadas inseguras e controlar imports entre modulos. Integrar no CI."
+    persona: "vic-arch"
+    prioridade: "P1"
+
+java_backend:
+  - titulo: "Configurar Checkstyle"
+    descricao: "Adicionar plugin Checkstyle ao pom.xml/build.gradle. Usar google_checks.xml. Build falha se houver violacao."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Configurar PMD"
+    descricao: "Ativar PMD com rulesets basic, design, unusedcode. Limite de complexidade = 10. Integrar no CI."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Criar suite ArchUnit"
+    descricao: "Escrever testes JUnit usando ArchUnit para validar ciclo de pacotes, praticas de codigo moderno em Java e convencoes."
+    persona: "vic-arch"
+    prioridade: "P1"
+
+typescript_backend:
+  - titulo: "Configurar ESLint + Prettier"
+    descricao: "Instalar eslint-config-prettier. Regras estritas (no-any). Integrar npm run lint no CI."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Ativar strict mode no tsconfig.json"
+    descricao: "Configurar strict: true, noImplicitAny, etc. Build CI deve rodar tsc --noEmit."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Configurar Dependency Cruiser"
+    descricao: "Criar grafo de dependencias e proibir modulos de infraestrutura vazarem para dominio."
+    persona: "vic-arch"
+    prioridade: "P1"
+
+typescript_frontend:
+  - titulo: "Configurar ESLint + Prettier para Frontend"
+    descricao: "Adicionar regras de React/Vue/Angular no ESLint. Integrar no CI."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Ativar strict mode no tsconfig.json"
+    descricao: "Configurar strict: true. Validacao sem emissao (tsc --noEmit) no CI."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Configurar Dependency Cruiser"
+    descricao: "Proibir ciclos de dependencia e imports de testes no build."
+    persona: "vic-arch"
+    prioridade: "P1"
+
+go_backend:
+  - titulo: "Configurar golangci-lint"
+    descricao: "Instalar golangci-lint. Ativar govet, errcheck, staticcheck, gosec, misspell. Integrar no CI."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Configurar go-arch-lint"
+    descricao: "Mapear dependencias entre pacotes (usecase, infra). Proibir acoplamentos."
+    persona: "vic-arch"
+    prioridade: "P1"
+outro:
+  - titulo: "Configurar Linter/Formatter da linguagem"
+    descricao: "Instalar e configurar o linter principal e formatter para o codigo."
+    persona: "vic-reviewer"
+    prioridade: "P0"
+  - titulo: "Auditoria arquitetural automatizada"
+    descricao: "Configurar um mecanismo de analise de dependencias e camadas."
+    persona: "vic-arch"
+    prioridade: "P1"
