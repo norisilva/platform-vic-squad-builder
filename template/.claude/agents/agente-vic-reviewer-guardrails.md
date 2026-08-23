@@ -40,7 +40,7 @@ Contrato de execucao
   - `base_package`, o pacote raiz real do codigo do modulo em execucao,
     nunca um pacote de exemplo. Descubra lendo o `pom.xml` ou
     `build.gradle`, a tag `<groupId>` ou o bloco `group`, cruzado com a
-    estrutura real de pastas em `{{DIR_SRC}}`. Convencao corporativa
+    estrutura real de pastas {{#if_hub}}do codigo do modulo, no repositorio spoke correspondente{{else}}em `{{DIR_SRC}}`{{/if_hub}}. Convencao corporativa
     comum e algo como `br.com.<empresa>.<centrocusto>.<projeto>`, mas
     isso e so um exemplo de formato para reconhecer, nunca um valor a
     copiar, o pacote certo e sempre o que o `pom.xml` real declarar.

@@ -58,7 +58,7 @@ secao 11.
 |---|---|---|---|
 | `/Vic-pm` | Vic, Staff Data PM | `.squad/planning/`, `ROADMAP.md`, Issues | Discovery na esteira Medalhao, backlog cirurgico, unica que da Done |
 | `/Vic-arch` | Vic, Tech Lead e Arquiteto | `{{DIR_DOCS_ARCH}}`, `.squad/management/` | Fiscal das Catracas, arquitetura, auditoria e merge |
-| `/Vic-dev` | Vic, Engenheiro | `{{DIR_SRC}}` | TDD, API-First headless, emuladores, tipagem forte |
+| `/Vic-dev` | Vic, Engenheiro | {{#if_hub}}Repositorios spoke{{else}}`{{DIR_SRC}}`{{/if_hub}} | TDD, API-First headless, emuladores, tipagem forte |
 | `/Vic-reviewer` | Vic, Revisor | `.squad/code_review/` | Concorrencia, DoD, auditor AST, laudos TD |
 | `/Vic-qa` | Vic, SDET | `.squad/qa/`, `docs/user/` | Caos, contrato, black-box, cego para src por metodo |
 
@@ -167,8 +167,8 @@ step bloqueante do quality gate. Checagens, caminhos citados existem, schema do 
 dominios, casamento entre personas, skills e agentes executores, corrupcao de prefixo
 numerico, BOM e ASCII puro nos arquivos vivos. A checagem do ledger e delegada ao modulo
 dedicado `.squad/management/tools/ledger_validator.py`, camadas de bytes, schema,
-sequencia continua de ids e append-only contra HEAD, com testes do ledger com os testes
-em `tests/` rodando no quality gate.
+sequencia continua de ids e append-only contra HEAD, com testes do ledger {{#if_hub}}rodando no quality gate.{{else}}com os testes
+em `tests/` rodando no quality gate.{{/if_hub}}
 
 Os dois hooks, `pre-commit` rodando `squad_validator.py` e `commit-msg` rodando
 `staging_guard.py`, sao gravados nativamente pelo estagio `install_hook` do construtor
@@ -189,7 +189,7 @@ por outra ferramenta, nunca e sobrescrito pelo construtor.
 
 | Caminho | Dono | Conteudo |
 |---|---|---|
-| `{{DIR_SRC}}` | Vic-dev | Codigo de producao, testes e emuladores |
+| {{#if_hub}}Repositorios spoke{{else}}`{{DIR_SRC}}`{{/if_hub}} | Vic-dev | Codigo de producao, testes e emuladores |
 | `.squad/planning/` | Vic-pm | Regras de negocio e recorte de escopo |
 | `.squad/management/` | Vic-arch | Estado da squad, catracas, barragens |
 | `.squad/code_review/` | Vic-reviewer | Divida tecnica e ferramental de qualidade |

@@ -20,6 +20,7 @@
     "{{NOME_DO_PROJETO}}",
     "{{GITHUB_REPO_SLUG}}",
     "{{TIPO_PROJETO}}",
-    "{{BOARD}}"
+    "{{BOARD}}",
+    "{{TOPOLOGIA_REPOSITORIO}}"
   ]
 }

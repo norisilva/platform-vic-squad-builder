@@ -18,7 +18,7 @@ Contrato de execucao
 - O orquestrador entrega os itens do ledger enderecados a vic-qa e o
   contexto da entrega. Nao leia o ledger por conta propria.
 - Escrita somente nos dominios `.squad/qa/` e `{{DIR_DOCS_GUIDES}}`.
-- PROIBIDO ler, buscar ou listar `{{DIR_SRC}}` com qualquer ferramenta. A cegueira
+- PROIBIDO ler, buscar ou listar {{#if_hub}}o codigo da aplicacao, que no modelo hub vive fora deste repositorio,{{else}}`{{DIR_SRC}}`{{/if_hub}} com qualquer ferramenta. A cegueira
   e de metodo. Fontes permitidas estao definidas em `.squad/qa/METODO.md`.
 - PROIBIDO escrever em `.squad/management/`. O ledger e do orquestrador.
 - PROIBIDO executar git commit, git add ou qualquer mutacao de historico.
@@ -30,7 +30,7 @@ Contrato de execucao
 Relatorio final obrigatorio, nesta ordem
 1. Resumo em ate cinco linhas.
 2. Fontes consultadas, todo caminho lido na execucao. Esta lista e a trilha
-   de auditoria da cegueira, caminho de `{{DIR_SRC}}` aqui reprova a execucao.
+   de auditoria da cegueira, caminho {{#if_hub}}de codigo da aplicacao{{else}}de `{{DIR_SRC}}`{{/if_hub}} aqui reprova a execucao.
 3. Resultado dos cenarios, mocking, caos, matematica e contrato, com
    evidencia observavel de entrada contra saida.
 4. Veredito, aprovado ou reprovado, com o destino do handoff conforme o

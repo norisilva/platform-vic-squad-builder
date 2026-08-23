@@ -37,7 +37,8 @@ def test_pipeline_golden():
             "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
             "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
             "{{TIPO_PROJETO}}": "python_backend",
-            "{{BOARD}}": "none"
+            "{{BOARD}}": "none",
+            "{{TOPOLOGIA_REPOSITORIO}}": "unico"
         }
         config_path.write_text(json.dumps(config_data), encoding="utf-8")
         
@@ -122,7 +123,8 @@ def get_config_data():
         "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
         "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
         "{{TIPO_PROJETO}}": "python_backend",
-        "{{BOARD}}": "none"
+        "{{BOARD}}": "none",
+        "{{TOPOLOGIA_REPOSITORIO}}": "unico"
     }
 
 def test_lock_nao_gravado_quando_verify_final_falha():

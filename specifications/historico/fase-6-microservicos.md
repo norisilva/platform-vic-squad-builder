@@ -317,3 +317,334 @@ e skills do template. Por causa disso, o numero total de `pytest
 tests/ -q` deixou de ser citavel com confianca como pertencente so a
 esta SPEC, texto ajustado pra citar so os dezesseis testes dos dois
 arquivos proprios de SPEC-040.
+
+Nona rodada, retomada da sequencia recomendada pro resto da Fase 6,
+comecando por SPEC-035 conforme a ordem de dependencia real, ela destrava
+o formato exato de campo que SPEC-036, SPEC-037 e a dependencia que
+SPEC-039 ja registrou contra ela precisam. Duas perguntas que so o dono
+do repositorio podia responder foram levantadas primeiro, plataforma de
+CI dos spokes e a tensao de doutrina Fabrica versus Produto pro Fluxo 2
+de SPEC-038 e pra migracao de SPEC-043. Respondidas antes de qualquer
+edicao, GitHub Actions e a plataforma de CI padrao pra Fabrica e pra
+qualquer squad fabricada, hub e spokes, Jira quando presente serve so pra
+board, nunca CI, decisao guardada em memoria persistente por pedido
+explicito do usuario. Tensao de doutrina fechada pela saida "reclassificar
+como operacao de Produto", Fluxo 2 e a migracao viram script ou skill
+dentro de `template/.squad/management/tools/`, acionados por `vic-arch`,
+nao mais agente da Fabrica tocando hub ja instanciado. Usuario tambem
+autorizou seguir a sequencia inteira desta rodada em diante, sem parar
+pra confirmar cada fechamento, ritmo diferente das rodadas anteriores
+desta fase que perguntou uma SPEC por vez.
+
+Levantamento pra SPEC-035 conduzido por oito agentes de leitura paralela
+mais leitura direta minha de `staging_guard.py` inteiro, decisivo pras
+duas escolhas. Primeira decisao, campo `servico` estruturado versus
+prefixo embutido na string de `caminho`, fechada a favor do prefixo
+embutido, nao por preferencia, mas porque `squad_validator.py`, extensao
+real de SPEC-040 ja implementada e testada, ja tinha comprometido o
+codigo real com essa resposta antes desta SPEC fechar, `checar_spokes_orfaos`
+e `checar_spokes_git` ja tratam `caminho` como string com o nome do spoke
+como primeiro segmento, sem esperar SPEC-035, conforme a propria SPEC-040
+ja registrava. Escolher campo estruturado agora quebraria codigo real ja
+verde. Rastro documental incompleto registrado como correcao de rumo
+dentro da propria SPEC-035, nao inconsistencia de comportamento, so
+dependencia que devia ter sido anotada de volta e nao foi. Segunda
+decisao, `metadata.github_repo_slug` vira bloco proprio de metadata por
+spoke, `metadata.spokes`, mapa indexado pelo mesmo nome que aparece como
+prefixo em `caminho` e que `detectar_spokes()` ja devolve lendo o disco,
+nao lista solta de slugs, porque lista perderia vinculo confiavel entre
+slug e spoke assim que a ordem do disco mudasse, risco de falha
+silenciosa que o resto do produto nao aceita. Exemplo completo de
+`DOMINIOS.yaml` hub e spokes, exemplo de linha de `LEDGER.jsonl` tocando
+spoke, e teste descrito contra `staging_guard.py`, todos escritos.
+
+Revisao ceptica rodada logo em seguida, agente independente sem acesso a
+conversa, so aos arquivos em disco, mesma metodologia ja usada nesta
+fase. Achou dois pontos reais. Primeiro, `specifications/README.md`
+continuava listando SPEC-035 como `em discovery` na tabela e no paragrafo
+narrativo da Fase 6 mesmo depois do arquivo individual ja ter fechado pra
+`planejado`, corrigido, tabela e paragrafo atualizados. Segundo, uma
+citacao de codigo entre crases pra `checar_spokes_orfaos` omitia o
+`str(...)` que envolve a chamada real, `entrada.get("caminho",
+"").startswith(prefixo)` citado quando o codigo real e
+`str(entrada.get("caminho", "")).startswith(prefixo)`, mesmo intervalo de
+linha correto, so o texto literal divergia, corrigido. Nenhum dos outros
+nove pontos verificados achou problema, citacoes de linha de
+`staging_guard.py`, dos dois `DOMINIOS.yaml` e dos dois `LEDGER.jsonl`
+reais, compatibilidade com a definicao de "Servico" de SPEC-033, contrato
+de SPEC-039 atendido, sintaxe valida de YAML e JSON dos exemplos, tempo
+verbal correto pra codigo nao implementado, nenhuma contradicao interna,
+rastro de correcao anterior preservado, todos passaram limpos.
+
+SPEC-036 fechada em seguida, mesma sessao, proximo item da ordem de
+dependencia real, depende do formato de campo que SPEC-035 acabou de
+fechar. Grounding direto em `scripts/pipeline_common.py`, funcao
+`instalar_hooks_git`, confirmando que o hook `commit-msg` de hoje e um
+script sh com caminho relativo embutido, e teste empirico real de git,
+nao conhecimento geral alegado sem verificacao, repositorio temporario
+criado, hook de `commit-msg` gravando `pwd`, commit disparado de dentro
+de uma subpasta tres niveis abaixo da raiz, resultado real confirmou que
+git sempre roda o hook com o diretorio de trabalho igual a raiz do
+repositorio, nunca a subpasta de onde o commit foi chamado. As tres
+perguntas fechadas, limite de tres niveis pro hook subir procurando o hub
+mais mensagem de erro `[FALHA]` explicita, mesmo limite e busca
+compartilhados entre o hook e a skill lancadora, nome do spoke inferido
+so pelo nome da propria pasta, sem arquivo `.squad-spoke` novo, e
+concorrencia do ledger compartilhado, `.gitattributes` fora de escopo
+porque nao resolveria o risco real, que e corrida de escrita de arquivo
+de working tree antes de qualquer commit, nao conflito de merge de git,
+risco documentado aceito com validacao deferida a SPEC-041, mesmo padrao
+de risco residual que SPEC-032 ja usa pro Copilot com `.git` aninhado.
+
+Revisao ceptica rodada em seguida, mesma metodologia, achou cinco pontos
+reais, o mais serio sendo uma citacao errada, o paragrafo de "nome
+inferido da pasta" atribuia a SPEC-032, chamando-a de "ja fechada", uma
+frase que na verdade mora em SPEC-038, ainda `em discovery`, que so cita
+SPEC-032 como pano de fundo sem repetir a garantia la, corrigido pra citar
+a fonte certa com o status real dela, mesmo tipo de erro de atribuicao
+tecnica que essa mesma familia de SPECs ja corrigiu antes. Achado tambem
+que a "Decisao fechada 1" tinha erro de aritmetica, "tres niveis, um a
+mais que o minimo de um" quando um mais um e dois, nao tres, corrigido
+pra "dois a mais". Achado que o limite de niveis so cobria o hook,
+deixando a skill lancadora, que segundo "Mecanismo corrigido" sobe a
+mesma arvore pelo mesmo motivo, sem o mesmo teto nem mencao nenhuma,
+corrigido, mesmo limite e resolvedor compartilhado declarados pras duas
+pontas. Achado que duas das tres entradas originais de "Perguntas a
+fechar" tinham sido editadas por cima em vez de so marcadas como
+fechadas, quebrando a disciplina de nunca apagar rastro que a propria
+SPEC pratica em outro lugar, texto original restaurado com o "Fechado, ver
+..." so acrescentado no fim. Achado que a alegacao sobre o hook rodar com
+cwd igual a raiz do repositorio misturava, na mesma frase, uma checagem
+real contra `pipeline_common.py` com conhecimento geral de git nao
+verificado contra nada deste repositorio, corrigido separando as duas
+partes e citando o teste empirico real que essa mesma rodada rodou pra
+fechar a lacuna. Achado tambem, fora do escopo estrito das tres decisoes
+mas dentro do pedido de nunca aceitar alegacao sem checar, que a
+"Correcao de rumo" original descrevia o bloqueio de `staging_guard.py`
+como se todo commit sem marcador fosse barrado, impreciso, o bloqueio so
+vale quando dominios cruzam sem interseccao comum, corrigido como nota de
+precisao que nao muda nenhuma decisao.
+
+SPEC-037 fechada em seguida, mesma sessao, destravada pela resposta do
+usuario sobre plataforma de CI, GitHub Actions uniforme pra Fabrica e pra
+qualquer squad fabricada, Jira quando presente so pra board, decisao
+guardada em memoria persistente por pedido explicito. As tres opcoes
+tecnicas originais, checkout do hub, config buscavel por URL, sincronizacao
+com checagem de desvio, tinham sido escritas antes de saber a plataforma,
+genericas o bastante pra caber em qualquer CI. Com GitHub Actions
+confirmado, nenhuma das tres se mostrou a melhor disponivel, verificacao
+real contra documentacao oficial do GitHub Actions, duas chamadas de
+WebFetch e WebSearch, nao suposicao, achou mecanismo nativo mais
+adequado, workflow reutilizavel, `uses: dono/repo/.github/workflows/arquivo.yml@ref`,
+resolvido pelo GitHub Actions sozinho sem checkout manual do hub, acesso
+entre repositorios privados do mesmo dono ou organizacao GA desde
+dezembro de 2022 via ajuste de configuracao no hub, sem credencial nova
+pra gerenciar. Referencia por `@main` em vez de SHA fixo elimina o
+problema de raiz que a opcao 3 tentava resolver por fora, desvio deixa de
+ser possivel por construcao. Config do guardrail embutida inline dentro
+do proprio arquivo de workflow do hub, nao arquivo XML separado, porque o
+job roda com checkout do spoke chamador, nunca do hub, fato verificado de
+forma independente pela revisao ceptica logo depois, nao so alegado.
+Risco de `tipo_projeto` unico por squad, ja registrado contra SPEC-039,
+fechado como combinacao de workflow generico sempre chamado mais workflow
+por stack chamado so quando a stack do spoke bate.
+
+Revisao ceptica rodada em seguida achou tres pontos reais, todos de grau
+leve a moderado. Primeiro, o paragrafo do risco de `tipo_projeto` alegava
+que SPEC-035 "ja deixou pronto" um campo `tipo_projeto` dentro de
+`metadata.spokes.<nome>`, mais forte do que SPEC-035 realmente fecha, que
+so "nao fecha a porta pra resolver depois" sem reservar o campo de
+verdade, corrigido pra atribuir a SPEC-037, nao a SPEC-035, a decisao real
+de fechar esse campo quando implementada. Segundo, boa parte da secao de
+mecanismo descrevia o workflow reutilizavel em presente do indicativo sem
+repetir, a cada trecho, que nada disso existe no codigo real ainda, ao
+contrario do padrao que SPEC-035 e SPEC-039 ja seguem de repetir o aviso
+proximo a cada trecho descritivo, corrigido, hedge acrescentado nos tres
+paragrafos principais da secao. Terceiro, a citacao a uma decisao anterior
+real do repositorio, backlog de advisor externo em `specifications/README.md`,
+que justificava por que a primeira versao desta SPEC nao escolhia sem dado
+concreto, tinha sumido da reescrita sem nota, restaurada na secao das tres
+opcoes originais. A logica de workflow reutilizavel resolvendo checkout
+do repositorio chamador, nao do que define o workflow, foi reverificada
+de forma independente pela propria revisao, confirmada correta contra
+documentacao e discussoes reais do GitHub Actions.
+
+SPEC-038 e SPEC-043 fechadas juntas, mesma sessao, na sequencia depois
+de SPEC-037, exatamente como o dono do repositorio recomendou pra evitar
+decidir a mesma pergunta duas vezes. As duas compartilhavam a mesma
+tensao de doutrina Fabrica versus Produto, Fluxo 2 de SPEC-038, registrar
+spoke, e a migracao inteira de SPEC-043 tocariam um hub ja instanciado
+fora das duas excecoes que `docs/ARCHITECTURE.md` linha 77 ja nomeia.
+Pergunta feita direto ao dono do repositorio antes de decidir sozinho,
+resposta, reclassificar como operacao de Produto. Fluxo 2 e a migracao
+deixam de ser acao de agente de `agent/`, viram capacidade nova dentro da
+propria squad ja instanciada, skills `registrar-spoke` e
+`migrar-para-hub`, acionadas por `vic-arch`, gated sob autoridade da
+persona, mesmo padrao que `github-issue-sync` ja usa sob `vic-pm`,
+delegando a operacao deterministica pra script novo dentro de
+`template/.squad/management/tools/`, nunca escrevendo `DOMINIOS.yaml` a
+mao. Consequencia direta, `docs/ARCHITECTURE.md` linha 77 nao precisou de
+edicao nenhuma, continua verdadeira como esta, a Fabrica de fato nunca
+mais toca um hub ja montado.
+
+Em SPEC-038, as tres perguntas proprias fecharam junto. A pergunta sobre
+`squad-montador` ganhar segundo agente dedicado deixou de fazer sentido
+com a reclassificacao e foi reformulada pra "skill nova ou capacidade
+dentro do proprio `vic-arch/SKILL.md`", fechada a favor de skill separada
+`registrar-spoke`, mesmo padrao de `github-issue-sync`. Ordem obrigatoria
+fechada reusando `metadata.topologia` que SPEC-040 ja implementa, sem
+mecanismo novo. Limite de spokes fechado sem teto artificial, citando
+direto a resposta literal do proprio discovery de SPEC-032, "pode crescer
+bastante, dezenas de repositorios ou mais". Contrato de entrada e saida
+dos tres fluxos escrito em tabela, exemplo passo a passo completo de zero
+ate hub com dois spokes escrito.
+
+Em SPEC-043, decisao nova fechada, Estrategia 2 vira o padrao, repositorio
+antigo vira hub, codigo extraido pra spoke novo via `git subtree split`,
+porque protege o ativo que a propria SPEC ja trata como mais critico,
+`LEDGER.jsonl`, que fica exatamente onde sempre esteve, historico de git
+intacto, zero risco de reescrita por construcao, ao custo de uma operacao
+de extracao de historico de codigo mais estabelecida e recuperavel se sair
+errada. Regra dura de ledger nunca reescrito confirmada como consequencia
+natural dessa escolha, nao so promessa em cima de risco. Modo somente
+leitura do passo 1 fechado como enforcamento real, nao so documentacao,
+hook `pre-commit` temporario bloqueando todo commit enquanto um arquivo
+sinalizador existir. Issue e ticket antigos fecham como historico
+imutavel, mesma disciplina do ledger, comentario novo opcional em vez de
+edicao do corpo original. Rollback fechado como risco aceito e
+documentado, backup do passo 2 e a rede de seguranca real, sem mecanismo
+automatico transacional, mitigado por cada etapa abortar cedo em vez de
+seguir com estado parcial.
+
+Revisao ceptica rodada em SPEC-038 achou cinco pontos, dois relevantes.
+Mais serio, a frase que fechava SPEC-038 prometia "mesma resposta que
+fecha a tensao equivalente de SPEC-043" quando SPEC-043 ainda nao tinha
+sido tocada nesse momento exato da sessao, status ainda `em discovery`,
+secao ainda chamada "decisao em aberto", link de ancora pra SPEC-038
+quebrado pela propria renomeacao de secao que aconteceu em SPEC-038,
+corrigido o texto pra nao prometer antes de acontecer, e o proprio
+fechamento de SPEC-043 logo em seguida resolveu isso de fato, nao so em
+palavras. Outro achado real, a tabela de contrato do Fluxo 3 dizia
+`scripts/squad_builder.py` "sem mudanca" contradizendo o proprio
+frontmatter que marca esse mesmo arquivo como "a estender" por causa do
+Fluxo 1, corrigido pra distinguir arquivo mudando de saida do Fluxo 3
+continuando identica. Achado tambem uma citacao de `vic-arch/SKILL.md`
+cortada sem sinalizar o corte, e um "sete perguntas agora" que podia ser
+lido como descrevendo o agente real de hoje, que so tem seis, ambos
+corrigidos. Achado de gap real, nao um erro mas uma lacuna honesta,
+nenhuma SPEC explica como um hub ja montado antes desta feature existir
+ganharia `spoke_registrador.py`, ja que a propria reclassificacao fecha o
+caminho das duas excecoes nomeadas que resolveriam isso, registrado como
+pergunta nova em aberto, mesmo problema geral que SPEC-045 ja resolveu so
+pro caso especifico de `projects/loja-virtual`.
+
+Revisao ceptica rodada em SPEC-043 achou dois pontos reais. Mais serio, o
+mecanismo de enforcamento do modo somente leitura alegava reusar "mesmo
+resolvedor de `scripts/pipeline_common.py`", tecnicamente impossivel,
+esse modulo so e importado por script da Fabrica, nunca distribuido pra
+dentro de `template/.squad/management/tools/`, onde `squad_migrator.py`
+mora segundo a propria reclassificacao que a mesma SPEC acabou de fechar,
+e `instalar_hooks_git` nunca implementou remocao nem restauracao de hook.
+Corrigido, `squad_migrator.py` implementa o mecanismo sozinho, backup e
+restauracao do `pre-commit` original por conta propria, mesmo espirito de
+"arquivo unico copiavel" que `staging_guard.py` ja pratica hoje pra
+justificar duplicar logica em vez de importar modulo irmao. Achado
+tambem, referencia cruzada interna desatualizada, um paragrafo citava
+"Regra dura proposta" pelo nome antigo da secao que a mesma rodada de
+edicao ja tinha renomeado pra "Regra dura, ledger nunca e reescrito,
+confirmada", corrigido.
+
+SPEC-042 trabalhada em seguida, trilha separada por pedido explicito do
+usuario, agora desbloqueada porque a Fase de escrita dependia de SPEC-035
+e SPEC-036, as duas ja fechadas nesta mesma sessao. Fechamento parcial de
+proposito, nao forcado, tres decisoes tecnicas reais mais o invariante de
+escritor unico do ledger fecharam, nome da extensao e modelo de
+publicacao continuam pendentes porque sao decisao de produto sem dado
+tecnico pra decidir sozinho, status do arquivo permanece `em discovery`
+honestamente, mesmo criterio que SPEC-032 ja usa de ficar parcialmente
+aberta por item especifico em vez de forcar fechamento total. Invariante
+de escritor unico fechado a favor da primeira saida ja proposta, comando
+de paleta so prepara rascunho, nunca escreve nem aciona escrita por conta
+propria, busca real feita antes de descartar a segunda saida, nao
+suposicao, issues publicas reais de `anthropics/claude-code` confirmam
+que nao existe API de injecao de prompt numa sessao ja aberta, "External
+message injection API" e "Inter-agent message injection", ambas ainda
+pedido de feature em aberto, e a Chat Extension API do VS Code so deixa
+uma extensao terceira registrar participante proprio, nunca acionar a
+sessao nativa do Copilot Chat. Escopo da extensao fechado como nao
+exclusivo do modelo hub e spokes, painel de leitura e guarda de raiz tem
+valor pra squad de repositorio unico tambem. Stack tecnica fechada,
+TypeScript contra a API padrao do VS Code, verificado contra documentacao
+oficial de desenvolvimento de extensao, unica alternativa real sendo
+JavaScript, nenhuma decisao de produto genuina em aberto ali.
+
+Revisao ceptica rodada em seguida achou sete pontos reais, a rodada de
+fechamento parcial mais densa de achados desta fase ate agora. Mais
+serio, uma citacao apresentada como frase unica da memoria persistente
+`vscode-extension-companion.md`, "camada deterministica separada de
+Claude Code e Copilot", nao existia daquela forma no arquivo real, era
+colagem de dois trechos diferentes, corrigido pra citar os dois trechos
+separadamente e marcar isso. Achado tambem que a alegacao sobre ausencia
+de API de integracao com sessao de IA ativa estava escrita em tom de fato
+confirmado sem nenhuma evidencia de pesquisa real por tras, corrigido com
+busca de verdade, achando as issues publicas citadas acima. Achado que
+uma alegacao sobre SPEC-034 dizia que aquele arquivo "ja confirmou" que
+"repositorio unico e o modelo real de toda squad ja instanciada", mais
+forte do que SPEC-034 realmente diz, que so garante retrocompatibilidade
+de `projects/loja-virtual` especificamente, corrigido pra nao generalizar
+alem do texto real. Achado que a citacao sobre TypeScript ser recomendado
+nao tinha fonte rastreavel, corrigido com URL real da documentacao
+oficial de desenvolvimento de extensao, e uma segunda rodada de revisao
+achou que uma das duas URLs citadas nao tinha relacao real com a
+alegacao, removida. Achado que duas das quatro Decisoes em Aberto
+originais tinham sido apagadas e substituidas por prosa nova em vez de
+so marcadas como fechadas, mesmo erro que SPEC-036 ja tinha cometido e
+corrigido antes nesta fase, texto original das quatro restaurado
+verbatim com anotacao de status acrescentada. Achado um item de Criterio
+de Saida alegando "confirmado acima" uma reavaliacao contra o schema de
+SPEC-035 e o mecanismo de SPEC-036 que nunca tinha sido escrita em lugar
+nenhum do arquivo, corrigido escrevendo a reavaliacao de verdade antes de
+apontar pra ela. Achado um erro de aritmetica, "tres das quatro Decisoes
+em Aberto... fecharam" quando na verdade eram duas das quatro mais uma
+quinta decisao separada, escritor unico, corrigido pra contagem certa.
+Uma segunda rodada de revisao focada so nas correcoes confirmou seis dos
+sete pontos resolvidos de verdade, so a URL irrelevante do TypeScript
+ainda precisando de ajuste, corrigida na hora.
+
+SPEC-041 fechada por ultimo, exatamente como a propria SPEC ja se
+declarava, "por ultimo de todas, ela mesma exige as demais com desenho
+pelo menos fechado antes de comecar", condicao satisfeita depois de
+SPEC-035, SPEC-036, SPEC-037, SPEC-038 e SPEC-043 fecharem nesta mesma
+sessao, mais SPEC-040 ja `corrigido` de rodada anterior. Duas perguntas
+fechadas. Fixture vive dentro do proprio `squad-consultor`, mesmo
+espirito de `fixtures/squad-saudavel/` e `projects/loja-virtual/`, `.git`
+local real em cada spoke, nunca remoto, justificado porque o risco que o
+fixture existe pra validar, descoberta de configuracao pelo IDE, e sobre
+`.git` local no disco, nunca sobre estado de remoto, confirmado contra
+SPEC-032 e contra `detectar_spokes()` de `squad_validator.py`, que so
+testa presenca local. Tres spokes, nao dois, o terceiro escolhido com
+motivo tecnico real, `servico-novo-pagamento` exercita de ponta a ponta,
+contra fixture real, o bug de substring que a Oitava rodada desta fase ja
+achou e corrigiu com so cobertura unitaria ate agora, e `servico-catalogo`
+exercita o caso de donos diferentes que SPEC-039 ja documenta. Procedimento
+de validacao do risco residual do Copilot especificado em detalhe, dois
+passos, Claude Code e Copilot contra a mesma raiz, resultado a registrar
+quando a execucao acontecer, nunca inferido agora. Cenario eval novo
+desenhado contra o harness real ja implementado, `evals/runner/driver.py`,
+confirmando que `montar_system_prompt` ja e parametrizada por nome de
+agente, ponto de extensao real, e registrando um gap real de
+implementacao onde ele existe, `rodar_sessao` hoje fixa `cwd` na raiz
+deste repositorio e nao sabe carregar skill de fora de `agent/`, os dois
+precisam de extensao futura pra rodar a skill `registrar-spoke` de
+SPEC-038 contra o hub gerado pelo Estagio 1, artefato que nao existe em
+lugar nenhum do disco hoje, confirmado por busca antes de escrever isso.
+
+Revisao ceptica rodada em seguida achou so dois pontos reais, ambos
+editoriais, nao tecnicos, a rodada mais limpa desta fase ate agora.
+Primeiro, uma citacao de numero de linha de `driver.py` apontava pra
+assinatura da funcao em vez da linha exata onde `cwd=str(REPO_ROOT)`
+aparece, seis linhas abaixo, corrigido pra citar as duas linhas certas.
+Segundo, a frase sobre onde `registrar-spoke/SKILL.md` "mora" usava tempo
+presente sem deixar claro que esse arquivo nao existe no disco ainda,
+corrigido pra declarar explicitamente a ausencia, confirmada por busca,
+antes de descrever onde ele moraria quando implementado.

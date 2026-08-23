@@ -43,6 +43,7 @@ def get_config_data(board="none"):
         "{{GITHUB_REPO_SLUG}}": "owner/repo-teste",
         "{{TIPO_PROJETO}}": "java_backend",
         "{{BOARD}}": board,
+        "{{TOPOLOGIA_REPOSITORIO}}": "unico",
     }
 
 
@@ -128,6 +129,7 @@ github_repo_slug: owner/repo
 board: jira
 alvo_absoluto: {alvo}
 tipo_projeto: python_backend
+topologia_repositorio: unico
 SQUAD_FORM_FIM
 """, encoding="utf-8")
 

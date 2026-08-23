@@ -2,7 +2,7 @@
 id: SPEC-041
 titulo: Fixture de simulacao, hub com spokes de mentira pra validar o desenho
 severidade: planejamento
-status: em discovery
+status: planejado
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:
@@ -86,27 +86,167 @@ aqui pra nao ficar implicito, cross referenciado em
 - O fixture vive dentro deste proprio repositorio squad-consultor, como
   `projects/loja-virtual` vive hoje, ou em repositorios separados de
   verdade, mesmo que de mentira, pra testar o cenario de multiplos `.git`
-  remotos de verdade, nao so locais.
+  remotos de verdade, nao so locais. Fechado, ver "Decisao fechada 1"
+  abaixo.
 - Quantos spokes o fixture minimo precisa pra provar escala, dois bastam
   pra provar o mecanismo, ou o teste de escala real, dezenas, exige
-  fixture maior separado.
+  fixture maior separado. Fechado, ver "Decisao fechada 2" abaixo.
+
+## Decisao fechada 1, fixture vive dentro do proprio squad-consultor, git local, sem remoto
+
+Fechado, mesmo espirito de `fixtures/squad-saudavel/` e
+`projects/loja-virtual/`, que ja vivem dentro deste repositorio.
+`fixtures/hub-simulado/` novo, hub na raiz da pasta, cada spoke uma
+subpasta com `git init` real rodado de verdade, historico de commit
+local de verdade, nunca `remote add` nem clone contra GitHub.
+
+Justificativa tecnica, nao preferencia. O risco que este fixture existe
+pra validar, ver "Risco que este fixture precisa validar de proposito"
+acima, e sobre descoberta de configuracao pelo IDE contra `.git` aninhado
+no disco, nunca sobre push, pull nem clone remoto, confirmado no proprio
+texto de SPEC-032, item A, "Multiplos `.git` aninhados na mesma arvore de
+pastas nao interferem na descoberta de configuracao do Claude Code" e o
+comportamento do Copilot testado la tambem e so sobre raiz de workspace e
+`.git` local, nunca sobre estado de remoto. `detectar_spokes()` de
+`squad_validator.py`, confirmado no levantamento de SPEC-035, so testa
+`(caminho / ".git").exists()`, checagem puramente local, nunca consulta
+remoto. Um `.git` local basta pra exercitar os dois, IDE e validador, sem
+custo nem gestao de repositorio GitHub descartavel.
+
+Repositorio remoto real fica fora do escopo desta SPEC de proposito.
+Validacao de integracao que genuinamente precisa de repositorio GitHub
+real e separado, o workflow reutilizavel de SPEC-037 e o roteamento de
+issue de SPEC-039, fica deferida pro momento em que essas duas SPECs
+forem implementadas de verdade contra um caso real, nao bloqueia o
+fechamento deste fixture agora, registrado aqui pra nao ficar implicito.
+
+## Decisao fechada 2, tres spokes, nao dois nem escala real
+
+Fechado, tres spokes de mentira, um a mais que o minimo que a propria
+SPEC ja cogitava, `dois bastam pra provar o mecanismo`, mas o terceiro
+tem motivo tecnico real, nao e numero redondo escolhido a esmo.
+
+- `servico-pagamento`, spoke simples, prova o caso comum.
+- `servico-novo-pagamento`, escolhido de proposito porque e superstring
+  de `servico-pagamento`, exercitando de ponta a ponta, contra fixture
+  real, o bug de substring que a Oitava rodada desta fase ja achou e
+  corrigiu em `checar_spokes_gitignore`, `spoke in linha` comparando
+  substring solta, `pagamento` dentro de `novo-pagamento`, ver
+  `specifications/historico/fase-6-microservicos.md`. A correcao ja tem
+  cobertura unitaria, mas nenhuma cobertura ponta a ponta contra fixture
+  real gerado pelo fluxo verdadeiro ainda, este fixture fecha essa
+  lacuna tambem.
+- `servico-catalogo`, terceiro spoke com `metadata.spokes.servico-catalogo.github_repo_slug`
+  usando dono diferente do hub, exercitando o caso de donos diferentes
+  que [SPEC-039](SPEC-039-board-multi-repositorio-github-jira.md) ja
+  precisa e ja documentou com exemplo proprio.
+
+Teste de escala real, dezenas de spokes, fica fora do escopo deste
+fixture, sem motivo tecnico pra simular agora algo que ninguem vai testar
+manualmente, dezenas de janelas de VS Code nao e o teste que "abrir contra
+os dois clientes de IDE" precisa. Se um teste de escala real vier a ser
+necessario, fixture separado e maior, gerado por script em vez de
+registrado manualmente aqui, decisao pra quando essa necessidade for
+real, nao especulada agora.
+
+## Escopo detalhado do fixture
+
+```
+fixtures/hub-simulado/          raiz, aberta como workspace pelos dois IDE
+  .squad/
+    management/
+      DOMINIOS.yaml              metadata.topologia: hub, metadata.spokes
+                                  com os tres spokes, formato de SPEC-035
+      LEDGER.jsonl                handoff de exemplo tocando cada spoke
+  .claude/skills/                 seis personas completas
+  .github/                        equivalente Copilot
+  .gitignore                      ignora as tres pastas de spoke
+  servico-pagamento/              git init real, src/ e tests/ triviais
+  servico-novo-pagamento/         git init real, src/ e tests/ triviais
+  servico-catalogo/                git init real, src/ e tests/ triviais
+```
+
+## Procedimento de validacao do risco residual do Copilot, especificado, nao executado
+
+Esta SPEC especifica o procedimento, nao autoriza rodar, ver Limites.
+Quando implementado, dois passos determinam o resultado. Primeiro, abrir
+`fixtures/hub-simulado/` como raiz de workspace no VS Code com Claude
+Code ativo, confirmar que `.claude/skills/vic-arch` e as demais cinco
+personas carregam, mesmo comportamento ja confirmado em SPEC-032 pra
+`.git` aninhado nao interferir. Segundo, mesma pasta, mesma raiz, com a
+extensao GitHub Copilot ativa, confirmar se `.github/copilot-instructions.md`
+fica visivel pro Copilot Chat, ou se os tres `.git` aninhados dos spokes
+interferem, risco que SPEC-032 registrou como sem documentacao publica
+confirmando nem negando. Resultado de cada cliente registrado nesta
+propria SPEC quando a execucao acontecer, "sim funciona", "nao funciona",
+ou "funciona com ressalva", nunca inferido, sempre observado.
+
+## Cenario eval novo, cobertura ponta a ponta das checagens de SPEC-040
+
+Especificado contra o harness real, ja implementado, confirmado lendo
+`evals/runner/driver.py` inteiro, nunca contra suposicao. `montar_system_prompt(nome_agente)`,
+linha 24, ja e parametrizada por nome de agente, carrega qualquer
+`agent/{nome}.agent.md`, nao hardcoded pro entrevistador, ponto de
+extensao real que este cenario novo reusa. `rodar_sessao`, assinatura na
+linha 46, comentario "FASE 1, estocastica" logo na linha 47, hoje fixa
+`cwd=str(REPO_ROOT)` dentro do `ClaudeAgentOptions`, linha 52, sugerindo
+que uma fase seguinte ja era esperada pelo proprio desenho do harness.
+
+Cenario novo, dois estagios, gap de implementacao registrado explicito
+onde existe. Estagio 1, reusa o harness exatamente como esta, roda
+`agent/squad-entrevistador` contra o simulador respondendo `Topologia:
+hub` na setima pergunta que SPEC-038 especifica, produz hub real via
+Fluxo 1. Estagio 2, gap real de implementacao, harness hoje nao tem
+suporte pronto pra rodar sessao contra `cwd` diferente de `REPO_ROOT` nem
+contra skill fora de `agent/`. `template/.claude/skills/registrar-spoke/SKILL.md`
+nao existe em lugar nenhum do disco hoje, confirmado por busca no
+repositorio inteiro, artefato planejado por SPEC-038, `status: planejado`,
+implementacao ainda nao autorizada, moraria sob `template/`, nao sob
+`agent/`, caminho diferente do que `montar_system_prompt` resolve hoje.
+Implementacao futura precisa
+estender `rodar_sessao` ou funcao irma pra aceitar `cwd` parametrizado
+igual ao hub recem gerado pelo Estagio 1 e agente carregado a partir de
+`template/.claude/skills/`, nao so `agent/`, rodando a skill
+`registrar-spoke` tres vezes, uma por spoke deste fixture. Verificador
+novo, `V8_spokes`, roda `python .squad/management/tools/squad_validator.py
+--check spokes-orfaos --check spokes-gitignore --check spokes-git` com
+`cwd` no hub gerado, exige `[OK]`, fecha a lacuna que a "Lacuna
+registrada durante a implementacao de SPEC-040" acima descreve, cobertura
+ponta a ponta contra squad real gerada pelo fluxo, nao so teste unitario
+sintetico.
 
 ## Limites
 
 - Esta SPEC nao autoriza criar nenhum arquivo de fixture ainda.
 - So comeca depois que SPEC-032 a 040 tiverem desenho fechado o
-  suficiente pra o fixture exercitar de verdade, nao faz sentido simular
-  contra desenho ainda incompleto.
+  suficiente pra o fixture exercitar de verdade, condicao satisfeita
+  nesta sessao, SPEC-035 a SPEC-038 e SPEC-043 fecharam, SPEC-040 ja
+  `corrigido`.
+- Nao autoriza executar o procedimento de validacao do Copilot nem rodar
+  o cenario eval novo, so especifica os dois em detalhe suficiente pra
+  implementacao futura seguir sem inventar escopo.
+- Nao autoriza estender `evals/runner/driver.py`, gap de Estagio 2
+  registrado, nao implementado.
 
 ## Criterio de Saida
 
-- As duas perguntas acima respondidas.
+- As duas perguntas acima respondidas, feito.
 - Risco residual do Copilot com git aninhado validado com resultado
-  registrado nesta propria SPEC, sim funciona, nao funciona, ou funciona
-  com ressalva.
+  registrado nesta propria SPEC. Nao feito, procedimento especificado em
+  detalhe suficiente, execucao real depende de implementacao autorizada,
+  ver "Procedimento de validacao" acima, mesma semantica de "planejado,
+  nao corrigido" que o resto deste catalogo ja usa.
 - Fixture roda os dois clientes de IDE, Claude Code e Copilot, e o
-  resultado de cada um documentado lado a lado.
+  resultado de cada um documentado lado a lado. Nao feito pelo mesmo
+  motivo acima, procedimento pronto, execucao pendente.
 - Cenario eval novo cobrindo as tres checagens de SPEC-040 ponta a
   ponta, entrevista real gerando `metadata.topologia: hub`, nao so
-  teste unitario contra fixture sintetico, ver "Lacuna registrada
-  durante a implementacao de SPEC-040" acima.
+  teste unitario contra fixture sintetico. Desenho fechado, ver secao
+  propria acima, gap real de harness registrado explicitamente,
+  implementacao ainda nao autorizada.
+
+Design completo, `status: planejado`, mesma semantica que o resto deste
+catalogo, plano fechado, execucao e implementacao aguardando autorizacao.
+Ultima SPEC de desenho do nucleo da Fase 6 a fechar, exatamente como a
+propria SPEC ja se declarava, dependia de todas as anteriores com desenho
+fechado, condicao satisfeita nesta sessao.

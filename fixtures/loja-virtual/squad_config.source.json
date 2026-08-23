@@ -19,5 +19,6 @@
   "{{NOME_DO_PROJETO}}": "Loja Virtual",
   "{{GITHUB_REPO_SLUG}}": "acme/loja-virtual",
   "{{TIPO_PROJETO}}": "python_backend",
-  "{{BOARD}}": "none"
+  "{{BOARD}}": "none",
+  "{{TOPOLOGIA_REPOSITORIO}}": "unico"
 }

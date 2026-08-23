@@ -2,7 +2,7 @@
 id: SPEC-035
 titulo: Extensao de schema, DOMINIOS.yaml e LEDGER.jsonl ganham dimensao de servico
 severidade: planejamento
-status: em discovery
+status: planejado
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:
@@ -72,11 +72,159 @@ embutido na string.
 ## Decisao em aberto dentro desta SPEC
 
 - Campo `servico` estruturado versus prefixo embutido na string de
-  caminho, ainda nao escolhido, afeta diretamente a complexidade de
-  `checar_dominios` em `squad_validator.py`.
+  caminho. Fechado, ver "Decisao fechada 1" abaixo.
 - Se `metadata.github_repo_slug`, ja existente em `DOMINIOS.yaml`, vira
   lista de slugs, um por spoke registrado, ou se cada spoke ganha o
-  proprio bloco de metadata.
+  proprio bloco de metadata. Fechado, ver "Decisao fechada 2" abaixo.
+
+## Decisao fechada 1, prefixo embutido na string de caminho, nao campo estruturado
+
+`servico` continua embutido como prefixo na propria string de `caminho`,
+exatamente como o exemplo original desta SPEC ja mostrava, `caminho:
+servico-pagamento/src/`. Nenhum campo `servico` novo e separado entra em
+`DOMINIOS.yaml` nem em `LEDGER.jsonl`.
+
+Decisao fechada contra o codigo real, lido por completo antes de decidir,
+nao contra suposicao. `staging_guard.py`, dono real da regra de prefixo
+mais longo vence conforme a correcao de rumo ja registrada no topo deste
+arquivo, trata `caminho` como string opaca nas duas funcoes que importam,
+`carregar_regras` ordena as regras so por `len(regra[0])`, e
+`donos_do_caminho` compara com `caminho.startswith(prefixo)` quando o
+prefixo termina em `/`, ou igualdade exata caso contrario, linhas 106 a
+131 do arquivo real. Nenhuma das duas funcoes faz split por segmento nem
+espera campo estruturado nenhum. Prefixo de servico embutido funciona com
+zero mudanca de codigo em `staging_guard.py`. Campo estruturado separado
+exigiria mudar as duas funcoes pra concatenar `servico` mais `caminho`
+antes de comparar, complexidade nova sem ganho real.
+
+Achado mais forte, que vira o proprio motivo desta decisao nao poder ser
+outra sem quebrar codigo ja em producao. `squad_validator.py`, extensao
+real de SPEC-040 ja implementada e testada, `corrigido`, ja trata
+`caminho` exatamente como prefixo embutido, sem esperar esta SPEC fechar.
+`checar_spokes_orfaos` monta `prefixo = f"{spoke}/"` e testa
+`str(entrada.get("caminho", "")).startswith(prefixo)`, linhas 348 a 364.
+`checar_spokes_git` extrai `primeiro_segmento = caminho.split("/",
+1)[0]`, linhas 398 a 419, exatamente o primeiro segmento do caminho como
+nome do spoke. A propria SPEC-040 registra por que, "as tres checagens
+desta SPEC leem caminho como string inteira, nunca como campo
+estruturado, e nenhuma delas depende de `github_repo_slug`". Escolher
+campo estruturado agora contradiria e quebraria as duas checagens reais
+que `tests/test_squad_validator_hub_checks.py` ja cobre em verde. O
+prefixo embutido nao e so a opcao mais simples, e a unica compativel com
+o que o codigo ja tem hoje.
+
+Correcao de rumo, achada nesta propria rodada de fechamento. SPEC-035
+continuava `em discovery` alegando essa decisao aberta enquanto SPEC-040,
+fechada e implementada antes, ja tinha comprometido o codigo real com a
+resposta "prefixo embutido" sem nenhuma das duas SPECs registrar essa
+dependencia de volta. Nao houve inconsistencia de comportamento, as duas
+sempre apontaram pro mesmo caminho, mas o rastro documental ficou
+incompleto por uma rodada. Registrado aqui pra nao repetir.
+
+## Decisao fechada 2, cada spoke ganha bloco proprio de metadata
+
+`metadata.github_repo_slug` continua exatamente como e hoje, string
+escalar unica, confirmado nos dois `DOMINIOS.yaml` reais do repositorio
+com bloco `metadata`, `template/.squad/management/DOMINIOS.yaml:10` e
+`projects/loja-virtual/.squad/management/DOMINIOS.yaml:10`, sempre o slug
+do proprio hub, nunca lista. Squad de repositorio unico e o hub sozinho
+sem spoke nenhum continuam sem nenhuma mudanca de schema.
+
+Campo novo, `metadata.spokes`, mapa cuja chave e o nome do spoke, o mesmo
+identificador que aparece como prefixo em `caminho` e que
+`detectar_spokes()` ja devolve hoje lendo o disco, `squad_validator.py`
+linhas 107 a 117, conforme SPEC-040. Cada entrada do mapa e um bloco
+pequeno de metadata proprio daquele spoke, campo `github_repo_slug`
+primeiro, mesmo nome e mesmo formato `dono/repo` que o campo do hub ja
+usa, permitindo hub e spoke com donos diferentes no GitHub, caso real que
+SPEC-039 ja precisa e ja documentou com exemplo proprio.
+
+Lista simples de slugs foi descartada porque nao carrega vinculo
+confiavel entre slug e spoke. `detectar_spokes()` devolve os nomes numa
+ordem que depende de `sorted(RAIZ.iterdir())`, correspondencia posicional
+entre essa lista e uma lista paralela de slugs quebraria em silencio se
+um spoke fosse removido do meio ou a ordem do disco mudasse, o oposto da
+disciplina de "nunca falha silenciosa" que o restante do produto segue.
+Bloco por spoke, indexado pelo proprio nome, elimina esse risco por
+construcao, e abre um lugar natural pra guardar outro campo por spoke no
+futuro, por exemplo `tipo_projeto` proprio de um spoke com stack diferente
+do resto da squad, risco que SPEC-037 e SPEC-039 ja registraram sem
+solucao. Esta SPEC nao resolve esse risco agora, so nota que o schema
+fechado aqui nao fecha a porta pra resolver depois.
+
+`metadata.spokes` e metadata pura, nunca fonte de verdade de quais spokes
+existem. `squad_validator.py` continua descobrindo spoke por presenca de
+`.git` no disco, `detectar_spokes()`, exatamente como SPEC-040 ja fechou,
+sem nenhuma mudanca proposta aqui. Um spoke pode existir no disco sem
+entrada correspondente em `metadata.spokes`, degradado, qualquer consumo
+futuro que precise do `github_repo_slug` daquele spoke, por exemplo
+`board_sync.py` de SPEC-039, falha com erro explicito nesse caso, nunca
+silencioso, mesmo contrato que SPEC-039 ja fechou pro campo `servico` de
+`cards_manifest.json`.
+
+## Exemplo completo, `DOMINIOS.yaml` de squad hub e spokes
+
+```yaml
+versao: 1
+atualizado_em: "2026-08-23"
+metadata:
+  version: "1.0"
+  last_updated: "auto"
+  tipo_projeto: "microservicos"
+  github_repo_slug: "acme/hub-squad"
+  topologia: "hub"
+  board: "github"
+  spokes:
+    servico-pagamento:
+      github_repo_slug: "acme/servico-pagamento"
+    servico-catalogo:
+      github_repo_slug: "outraempresa/servico-catalogo"
+personas:
+  - vic-arch
+  - vic-pm
+  - vic-dev
+  - vic-qa
+  - vic-reviewer
+dominios:
+  - caminho: servico-pagamento/src/
+    dono: vic-dev
+  - caminho: servico-pagamento/tests/
+    dono: vic-qa
+    codonos: [vic-dev]
+  - caminho: servico-catalogo/src/
+    dono: vic-dev
+  - caminho: .squad/management/
+    dono: vic-arch
+```
+
+## Exemplo completo, linha de `LEDGER.jsonl` tocando um spoke
+
+Mesmo formato de linha que `template/.squad/management/LEDGER.jsonl:1` e
+`projects/loja-virtual/.squad/management/LEDGER.jsonl:1` ja usam hoje,
+campo `caminhos` recebendo o mesmo prefixo de servico que `DOMINIOS.yaml`
+usa, nenhum campo novo.
+
+```json
+{"id":"SQ-010","tipo":"handoff","status":"fechado","de":"vic-dev","para":"vic-qa","data":"2026-08-23","titulo":"Endpoint de reembolso implementado","caminhos":["servico-pagamento/src/reembolso.py"],"ref":"","detalhe":"TDD verde, endpoint POST /reembolsos pronto pra QA."}
+```
+
+## Teste descrito, nao implementado, prefixo mais longo com servico envolvido
+
+Contra `staging_guard.py`, nunca contra `squad_validator.py`, conforme a
+correcao de rumo ja registrada. `tests/test_staging_guard.py` ganha um
+`DOMINIOS.yaml` de fixture com pelo menos estas tres regras, `dono:
+vic-dev` pro prefixo `servico-pagamento/`, `dono: vic-qa` pro prefixo mais
+longo `servico-pagamento/tests/`, e `dono: vic-arch` pro prefixo
+`.squad/management/`, sem prefixo de servico. Tres casos, chamando
+`donos_do_caminho` direto, sem precisar de commit real. Primeiro, staged
+`servico-pagamento/tests/test_reembolso.py` devolve `{vic-qa}`, prefixo
+mais longo e mais especifico vence mesmo com servico envolvido. Segundo,
+staged `servico-pagamento/src/reembolso.py` devolve `{vic-dev}`, prefixo
+mais curto do mesmo servico, sem entrada de `tests/` competindo. Terceiro,
+staged `.squad/management/DOMINIOS.yaml`, sem prefixo de servico nenhum,
+continua devolvendo `{vic-arch}`, provando que entrada sem servico
+convive sem regressao com entrada de spoke, retrocompatibilidade
+confirmada por teste, nao so por alegacao.
 
 ## Limites
 
@@ -86,13 +234,24 @@ embutido na string.
 
 ## Criterio de Saida
 
-- Decisao entre campo estruturado e prefixo embutido fechada.
+- Decisao entre campo estruturado e prefixo embutido fechada, feito,
+  prefixo embutido, ver "Decisao fechada 1".
 - Decisao se `metadata.github_repo_slug` vira lista de slugs ou cada
-  spoke ganha bloco proprio de metadata, fechada.
-- Exemplo completo de `DOMINIOS.yaml` de squad hub e spokes escrito e
-  revisado pelo usuario.
-- Exemplo completo de linha de `LEDGER.jsonl` tocando um spoke escrito e
-  revisado pelo usuario.
+  spoke ganha bloco proprio de metadata, fechada, feito, bloco proprio
+  por spoke em `metadata.spokes`, ver "Decisao fechada 2".
+- Exemplo completo de `DOMINIOS.yaml` de squad hub e spokes escrito,
+  feito. Decidido pelo arquiteto com autoridade delegada pelo usuario,
+  "pode seguir a sequencia inteira", mesmo padrao de registro honesto de
+  nivel de confirmacao que SPEC-033 e SPEC-038 ja usam, nao termo a termo
+  revisado pessoalmente pelo usuario.
+- Exemplo completo de linha de `LEDGER.jsonl` tocando um spoke escrito,
+  feito, mesma ressalva de autoridade delegada acima.
 - Teste descrito, nao implementado, cobrindo a regra de prefixo mais
   longo vence com servico envolvido, contra `staging_guard.py`, nao
-  contra `squad_validator.py`.
+  contra `squad_validator.py`, feito, ver secao propria acima.
+
+Todos os itens fechados. SPEC-035 muda de `em discovery` pra `planejado`,
+plano completo, implementacao ainda nao autorizada. Destrava o formato
+exato do campo `servico` que SPEC-036 e SPEC-037 dependem, e a
+dependencia que SPEC-039 registrou explicitamente contra esta SPEC no
+Contrato do campo `servico`.

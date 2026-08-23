@@ -7,7 +7,7 @@ import shutil
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from squad_config_constants import BOARDS_VALIDOS, CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS  # noqa: E402
+from squad_config_constants import BOARDS_VALIDOS, CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS, TOPOLOGIA_VALIDOS  # noqa: E402
 
 def get_defaults():
     repo_root = Path(__file__).resolve().parent.parent
@@ -88,7 +88,7 @@ def main():
             
         dados[chave] = valor.strip()
         
-    campos_form = ["source_dir", "tests_dir", "nome_do_projeto", "github_repo_slug", "board", "alvo_absoluto", "tipo_projeto"]
+    campos_form = ["source_dir", "tests_dir", "nome_do_projeto", "github_repo_slug", "board", "alvo_absoluto", "tipo_projeto", "topologia_repositorio"]
     
     pendentes = []
     
@@ -115,6 +115,9 @@ def main():
         elif campo == "tipo_projeto":
             if valor not in TIPOS_PROJETO_VALIDOS:
                 pendentes.append(f"PENDENTE: {campo} (invalido, use um dos permitidos)")
+        elif campo == "topologia_repositorio":
+            if valor not in TOPOLOGIA_VALIDOS:
+                pendentes.append(f"PENDENTE: {campo} (invalido, use hub ou unico)")
                 
     if pendentes:
         for p in pendentes:
@@ -129,6 +132,7 @@ def main():
     defaults["{{NOME_DO_PROJETO}}"] = dados["nome_do_projeto"]
     defaults["{{GITHUB_REPO_SLUG}}"] = dados["github_repo_slug"]
     defaults["{{TIPO_PROJETO}}"] = dados["tipo_projeto"]
+    defaults["{{TOPOLOGIA_REPOSITORIO}}"] = dados["topologia_repositorio"]
     # SPEC-046. Antes desta correcao, board so ia para squad_run.json e
     # nunca sobrevivia a instanciacao. Agora tambem entra em
     # squad_config.json, a mesma chave que squad_instantiator.py usa para
@@ -154,7 +158,8 @@ def main():
             "{{NOME_DO_PROJETO}}": "nome_do_projeto",
             "{{GITHUB_REPO_SLUG}}": "github_repo_slug",
             "{{TIPO_PROJETO}}": "tipo_projeto",
-            "{{BOARD}}": "board"
+            "{{BOARD}}": "board",
+            "{{TOPOLOGIA_REPOSITORIO}}": "topologia_repositorio"
         }
         
         # Output as pendencias baseadas nos erros

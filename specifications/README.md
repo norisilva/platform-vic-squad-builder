@@ -79,25 +79,47 @@ cada fechamento, revisao ceptica e correcao de rumo em
 | [SPEC-032](SPEC-032-fundamentos-discovery-microservicos.md) | Fundamentos do discovery, causa raiz e descoberta de configuracao pelo IDE | em discovery |
 | [SPEC-033](SPEC-033-vocabulario-hub-spoke-servico.md) | Vocabulario e taxonomia, hub, spoke, servico, malha | planejado |
 | [SPEC-034](SPEC-034-convivencia-modelo-repositorio-unico.md) | Convivencia entre modelo hub e spokes e modelo de repositorio unico | planejado |
-| [SPEC-035](SPEC-035-schema-dominios-ledger-servico.md) | Extensao de schema, DOMINIOS.yaml e LEDGER.jsonl ganham dimensao de servico | em discovery |
-| [SPEC-036](SPEC-036-hook-guarda-spoke-para-hub.md) | Mecanismo do hook de guarda, ledger do hub alcancado a partir de um spoke | em discovery |
-| [SPEC-037](SPEC-037-guardrail-compartilhado-ci-spokes.md) | Distribuicao de guardrail compartilhado pra CI de cada spoke | em discovery |
-| [SPEC-038](SPEC-038-fluxo-montagem-hub-e-spoke.md) | Fluxo de montagem, montar hub e registrar spoke | em discovery |
+| [SPEC-035](SPEC-035-schema-dominios-ledger-servico.md) | Extensao de schema, DOMINIOS.yaml e LEDGER.jsonl ganham dimensao de servico | planejado |
+| [SPEC-036](SPEC-036-hook-guarda-spoke-para-hub.md) | Mecanismo do hook de guarda, ledger do hub alcancado a partir de um spoke | planejado |
+| [SPEC-037](SPEC-037-guardrail-compartilhado-ci-spokes.md) | Distribuicao de guardrail compartilhado pra CI de cada spoke | planejado |
+| [SPEC-038](SPEC-038-fluxo-montagem-hub-e-spoke.md) | Fluxo de montagem, montar hub e registrar spoke | planejado |
 | [SPEC-039](SPEC-039-board-multi-repositorio-github-jira.md) | Board multi repositorio, GitHub Projects e extensao do gerador Jira | planejado |
 | [SPEC-040](SPEC-040-validador-squad-hub-e-spokes.md) | Validador de squad hub e spokes | corrigido |
-| [SPEC-041](SPEC-041-fixture-simulacao-hub-e-spokes.md) | Fixture de simulacao, hub com spokes de mentira pra validar o desenho | em discovery |
+| [SPEC-041](SPEC-041-fixture-simulacao-hub-e-spokes.md) | Fixture de simulacao, hub com spokes de mentira pra validar o desenho | planejado |
 | [SPEC-042](SPEC-042-extensao-vscode-companheira.md) | Extensao de VS Code companheira, camada deterministica pro modelo hub e spokes | em discovery |
-| [SPEC-043](SPEC-043-migracao-repositorio-unico-para-hub.md) | Migracao, squad existente de repositorio unico virando hub e spokes | em discovery |
+| [SPEC-043](SPEC-043-migracao-repositorio-unico-para-hub.md) | Migracao, squad existente de repositorio unico virando hub e spokes | planejado |
 | [SPEC-044](SPEC-044-politica-merge-ledger-jsonl.md) | Documentacao afirma politica de merge union do ledger que nao existe no codigo | corrigido |
 
 Discovery em andamento pra squad cobrir sistema em microservicos, hub
 sem codigo de producao mais N repositorios spoke aninhados, cada um com
 git e CI proprios. Causa raiz, vocabulario (SPEC-033), convivencia com
-o modelo de repositorio unico (SPEC-034) e board multi repositorio
-GitHub/Jira (SPEC-039) fecharam design, status `planejado`. Schema de
-`DOMINIOS.yaml`/`LEDGER.jsonl`, hook de guarda entre spoke e hub,
-guardrail compartilhado de CI, fluxo de montagem, fixture de simulacao,
-migracao e a extensao de VS Code companheira continuam `em discovery`.
+o modelo de repositorio unico (SPEC-034), board multi repositorio
+GitHub/Jira (SPEC-039), schema de `DOMINIOS.yaml`/`LEDGER.jsonl` com
+dimensao de servico (SPEC-035), mecanismo do hook de guarda entre spoke e
+hub (SPEC-036), guardrail compartilhado de CI (SPEC-037), fluxo de
+montagem hub e spoke (SPEC-038), migracao de repositorio unico pra hub
+(SPEC-043) e fixture de simulacao (SPEC-041) fecharam design, status
+`planejado`. SPEC-038 e SPEC-043 resolveram junto, na mesma direcao, a
+tensao de doutrina Fabrica versus Produto que travava as duas, Fluxo 2 de
+SPEC-038 e a migracao de SPEC-043 viram capacidade da propria squad
+instanciada, acionada por `vic-arch`, nunca acao de agente da Fabrica
+tocando hub ja montado. Atualizacao posterior, Fluxo 1 de SPEC-038,
+montar hub, foi implementado e verificado numa sessao seguinte, suite
+completa verde, `projects/loja-virtual` regenerado conforme SPEC-045, ver
+"Correcao de rumo, Fluxo 1 implementado e verificado" no arquivo da
+propria SPEC. Fluxo 2, registrar spoke, continua sem codigo, status do
+arquivo permanece `planejado` por causa dele. SPEC-041 especifica `fixtures/hub-simulado/`,
+tres spokes locais dentro do proprio repositorio, procedimento de
+validacao do risco residual do Copilot e cenario eval novo pras
+checagens de SPEC-040, nenhum dos dois executado ainda, so desenhado,
+execucao aguarda implementacao autorizada. Extensao de VS Code
+companheira (SPEC-042) continua `em discovery` tambem, mas parcialmente
+avancada, tres das cinco decisoes tecnicas fecharam nesta mesma sessao,
+invariante de escritor unico do ledger, escopo cobrindo repositorio unico
+tambem, e stack tecnica TypeScript, so nome da extensao e modelo de
+publicacao continuam pendentes, decisoes de produto que so o usuario
+pode tomar.
+
 SPEC-040, validador de squad hub e spokes, e SPEC-044 sao as duas com
 implementacao real ja feita e verde, status `corrigido`,
 `squad_validator.py` ganhou deteccao de topologia e tres checagens

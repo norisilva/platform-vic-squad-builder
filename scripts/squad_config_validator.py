@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from squad_config_constants import BOARDS_VALIDOS, CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS  # noqa: E402
+from squad_config_constants import BOARDS_VALIDOS, CHAVES_INJETADAS, TIPOS_PROJETO_VALIDOS, TOPOLOGIA_VALIDOS  # noqa: E402
 
 
 def get_required_keys(repo_root: Path) -> list:
@@ -120,6 +120,19 @@ def main():
         elif board_val not in BOARDS_VALIDOS:
             erros.append(
                 f"A chave {board_key} ('{board_val}') deve ser uma das opcoes aceitas: {BOARDS_VALIDOS}"
+            )
+
+    # 6. Validacao de TOPOLOGIA_REPOSITORIO (SPEC-038, opcional, mas se
+    # presente deve ter valor valido, mesmo padrao que TIPO_PROJETO e
+    # BOARD ja usam acima).
+    topologia_key = "{{TOPOLOGIA_REPOSITORIO}}"
+    if topologia_key in data:
+        topologia_val = data[topologia_key]
+        if not isinstance(topologia_val, str):
+            erros.append(f"A chave {topologia_key} deve ser uma string.")
+        elif topologia_val not in TOPOLOGIA_VALIDOS:
+            erros.append(
+                f"A chave {topologia_key} ('{topologia_val}') deve ser uma das opcoes aceitas: {TOPOLOGIA_VALIDOS}"
             )
 
     if erros:

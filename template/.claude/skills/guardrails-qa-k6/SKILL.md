@@ -7,7 +7,7 @@ version: 1.0.0
 
 # Guardrails QA K6
 
-Gera um script k6 pronto para rodar contra a API real da squad, sem ler `src/` da aplicacao, contexto vem inteiramente de fatos declarados, nunca inferidos do codigo. Escopo `http_performance`, catalogado em `.squad/qa/CATALOGO_GUARDRAILS_QA.yaml` sob o id `k6_load_test`, SPEC-018.
+Gera um script k6 pronto para rodar contra a API real da squad, {{#if_hub}}sem ler o codigo da aplicacao, que no modelo hub vive fora deste repositorio,{{else}}sem ler `src/` da aplicacao,{{/if_hub}} contexto vem inteiramente de fatos declarados, nunca inferidos do codigo. Escopo `http_performance`, catalogado em `.squad/qa/CATALOGO_GUARDRAILS_QA.yaml` sob o id `k6_load_test`, SPEC-018.
 
 ## Contrato de Entrada
 

@@ -25,6 +25,12 @@ TIPOS_PROJETO_VALIDOS = [
 # para TIPO_PROJETO.
 BOARDS_VALIDOS = ["github", "jira", "none"]
 
+# SPEC-038, Fluxo 1. Setima pergunta da Entrevista Classica, decide se o
+# alvo e um hub sem codigo de producao (SPEC-032, SPEC-034) ou uma squad
+# de repositorio unico, caso especial declarado. squad_validator.py
+# (SPEC-040) ja le metadata.topologia com esses dois valores literais.
+TOPOLOGIA_VALIDOS = ["hub", "unico"]
+
 # Chaves do contrato que intake_parser.py e squad_config_validator.py
 # injetam a partir das respostas da entrevista, nunca exigidas dos
 # defaults publicados em contract.json ou no SKILL.md.
@@ -35,4 +41,5 @@ CHAVES_INJETADAS = {
     "{{GITHUB_REPO_SLUG}}",
     "{{TIPO_PROJETO}}",
     "{{BOARD}}",
+    "{{TOPOLOGIA_REPOSITORIO}}",
 }

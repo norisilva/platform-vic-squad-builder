@@ -5,6 +5,84 @@ import shutil
 import argparse
 import re
 
+def _remover_entradas_dominios(conteudo: str, caminhos_a_remover: set) -> str:
+    """Remove do bloco `dominios:` de DOMINIOS.yaml todo item de lista cujo
+    campo `caminho` bate com um dos valores em `caminhos_a_remover`.
+
+    Cada item comeca numa linha `  - caminho: <valor>`, indentacao de dois
+    espacos, e continua enquanto as linhas seguintes forem continuacao do
+    mesmo item, indentacao de quatro espacos ou mais sem comecar novo item
+    de lista. Texto puro, nunca parse e re-dump de YAML, pra nao arriscar
+    reformatar comentario nem espacamento do arquivo real, mesmo cuidado
+    que squad_instantiator.py ja tem em outros lugares deste arquivo.
+    """
+    linhas = conteudo.splitlines(keepends=True)
+    resultado = []
+    i = 0
+    while i < len(linhas):
+        linha = linhas[i]
+        stripped = linha.strip()
+        remove_este = linha.startswith("  - ") and any(
+            stripped == f"- caminho: {caminho}" for caminho in caminhos_a_remover
+        )
+        if remove_este:
+            i += 1
+            while i < len(linhas) and linhas[i].startswith("    ") and not linhas[i].startswith("  - "):
+                i += 1
+            continue
+        resultado.append(linha)
+        i += 1
+    return "".join(resultado)
+
+
+RE_IF_HUB = re.compile(r"\{\{#if_hub\}\}(.*?)(?:\{\{else\}\}(.*?))?\{\{/if_hub\}\}", re.DOTALL)
+
+
+def _resolver_condicionais_hub(conteudo: str, eh_hub: bool) -> str:
+    """SPEC-038, Fluxo 1, correcao de rumo. A squad nasce sempre completa,
+    nenhuma persona nuclear e amputada por topologia, decisao do dono do
+    repositorio. A causa raiz do lockstep quebrado com checar_pontos era
+    prosa de persona prometer incondicionalmente `{{DIR_SRC}}`/`{{DIR_TESTS}}`
+    quando o instanciador ja deixava de criar as duas pastas pra hub.
+    Resolve blocos `{{#if_hub}}texto hub{{else}}texto unico{{/if_hub}}`
+    ANTES da substituicao padrao de variaveis, pra que a prosa final so
+    prometa caminho que vai existir de verdade no alvo. Bloco `{{else}}` e
+    opcional, sem ele o ramo unico vira texto vazio. Nao suporta blocos
+    aninhados, nenhum uso real neste template precisa disso.
+    """
+
+    def _resolver(match: re.Match) -> str:
+        bloco_hub = match.group(1)
+        bloco_else = match.group(2) if match.group(2) is not None else ""
+        return bloco_hub if eh_hub else bloco_else
+
+    return RE_IF_HUB.sub(_resolver, conteudo)
+
+
+def _remover_dominios_de_src_e_tests(target_dir: str, variables: dict) -> None:
+    """SPEC-038, Fluxo 1. Chamada so quando topologia e hub, depois da
+    substituicao de variaveis ja ter acontecido. Sem isso, DOMINIOS.yaml
+    de um hub apontaria pra DIR_SRC e DIR_TESTS que nunca existem no
+    disco, e squad_validator.py, checar_dominios, falharia com "caminho
+    inexistente" pro proprio hub recem instanciado.
+    """
+    caminho_relativo = variables.get("{{PATH_DOMINIOS}}", ".squad/management/DOMINIOS.yaml")
+    dominios_path = os.path.join(target_dir, caminho_relativo)
+    if not os.path.isfile(dominios_path):
+        return
+    caminhos_a_remover = {
+        variables[chave] for chave in ("{{DIR_SRC}}", "{{DIR_TESTS}}") if chave in variables
+    }
+    if not caminhos_a_remover:
+        return
+    with open(dominios_path, "r", encoding="utf-8", newline="") as f:
+        conteudo = f.read()
+    novo_conteudo = _remover_entradas_dominios(conteudo, caminhos_a_remover)
+    if novo_conteudo != conteudo:
+        with open(dominios_path, "w", encoding="utf-8", newline="") as f:
+            f.write(novo_conteudo)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Instancia uma squad agentica a partir do template com variaveis.")
     parser.add_argument("--config", required=True, help="Caminho para o JSON com as variaveis Handlebars.")
@@ -48,6 +126,13 @@ def main():
             if k.startswith("{{DIR_") and not v.endswith("/"):
                 v = v + "/"
             variables[k] = v
+
+    # SPEC-038, Fluxo 1. Precisa estar disponivel antes do loop de
+    # substituicao, pra resolver {{#if_hub}} de cada arquivo antes do
+    # replace padrao de variaveis. Squad de repositorio unico, topologia
+    # "unico" ou ausente por retrocompatibilidade com config anterior a
+    # esta SPEC, cai sempre no ramo else/vazio dos blocos condicionais.
+    eh_hub = variables.get("{{TOPOLOGIA_REPOSITORIO}}") == "hub"
 
     scripts_dir = os.path.dirname(os.path.abspath(__file__))
     template_dir = os.path.abspath(os.path.join(scripts_dir, "..", "template"))
@@ -109,18 +194,23 @@ def main():
         try:
             # Preserva os LF originais usando newline=''
             with open(path, "r", encoding="utf-8", newline='') as f:
-                content = f.read()
+                original_content = f.read()
         except UnicodeDecodeError:
             continue
         except PermissionError:
             erros_permissao.append(path)
             continue
-        
+
+        # Blocos condicionais resolvem ANTES do replace padrao de
+        # variaveis, pra que o ramo escolhido ainda leve {{DIR_...}} cru
+        # pro passo seguinte tratar normalmente.
+        content = _resolver_condicionais_hub(original_content, eh_hub)
+
         new_content = content
         for old_var, new_val in variables.items():
             new_content = new_content.replace(old_var, new_val)
-        
-        if new_content != content or path.endswith(".jsonl"):
+
+        if new_content != original_content or path.endswith(".jsonl"):
             if path.endswith(".jsonl"):
                 # Regra de EOL: arquivos .jsonl sao sempre normalizados para LF puro,
                 # independente do estilo do fonte, pois o ledger_validator rejeita CRLF.
@@ -132,7 +222,7 @@ def main():
                 with open(tmp_path, "w", encoding="utf-8", newline='\n') as f:
                     f.write(new_content)
                 os.replace(tmp_path, path)
-                if new_content != content:
+                if new_content != original_content:
                     count += 1
             except PermissionError:
                 if os.path.exists(tmp_path):
@@ -144,14 +234,27 @@ def main():
         for e in erros_permissao:
             print(f" - {e}", file=sys.stderr)
 
-    # Cria os diretorios customizados apontados no json (evita quebrar validadores)
-    for chave in ["{{DIR_SRC}}", "{{DIR_TESTS}}"]:
-        if chave in variables:
-            dir_path = os.path.join(target_dir, variables[chave])
-            os.makedirs(dir_path, exist_ok=True)
+    # SPEC-038, Fluxo 1. Hub nao tem codigo de producao proprio, ver
+    # SPEC-032 e SPEC-034, entao nao ganha DIR_SRC nem DIR_TESTS. Squad de
+    # repositorio unico, topologia "unico" ou ausente por retrocompatibilidade
+    # com config anterior a esta SPEC, continua criando as duas pastas como
+    # sempre criou. eh_hub ja foi calculado mais acima, antes do loop de
+    # substituicao.
 
-    # Pos check: Procura por tokens orfaos Handlebars
-    regex_orfaos = re.compile(r"\{\{[A-Z_0-9]+\}\}")
+    # Cria os diretorios customizados apontados no json (evita quebrar validadores)
+    if not eh_hub:
+        for chave in ["{{DIR_SRC}}", "{{DIR_TESTS}}"]:
+            if chave in variables:
+                dir_path = os.path.join(target_dir, variables[chave])
+                os.makedirs(dir_path, exist_ok=True)
+    else:
+        _remover_dominios_de_src_e_tests(target_dir, variables)
+
+    # Pos check: Procura por tokens orfaos Handlebars. Inclui os marcadores
+    # de bloco condicional, {{#if_hub}}/{{else}}/{{/if_hub}}, que deveriam
+    # ter sido totalmente resolvidos no loop acima, sobra aqui so indica
+    # bloco malformado ou sem par no template fonte.
+    regex_orfaos = re.compile(r"\{\{[A-Z_0-9]+\}\}|\{\{#if_hub\}\}|\{\{else\}\}|\{\{/if_hub\}\}")
     achados = 0
     arquivos_nao_verificados = []
     for path in arquivos_copiados:

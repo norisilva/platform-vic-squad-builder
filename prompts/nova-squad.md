@@ -18,6 +18,7 @@ github_repo_slug:      # ex acme/loja-virtual
 board:                 # github, jira ou none
 alvo_absoluto:         # caminho absoluto onde a squad sera instalada
 tipo_projeto:          # python_backend, java_backend, typescript_backend, typescript_frontend, go_backend ou outro
+topologia_repositorio: # hub ou unico
 SQUAD_FORM_FIM
 ```
 
@@ -26,3 +27,6 @@ Regras rapidas de preenchimento
 - `alvo_absoluto` precisa ser caminho absoluto, nunca relativo.
 - `tipo_projeto` aceita somente um dos valores literais listados no comentario.
 - `board` com valor `none` significa operar sem board por enquanto.
+- `topologia_repositorio` aceita somente `hub` (varios repositorios de
+  codigo, um hub mais spokes, caminho assumido por padrao) ou `unico`
+  (o sistema inteiro cabe num repositorio so, caso especial declarado).

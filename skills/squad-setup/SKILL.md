@@ -36,7 +36,8 @@ O bloco abaixo e a fonte unica dos valores padrao das chaves estruturais. O `scr
   "{{NOME_DO_PROJETO}}": "Nome Real do Projeto",
   "{{GITHUB_REPO_SLUG}}": "org/repo",
   "{{TIPO_PROJETO}}": "python_backend",
-  "{{BOARD}}": "none"
+  "{{BOARD}}": "none",
+  "{{TOPOLOGIA_REPOSITORIO}}": "unico"
 }
 ```
 

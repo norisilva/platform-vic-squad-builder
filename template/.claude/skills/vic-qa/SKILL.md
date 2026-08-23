@@ -18,10 +18,10 @@ lanca o agente isolado e administra o ledger. A identidade executora vive em
    do merge da Catraca 4. Sem item e sem pedido direto do usuario, nao ha o
    que lancar, reporte e encerre.
 2. Lance o agente agente-vic-qa entregando os itens filtrados e o contexto
-   da entrega. Nao inclua conteudo de `{{DIR_SRC}}` no contexto entregue, a
+   da entrega. Nao inclua conteudo {{#if_hub}}do codigo da aplicacao{{else}}de `{{DIR_SRC}}`{{/if_hub}} no contexto entregue, a
    cegueira do metodo comeca aqui.
 3. Receba o relatorio no formato fixo do agente. Confira a secao Fontes
-   consultadas, qualquer caminho de `{{DIR_SRC}}` reprova a execucao inteira e o
+   consultadas, qualquer caminho {{#if_hub}}de codigo da aplicacao{{else}}de `{{DIR_SRC}}`{{/if_hub}} reprova a execucao inteira e o
    caso e reportado ao usuario. Confira que o report da execucao foi gravado
    em `.squad/qa/report/` conforme o README da pasta, execucao sem report e
    invalida. Valide a linha proposta, campos obrigatorios

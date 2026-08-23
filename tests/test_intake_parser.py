@@ -22,6 +22,7 @@ github_repo_slug: owner/repo
 board: none
 alvo_absoluto: {alvo}
 tipo_projeto: python_backend
+topologia_repositorio: unico
 SQUAD_FORM_FIM
 Texto depois
 """, encoding="utf-8")
@@ -117,6 +118,7 @@ github_repo_slug: owner/repo
 board: none # board escolhido
 alvo_absoluto: {alvo}
 tipo_projeto: python_backend
+topologia_repositorio: unico
 SQUAD_FORM_FIM
 """, encoding="utf-8")
         
@@ -151,6 +153,7 @@ github_repo_slug: owner/repo
 board: none
 alvo_absoluto: {alvo}
 tipo_projeto: python_backend
+topologia_repositorio: unico
 SQUAD_FORM_FIM
 """, encoding="utf-8")
         
@@ -192,6 +195,7 @@ github_repo_slug: owner/repo
 board: none
 alvo_absoluto: {alvo}
 tipo_projeto: python_backend
+topologia_repositorio: unico
 SQUAD_FORM_FIM
 """, encoding="utf-8")
         
@@ -221,6 +225,7 @@ github_repo_slug: owner/repo
 board: none
 alvo_absoluto: {alvo}
 tipo_projeto: python_backend
+topologia_repositorio: unico
 SQUAD_FORM_FIM
 """, encoding="utf-8")
         
@@ -250,6 +255,7 @@ github_repo_slug: owner/repo
 board: none # board escolhido
 alvo_absoluto: {alvo}
 tipo_projeto: python_backend
+topologia_repositorio: unico
 SQUAD_FORM_FIM
 """, encoding="utf-8")
         

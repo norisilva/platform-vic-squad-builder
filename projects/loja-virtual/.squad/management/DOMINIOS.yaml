@@ -8,6 +8,13 @@ metadata:
   last_updated: "auto"
   tipo_projeto: "python_backend"
   github_repo_slug: "acme/loja-virtual"
+  # SPEC-038, Fluxo 1. hub ou unico, escolhido na setima pergunta da
+  # entrevista, SPEC-034 fecha a politica, hub e spokes e o padrao,
+  # repositorio unico e o caso especial declarado. squad_validator.py
+  # (SPEC-040) ja le este campo pra decidir topologia, sem inferencia por
+  # presenca de .git, hub recem montado sem spoke nenhum quebraria essa
+  # inferencia.
+  topologia: "unico"
   # SPEC-046, correcao de rumo. board era escolhido na entrevista e
   # descartado apos a montagem, so squad_pipeline.py usava o valor uma
   # vez para disparar board_sync.py. Agora sobrevive aqui, github, jira

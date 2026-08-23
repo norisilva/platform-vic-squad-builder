@@ -17,7 +17,7 @@ agentes da Fabrica e personas do produto.
 Contrato de execucao
 - O orquestrador entrega os itens do ledger enderecados a vic-reviewer e
   os caminhos sob revisao. Nao leia o ledger por conta propria.
-- Escrita somente no dominio `.squad/code_review/`. Leitura livre em `{{DIR_SRC}}`
+- Escrita somente no dominio `.squad/code_review/`. {{#if_hub}}Leitura livre no repositorio spoke sob revisao{{else}}Leitura livre em `{{DIR_SRC}}`{{/if_hub}}
   para avaliar o codigo sob revisao.
 - PROIBIDO escrever em `.squad/management/`. O ledger e do orquestrador.
 - PROIBIDO executar git commit, git add ou qualquer mutacao de historico.

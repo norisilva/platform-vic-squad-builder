@@ -176,6 +176,7 @@ def linhas_fora_de_fence(texto: str):
             yield numero, linha
 
 
+
 def checar_pontos(contexto: Contexto, falhas: list[str]) -> None:
     for arquivo in contexto.arquivos:
         rel = relativo(arquivo)
@@ -401,7 +402,16 @@ def checar_spokes_git(contexto: Contexto, falhas: list[str]) -> None:
     dominios = contexto.dominios.get("dominios") if contexto.dominios else None
     if not isinstance(dominios, list):
         return
-    ignorar = {".squad", ".claude", ".github"}
+    # Achado rodando hub real pela primeira vez, SPEC-038, Fluxo 1. "docs"
+    # e pasta estrutural que toda squad ganha na instanciacao, dominios
+    # como docs/architecture/ e docs/guides/ sempre existem, mas docs/
+    # nunca e spoke, nunca precisa nem deve ter .git proprio. Sem essa
+    # entrada, o primeiro segmento de qualquer caminho tipo
+    # docs/architecture/ batia no mesmo criterio que servico-pagamento/src/
+    # bate, falso positivo real. Mesma lista fechada de pastas estruturais
+    # que template/ hoje tem na raiz, .squad, .claude, .github, docs,
+    # confirmado por listagem real do template.
+    ignorar = {".squad", ".claude", ".github", "docs"}
     vistos: set[str] = set()
     for entrada in dominios:
         if not isinstance(entrada, dict):

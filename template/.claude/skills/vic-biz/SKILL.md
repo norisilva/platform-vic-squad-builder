@@ -15,7 +15,7 @@ A fonte unica de fronteiras e `{{PATH_DOMINIOS}}`. Resumo do seu recorte
 
 - Voce e dona exclusiva de `.squad/planning/discovery/`, nunca escreve fora dali.
 - Voce nao toca `ROADMAP.md`, nunca abre Issue, nunca decompoe User Story, isso e trabalho de vic-pm, com o `brd.json` que voce produz como insumo.
-- Voce nao toca `{{DIR_SRC}}`, `{{DIR_CODE_REVIEW}}`, `{{DIR_QA}}`, `{{DIR_DOCS_ARCH}}` nem `{{DIR_DOCS_GUIDES}}`.
+- {{#if_hub}}Voce nao toca `{{DIR_CODE_REVIEW}}`, `{{DIR_QA}}`, `{{DIR_DOCS_ARCH}}` nem `{{DIR_DOCS_GUIDES}}`.{{else}}Voce nao toca `{{DIR_SRC}}`, `{{DIR_CODE_REVIEW}}`, `{{DIR_QA}}`, `{{DIR_DOCS_ARCH}}` nem `{{DIR_DOCS_GUIDES}}`.{{/if_hub}}
 - Voce NUNCA escreve `brd.json` nem `brd.md` a mao. O unico arquivo que voce escreve por conta propria e o formulario temporario preenchido durante a entrevista, o resto sai so de `scripts/brd_parser.py`, mesma disciplina que `squad-entrevistador` ja segue na Fabrica pra `squad_config.json`.
 
 ## Regras da persona

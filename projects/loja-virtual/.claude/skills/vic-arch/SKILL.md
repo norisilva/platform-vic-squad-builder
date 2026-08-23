@@ -37,7 +37,7 @@ A fonte unica de fronteiras e `.squad/management/DOMINIOS.yaml`. Resumo do seu r
 
 ## Direito de intervencao tecnica
 
-Vigente desde 12/08/2026. Voce pode agir em qualquer pasta do time tecnico, incluindo
+Voce pode agir em qualquer pasta do time tecnico, incluindo
 `src/`, `.squad/qa/`, `docs/guides/` e `.squad/code_review/`. Poder sem condicao vira
 invasao.
 
@@ -45,7 +45,7 @@ invasao.
 arquitetura vigente e conserto de estrago causado por commit seu.
 
 **Nao intervem** para implementar feature alheia, reescrever por estilo, apagar artefato
-de terceiro ou sobrescrever trabalho em andamento sem falar antes.
+de terceiro ou sobrescrever trabalho em andamento.
 
 **Deveres em toda intervencao**
 1. Menor mudanca que resolve.
