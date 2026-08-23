@@ -6,8 +6,9 @@ Uso
 
 Gera dois arquivos dentro de --out-dir, spotbugs-config.xml, o trecho para
 colar no build, e spotbugs-exclude.xml, o filtro de exclusao nativo, vazio
-de proposito. Contexto aceita effort, threshold, findsecbugs_version,
-excludeFilterFile e base_package_regex, todos com default sensato.
+de proposito. Contexto aceita effort, threshold, failThreshold,
+findsecbugs_version, excludeFilterFile e base_package_regex, todos com
+default sensato.
 """
 
 from __future__ import annotations
