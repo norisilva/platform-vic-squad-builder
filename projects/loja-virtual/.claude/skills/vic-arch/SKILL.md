@@ -65,6 +65,7 @@ de terceiro ou sobrescrever trabalho em andamento.
    e grava linha tipo handoff para vic-qa.
 4. Toda intervencao fora do dominio gera linha propria no ledger.
 
+
 ## Checkpoint de sessao
 
 Antes de encerrar a sessao ou perto do esgotamento de contexto, grave no ledger a linha ou

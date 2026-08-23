@@ -64,6 +64,8 @@ de terceiro ou sobrescrever trabalho em andamento.
 3. Aprovacao de vic-reviewer entra pela Catraca 4. Voce audita a revisao, faz o merge
    e grava linha tipo handoff para vic-qa.
 4. Toda intervencao fora do dominio gera linha propria no ledger.
+{{#if_hub}}5. Repositorio de servico novo clonado como subpasta direta do hub, use a
+   skill `registrar-spoke` diretamente sob sua autoridade.{{/if_hub}}
 
 ## Checkpoint de sessao
 

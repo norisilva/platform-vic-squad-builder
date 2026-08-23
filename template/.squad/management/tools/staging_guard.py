@@ -5,6 +5,15 @@ personas diferentes sem marcador [handoff], [intervencao] ou [estrutural] na
 mensagem. Mecaniza a regra 8.2 da RETROSPECTIVA_DIA_1, que nasceu do incidente
 de git add -A engolindo artefatos de outra persona. A regra e puramente
 estrutural, nenhuma identidade de persona entra em metadata de commit.
+
+SPEC-036. Quando este script e o hook instalado dentro de um spoke, o
+commit-msg do spoke chama este mesmo arquivo fisico do hub por caminho
+relativo, nunca uma copia propria, spoke fica sem configuracao propria
+por design, ver SPEC-032. Toda chamada de git precisa rodar contra o
+diretorio real onde o commit esta acontecendo, nunca contra a
+localizacao fisica deste arquivo, senao um hub que tambem tem .git
+proprio nunca enxergaria o staged de um spoke aninhado, cada .git e
+fronteira propria pro git, sem travessia nem por busca ascendente.
 """
 
 from __future__ import annotations
@@ -13,20 +22,25 @@ import subprocess
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[3]
-ARQUIVO_DOMINIOS = RAIZ / ".squad" / "management" / "DOMINIOS.yaml"
+# Localizacao fisica deste arquivo, sempre tres niveis abaixo da raiz da
+# squad que o hospeda, tools/management/.squad/raiz. Retaguarda de
+# SPEC-004, squad sem .git proprio aninhada dentro de um repositorio
+# maior, onde a raiz de invocacao real fica ACIMA da squad e a subida
+# de arvore de resolver_raiz_squad nunca alcancaria ela.
+RAIZ_SCRIPT = Path(__file__).resolve().parents[3]
+NIVEIS_BUSCA_HUB = 3
 MARCADORES = ("[handoff]", "[intervencao]", "[estrutural]")
 
 Regras = list[tuple[str, frozenset[str]]]
 
 
-def _git(*argumentos: str) -> str:
+def _git(cwd: Path, *argumentos: str) -> str:
     try:
         resultado = subprocess.run(
             ["git", *argumentos],
             capture_output=True,
             text=True,
-            cwd=RAIZ,
+            cwd=cwd,
             check=False,
             timeout=30,
         )
@@ -37,32 +51,61 @@ def _git(*argumentos: str) -> str:
     return resultado.stdout
 
 
-def caminhos_relativos_a_squad(linhas: list[str]) -> list[str]:
-    """Normaliza saida de git pra ficar relativa a raiz da squad, RAIZ.
+def resolver_raiz_squad(inicio: Path, niveis: int = NIVEIS_BUSCA_HUB) -> Path | None:
+    """SPEC-036, Decisao fechada 1. Sobe a arvore a partir de `inicio`, o
+    proprio `inicio` contando como o primeiro candidato, ate achar uma
+    pasta com .squad/management/LEDGER.jsonl, ou devolve None apos
+    `niveis` subidas sem achar. Mesma logica que a skill lancadora usa
+    pra escrever, pensada pra ser reaproveitada dos dois lados, evita
+    cada ponta ter busca com limite proprio."""
+    candidato = inicio.resolve()
+    for _ in range(niveis + 1):
+        if (candidato / ".squad" / "management" / "LEDGER.jsonl").is_file():
+            return candidato
+        pai = candidato.parent
+        if pai == candidato:
+            return None
+        candidato = pai
+    return None
 
-    git diff --cached --name-only sempre devolve caminho relativo ao
-    topo do repositorio git fisico, git rev-parse --show-toplevel,
-    nunca ao cwd da invocacao. Quando a squad e a propria raiz do
-    repositorio, os dois coincidem e nada muda. Quando a squad vive
-    aninhada, por exemplo dentro de um monorepo ou de um ambiente de
-    teste, sem `.git` proprio, o topo fisico fica acima de RAIZ e todo
-    caminho staged vem com um prefixo a mais que nunca bate com os
-    prefixos de DOMINIOS.yaml, SPEC-004.
+
+def caminhos_relativos_a_squad(linhas: list[str], raiz: Path, topo: Path) -> list[str]:
+    """Converte caminho devolvido por git diff --cached --name-only,
+    relativo ao toplevel do repositorio que disparou o commit, para
+    caminho relativo a raiz, onde DOMINIOS.yaml de fato mora.
+
+    Duas direcoes possiveis, nunca as duas ao mesmo tempo. Squad
+    aninhada sem .git proprio dentro de um repositorio maior, SPEC-004,
+    toplevel fica ACIMA de raiz, o prefixo a mais precisa ser removido.
+    Spoke com .git proprio aninhado dentro do hub, SPEC-036, toplevel
+    fica ABAIXO de raiz, falta o prefixo do proprio spoke, precisa ser
+    somado. As duas terminam no mesmo formato final, relativo a raiz.
     """
-    topo_bruto = _git("rev-parse", "--show-toplevel").strip()
-    topo = Path(topo_bruto) if topo_bruto else RAIZ
-    try:
-        offset = RAIZ.resolve().relative_to(topo.resolve())
-    except ValueError:
-        offset = Path(".")
-    prefixo = "" if str(offset) == "." else str(offset).replace("\\", "/") + "/"
+    raiz_resolvida = raiz.resolve()
+    topo_resolvido = topo.resolve()
 
+    if topo_resolvido == raiz_resolvida:
+        return [linha.replace("\\", "/") for linha in linhas]
+
+    try:
+        offset_a_somar = topo_resolvido.relative_to(raiz_resolvida)
+    except ValueError:
+        offset_a_somar = None
+    if offset_a_somar is not None:
+        prefixo = offset_a_somar.as_posix() + "/"
+        return [prefixo + linha.replace("\\", "/") for linha in linhas]
+
+    try:
+        offset_a_remover = raiz_resolvida.relative_to(topo_resolvido)
+    except ValueError:
+        # Arvores sem relacao de ancestralidade entre si, nunca visto na
+        # pratica, devolve sem normalizar em vez de inventar prefixo.
+        return [linha.replace("\\", "/") for linha in linhas]
+    prefixo = offset_a_remover.as_posix() + "/"
     resultado: list[str] = []
     for linha in linhas:
         linha_norm = linha.replace("\\", "/")
-        if not prefixo:
-            resultado.append(linha_norm)
-        elif linha_norm.startswith(prefixo):
+        if linha_norm.startswith(prefixo):
             resultado.append(linha_norm[len(prefixo):])
         # Caminho staged fora da arvore desta squad, outro projeto do
         # mesmo monorepo, fica fora do mapa de dominios desta squad,
@@ -70,18 +113,18 @@ def caminhos_relativos_a_squad(linhas: list[str]) -> list[str]:
     return resultado
 
 
-def em_merge() -> bool:
-    caminho = _git("rev-parse", "--git-path", "MERGE_HEAD").strip()
+def em_merge(raiz_invocacao: Path) -> bool:
+    caminho = _git(raiz_invocacao, "rev-parse", "--git-path", "MERGE_HEAD").strip()
     if not caminho:
         return False
     candidato = Path(caminho)
     if not candidato.is_absolute():
-        candidato = RAIZ / caminho
+        candidato = raiz_invocacao / caminho
     return candidato.exists()
 
 
-def carregar_regras() -> tuple[Regras | None, str | None]:
-    """Carrega DOMINIOS.yaml com diagnostico em vez de traceback.
+def carregar_regras(raiz: Path) -> tuple[Regras | None, str | None]:
+    """Carrega DOMINIOS.yaml de `raiz` com diagnostico em vez de traceback.
 
     Duplica o prefixo de leitura que dominios_loader.py tambem oferece
     a squad_validator.py e ledger_validator.py, de proposito, nunca
@@ -89,14 +132,15 @@ def carregar_regras() -> tuple[Regras | None, str | None]:
     copiavel como arquivo unico, squad aninhada sem instanciacao
     completa e um cenario real, ver tests/test_staging_guard.py.
     """
-    if not ARQUIVO_DOMINIOS.is_file():
+    arquivo_dominios = raiz / ".squad" / "management" / "DOMINIOS.yaml"
+    if not arquivo_dominios.is_file():
         return None, "mapa de dominios ausente em .squad/management/DOMINIOS.yaml"
     try:
         import yaml
     except ImportError:
         return None, "pyyaml ausente, instale requirements-dev.txt"
     try:
-        dados = yaml.safe_load(ARQUIVO_DOMINIOS.read_text(encoding="utf-8"))
+        dados = yaml.safe_load(arquivo_dominios.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError) as erro:
         return None, f"DOMINIOS.yaml ilegivel, {erro}"
     except yaml.YAMLError as erro:
@@ -131,12 +175,12 @@ def donos_do_caminho(caminho: str, regras: Regras) -> frozenset[str]:
     return frozenset()
 
 
-def ler_mensagem(argumentos: list[str]) -> str:
+def ler_mensagem(argumentos: list[str], raiz_invocacao: Path) -> str:
     if not argumentos:
         return ""
     arquivo = Path(argumentos[0])
     if not arquivo.is_absolute():
-        arquivo = RAIZ / argumentos[0]
+        arquivo = raiz_invocacao / argumentos[0]
     if not arquivo.is_file():
         return ""
     return arquivo.read_text(encoding="utf-8", errors="replace").lower()
@@ -150,12 +194,45 @@ def main(argv: list[str] | None = None) -> int:
     reconfigurar = getattr(sys.stdout, "reconfigure", None)
     if reconfigurar is not None:
         reconfigurar(errors="replace")
-    brutos = [linha for linha in _git("diff", "--cached", "--name-only").splitlines() if linha.strip()]
-    staged = caminhos_relativos_a_squad(brutos)
+
+    # SPEC-036. git normaliza o cwd do processo pro toplevel do
+    # repositorio que disparou o commit antes de invocar qualquer hook,
+    # confirmado por teste real na propria SPEC, nunca pela pasta onde
+    # este arquivo fisicamente mora.
+    raiz_invocacao = Path.cwd()
+
+    topo_bruto = _git(raiz_invocacao, "rev-parse", "--show-toplevel").strip()
+    topo = Path(topo_bruto) if topo_bruto else raiz_invocacao
+
+    raiz = resolver_raiz_squad(raiz_invocacao)
+    if raiz is None and (RAIZ_SCRIPT / ".squad" / "management" / "DOMINIOS.yaml").is_file():
+        # Retaguarda do comportamento anterior a SPEC-036, squad sem
+        # .git proprio aninhada num repositorio maior, LEDGER.jsonl nunca
+        # aparece acima do cwd real porque a squad fica abaixo dele, so
+        # a posicao fisica deste arquivo aponta pra raiz certa nesse
+        # caso, SPEC-004.
+        raiz = RAIZ_SCRIPT
+    if raiz is None:
+        print(
+            "[FALHA] guarda de staging nao achou o hub, subiu "
+            f"{NIVEIS_BUSCA_HUB} pastas a partir de {raiz_invocacao} "
+            "procurando .squad/management/LEDGER.jsonl e nao achou. "
+            "Confirme que este commit esta sendo feito dentro de um "
+            "spoke registrado corretamente, ou que o hub nao foi movido "
+            "ou renomeado depois do registro."
+        )
+        return 1
+
+    brutos = [
+        linha
+        for linha in _git(raiz_invocacao, "diff", "--cached", "--name-only").splitlines()
+        if linha.strip()
+    ]
+    staged = caminhos_relativos_a_squad(brutos, raiz, topo)
     if not staged:
         return 0
 
-    regras, erro = carregar_regras()
+    regras, erro = carregar_regras(raiz)
     if regras is None:
         print(f"[FALHA] guarda de staging sem mapa de dominios, {erro}")
         return 1
@@ -170,10 +247,10 @@ def main(argv: list[str] | None = None) -> int:
     if intersecao:
         return 0
 
-    mensagem = ler_mensagem(argumentos)
+    mensagem = ler_mensagem(argumentos, raiz_invocacao)
     if any(marcador in mensagem for marcador in MARCADORES):
         return 0
-    if em_merge():
+    if em_merge(raiz_invocacao):
         return 0
 
     sem_dono = por_dominio.get(frozenset(), [])

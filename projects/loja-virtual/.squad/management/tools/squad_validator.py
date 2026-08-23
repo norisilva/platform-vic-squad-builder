@@ -52,6 +52,7 @@ DIRETORIO_AGENTES = ".claude/agents"
 SKILLS_DE_FERRAMENTA = {
     "github-issue-sync",
     "guardrails-setup",
+    "registrar-spoke",
     "guardrails-backend-construtor",
     "guardrails-backend-archunit-java",
     "guardrails-backend-archunit-springboot",
