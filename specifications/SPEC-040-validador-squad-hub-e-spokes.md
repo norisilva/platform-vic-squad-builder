@@ -10,7 +10,7 @@ arquivos_afetados:
   - template/.squad/management/tools/squad_validator.py (a estender, plano fechado, implementacao nao autorizada por esta SPEC)
   - projects/loja-virtual/.squad/management/tools/squad_validator.py (segunda copia fonte, muda junto com a copia de template, ver Blindagem)
   - template/.squad/management/README.md (tabela nova documentando as checagens de squad_validator.py, Fase 3)
-  - template/.squad/management/DOMINIOS.yaml (campo novo metadata.topologia, exemplo de hub, quando fechado)
+  - template/.squad/management/DOMINIOS.yaml (nao editado de proposito, ver correcao de rumo desta linha no fim do arquivo)
   - tests/test_squad_validator_topologia.py (arquivo novo proposto, Fase 1, quando fechado)
   - tests/test_squad_validator_hub_checks.py (arquivo novo proposto, Fase 2, quando fechado)
 ---
@@ -710,3 +710,20 @@ de trabalho, `squad_validator.py` linha 23. Corrigido acima, o comando
 aponta direto pra `projects/loja-virtual/.squad/management/tools/squad_validator.py`,
 sem mudanca de diretorio de trabalho nenhuma, mesmo padrao que os quatro
 chamadores reais listados na Blindagem ja usam.
+
+## Correcao de rumo, arquivos_afetados citava edicao que nunca aconteceu
+
+Achada em revisao de fechamento, 2026-08-23. O frontmatter listava
+`template/.squad/management/DOMINIOS.yaml (campo novo metadata.topologia,
+exemplo de hub, quando fechado)` desde a versao de desenho, antes da
+autorizacao de implementar. As tres fases realmente implementadas nunca
+tocaram o `DOMINIOS.yaml` real do template, confirmado agora, `grep -n
+topologia template/.squad/management/DOMINIOS.yaml` nao acha nada. O
+bloco YAML com `topologia: "hub"` que aparece na secao "Decisoes
+fechadas" acima sempre foi ilustrativo, dentro da prosa deste proprio
+arquivo, nunca uma instrucao pra editar o template real. Adicionar esse
+campo ao `DOMINIOS.yaml` base seria, alias, incoerente com a propria
+Blindagem desta SPEC, squad de repositorio unico precisa continuar sem
+o campo, ausencia vira `unico` por default silencioso, retrocompatibilidade
+por construcao. Corrigido, linha do frontmatter agora diz explicitamente
+que o arquivo nao foi editado, de proposito.
