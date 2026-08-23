@@ -80,3 +80,138 @@ Nao especificar nada disso agora. Proximo passo, quando o dono do
 repositorio pedir pra tocar este item, discovery de verdade, mesmo
 processo que abriu a Fase 6, causa raiz real por tras do pedido antes
 de desenhar solucao.
+
+## Item 2, agente de organizacao continua da squad instanciada, historico em camadas por dominio
+
+Capturado em 2026-08-23. Ideia crua do dono do repositorio, ainda
+precisa de refinamento antes de virar SPEC. Nasceu de
+`scripts/arquivar_documento.py`, script determinístico escrito nesta
+mesma sessao pra mover documento da raiz deste proprio repositorio e
+varrer toda referencia real, generalizada aqui pra virar agente da
+squad agentica, cuidando da squad instanciada e dos projetos que ela
+gera, nao mais so deste repositorio.
+
+Causa raiz declarada pelo dono do repositorio, manter o diretorio da
+squad e dos projetos dela organizado e essencial pra nao cometer erro
+nem gastar token demais, artefato acumulado sem organizacao vira ruido
+que qualquer persona ou sessao de IA precisa varrer toda vez que le uma
+pasta de dominio.
+
+Quatro pontos do pedido, numerados como o dono do repositorio trouxe.
+
+1. **90% deterministico.** Maior parte do trabalho e mecanico, mover
+   arquivo, varrer referencia, decidir corte por data ou por sinal
+   estrutural, nao julgamento de conteudo.
+2. **Historico em camadas por dominio, "glacier".** Cada subpasta de
+   dominio, conforme `DOMINIOS.yaml`, ganha duas pastas de historico
+   dentro dela, uma pra historico recente, outra pra historico
+   profundo. A raiz de cada dominio guarda so o que o dono, agente ou
+   skill precisa pro ciclo de trabalho atual, sprint se a squad
+   trabalhar assim.
+3. **Acionamento automatico a cada feature concluida.** A parte nao
+   deterministica do agente entra aqui, cruzar o sinal deterministico
+   de card fechado no board com status fechado no ledger, mais analise
+   do `ROADMAP.md`, pra distinguir feature de verdade fechada por
+   vic-pm de uma atividade qualquer sendo fechada.
+
+### Referencias reais ja existentes, pra nao redescobrir na hora do discovery
+
+- `scripts/arquivar_documento.py`, nucleo deterministico candidato.
+  Hoje move um arquivo por vez sob comando explicito, dry-run por
+  padrao, varre toda referencia real no repositorio, ignora por
+  default `ECOSYSTEM_LEDGER.md`, `LEDGER.jsonl` e `evals/results/`. A
+  ideia pede o mesmo mecanismo rodando em lote, por dominio inteiro,
+  disparado automaticamente, nao so sob pedido explicito.
+- `template/.squad/management/tools/ledger_expurgo.py`, precedente real
+  de "glacier" que ja existe no proprio produto, move linha
+  fechada/obsoleta de `LEDGER.jsonl` pra `LEDGER_ARQUIVO.jsonl` por
+  data de corte, `--simular` sem escrever nada, valida o ledger antes e
+  depois, desfaz a operacao inteira se a escrita falhar no meio ou o
+  resultado nao validar. Mesmo espirito de historico recente versus
+  profundo que o item 2 pede, hoje existe so pro ledger, nunca pras
+  pastas de dominio.
+- `template/.squad/management/DOMINIOS.yaml`, fonte real das subpastas
+  de dominio que a ideia quer organizar, quinze entradas hoje, `src/`,
+  `tests/`, `.squad/planning/discovery/`, `.squad/planning/`,
+  `.squad/management/`, `.squad/code_review/`, `.squad/qa/`,
+  `.squad/integration/`, `docs/architecture/`, `docs/features/`,
+  `docs/guides/`, `.squad/management/general-rules/`,
+  `.claude/skills/`, `.claude/agents/`, `.github/`, cada uma com dono e
+  algumas com codonos.
+- Pastas reais que ja acumulam um artefato por ciclo de trabalho, boas
+  candidatas a ganhar tier de historico primeiro,
+  `.squad/planning/discovery/` (um documento BRD por feature, vic-biz),
+  `.squad/code_review/report/` e `.squad/qa/report/` (relatorio por
+  rodada), `docs/features/` (um documento por feature). `src/` e
+  `tests/` provavelmente nunca migram pra historico, codigo vivo fica
+  no working tree, nao e documento descartavel.
+- `template/ROADMAP.md` ja tem hierarquia real, Epico maior que Feature
+  maior que Issue de implementacao, secao "Ciclo Obrigatorio por
+  Feature" com seis estagios nomeados, Discovery, SDD/SDA, Gherkin,
+  Implementacao, Testes, Revisao. Nao tem nenhum marcador de status
+  "fechado" por linha de Feature hoje, e prosa livre, `**Feature**:
+  [[NOME]] -- [[RESUMO]]`, sem checkbox nem campo de status.
+- `template/.squad/management/tools/ledger_validator.py`,
+  `TIPOS_VALIDOS` = `handoff`, `intervencao`, `barragem`, `decisao`,
+  `checkpoint`. Nenhum tipo `feature_fechada` ou equivalente existe
+  hoje, confirma que fechamento de feature nao e evento deterministico
+  unico no ledger atual, precisa mesmo cruzar sinal de fora, como o
+  dono do repositorio ja intuiu no ponto 3.
+- `template/.squad/management/tools/board_sync.py`, confirmado lendo o
+  arquivo inteiro, so sabe criar issue, nunca le status de volta do
+  board. Github e Jira sao os dois providers reais hoje, nenhum dos
+  dois tem leitura de status implementada, esse agente pediria
+  capacidade nova de leitura, nao so escrita, ganho de escopo real
+  sobre o que existe.
+- `vic-pm/SKILL.md`, regra real ja existente, "O Done definitivo e seu.
+  So feche apos linha de vic-qa aprovando a validacao", e "Exclusividade
+  Kanban", board continuo, nao sprint fixo por calendario, relevante
+  pro ponto 2, "sprint se a squad trabalhar assim" precisa confirmar
+  que Kanban continuo tambem tem nocao de "ciclo atual" pra decidir o
+  que fica na raiz do dominio.
+
+### Perguntas em aberto, nenhuma decidida ainda
+
+- Convencao de nome e local das duas pastas de historico dentro de
+  cada dominio, e qual sinal decide a transicao de recente pra
+  profundo, tempo corrido, numero de ciclos fechados, ou tamanho
+  acumulado.
+- Qual "ciclo de trabalho atual" native pra squad que roda Kanban
+  continuo sem sprint fixo, `vic-pm/SKILL.md` ja deixa isso explicito
+  hoje, o agente precisa de definicao propria de ciclo ou herda algo
+  que ja existe.
+- Fechamento de feature vira tipo novo em `LEDGER.jsonl`, mudanca de
+  schema, `TIPOS_VALIDOS` cresce, ou fica so inferencia por cruzamento
+  de sinais existentes sem tocar o schema do ledger.
+- `board_sync.py` precisa ganhar leitura de status pra valer, dos dois
+  providers reais, Github da pra checar via `gh issue view --json
+  state`, comando real a verificar contra `gh` de verdade antes de
+  assumir. Jira, por desenho deste produto, nunca fala direto com a
+  API, token nunca entra na sessao de IA, leitura de status Jira
+  provavelmente exige o mesmo padrao indireto que `jira_sync.sh` ja
+  usa pra escrita, humano confirma.
+- Este agente roda dentro da squad ja instanciada, Produto, como
+  vic-pm ou vic-arch, ou e ferramenta da Fabrica tipo `squad-cards`?
+  Mesma tensao de doutrina Fabrica versus Produto que SPEC-038 e
+  SPEC-043 ja registraram pro tema hub-e-spokes, se aplica aqui de
+  novo, quem tem autoridade de mover arquivo de dominio de outra
+  persona sem pedir.
+- `scripts/arquivar_documento.py` continua vivendo em `scripts/`,
+  Fabrica, e so roda contra este proprio repositorio hoje. Portar a
+  logica pra dentro de `template/.squad/management/tools/` pra rodar
+  de dentro de squad ja instanciada e mudanca de escopo real, precisa
+  decisao explicita antes.
+- Relacao com o Item 1 deste mesmo radar, painel de controle do
+  instalador. Os dois pedem visibilidade e organizacao continua da
+  squad depois de instanciada, podem ser a mesma frente enxergando o
+  mesmo estado, ou duas frentes legitimas com responsabilidade
+  diferente, organizar arquivo versus mostrar indicador. Decidir antes
+  de desenhar os dois em paralelo sem perceber a sobreposicao.
+- Relacao com a squad hub e spokes da Fase 6, se ela fechar primeiro,
+  este agente precisa enxergar dominio dentro de N repositorios spoke,
+  nao so um repositorio unico, muda a superficie inteira do problema.
+
+Nao especificar nada disso agora. Proximo passo, quando o dono do
+repositorio pedir pra tocar este item, discovery de verdade, causa
+raiz real por tras de cada pergunta em aberto antes de desenhar
+solucao.
