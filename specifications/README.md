@@ -103,11 +103,9 @@ implementacao real ja feita e verde, status `corrigido`,
 `squad_validator.py` ganhou deteccao de topologia e tres checagens
 novas de spoke, `pytest tests/test_squad_validator_topologia.py
 tests/test_squad_validator_hub_checks.py -q` com 16 testes, toda verde.
-Numero da suite completa deliberadamente nao citado aqui, uma sessao
-paralela esta editando o mesmo diretorio de trabalho ao mesmo tempo,
-ver `DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md` na raiz do
-repositorio, entao o total de `pytest tests/ -q` neste momento reflete
-trabalho de duas sessoes misturado, nao so esta SPEC.
+Numero da suite completa nao citado aqui de proposito, pertence ao
+saneamento geral do repositorio, nao a esta SPEC especificamente, ver
+paragrafo de saneamento no fim deste arquivo.
 
 Esta fase ja passou por multiplas rodadas de revisao ceptica, interna e
 por sessoes de IA sem acesso a conversa nenhuma, so aos arquivos em
@@ -211,6 +209,6 @@ template e codigo real das 21 skills e agentes originalmente listadas
 esta completo com o fechamento desta fase, as tres fases mais a Tarefa
 Adicional de `projects/loja-virtual`. `pytest tests/ -q`, 252 testes,
 toda verde. Narrativa completa em
-[DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](../DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md),
+[DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](historico/DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md),
 na raiz do repositorio, revisao ceptica independente em
-[REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](../REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md).
+[REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](historico/REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md).
