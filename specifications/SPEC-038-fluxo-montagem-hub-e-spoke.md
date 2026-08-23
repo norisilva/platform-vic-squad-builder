@@ -17,7 +17,7 @@ arquivos_afetados:
   - prompts/nova-squad.md (campo novo no formulario, feito)
   - template/.squad/management/DOMINIOS.yaml (metadata.topologia, feito)
   - template/.squad/management/tools/squad_validator.py (checar_pontos permanece cego a topologia por decisao do dono do repositorio, fix legitimo de docs/ em checar_spokes_git mantido, feito)
-  - Doze pontos de prosa em oito arquivos de persona e skill de ferramenta, envolvidos em {{#if_hub}}, nunca amputados, ver secao de correcao de rumo pra lista completa, feito
+  - Dezoito pontos de prosa em doze arquivos de persona e skill de ferramenta, envolvidos em {{#if_hub}}, nunca amputados, ver secao de correcao de rumo pra lista completa, feito
   - fixtures/loja-virtual/squad_config.source.json e projects/loja-virtual/ (regenerado, SPEC-045, feito)
   - skills/squad-setup/SKILL.md (dicionario de defaults sincronizado com contract.json, feito)
   - Fluxo 2, ainda nao implementado, itens abaixo continuam como estavam
@@ -85,7 +85,7 @@ passou a vigiar tambem marcador de bloco condicional sobrando, malformado
 ou sem par no template fonte estoura a instanciacao em vez de vazar em
 silencio.
 
-Doze pontos de prosa em oito arquivos, achados rodando uma instanciacao
+Dezoito pontos de prosa em doze arquivos, achados rodando uma instanciacao
 real de hub maximo contra `squad_validator.py`, nao por inspecao visual,
 ganharam o bloco condicional, ramo `else` sempre com o texto original
 byte a byte, conferido por instanciacao real de squad `unico` em

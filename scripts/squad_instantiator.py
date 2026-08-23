@@ -37,6 +37,76 @@ def _remover_entradas_dominios(conteudo: str, caminhos_a_remover: set) -> str:
 
 RE_IF_HUB = re.compile(r"\{\{#if_hub\}\}(.*?)(?:\{\{else\}\}(.*?))?\{\{/if_hub\}\}", re.DOTALL)
 
+MARCADOR_ABERTURA = "{{#if_hub}}"
+MARCADOR_ELSE = "{{else}}"
+MARCADOR_FECHAMENTO = "{{/if_hub}}"
+RE_MARCADOR_IF_HUB = re.compile(
+    "|".join(re.escape(m) for m in (MARCADOR_ABERTURA, MARCADOR_ELSE, MARCADOR_FECHAMENTO))
+)
+
+
+def _validar_marcadores_if_hub(conteudo: str, identificador: str) -> None:
+    """Achado real em revisao, RE_IF_HUB sozinha nao prova balanceamento.
+    Ela e uma unica regex DOTALL nao gulosa, casando da abertura ate o
+    PROXIMO `{{/if_hub}}` que aparecer no arquivo. Se um bloco perde o
+    proprio fechamento por erro de edicao, a regex nao erra, ela caca o
+    fechamento de um SEGUNDO bloco mais abaixo e funde os dois num
+    casamento so, apagando em silencio o paragrafo do bloco 1 inteiro mais
+    o texto entre os dois blocos, sem nenhum token orfao sobrando pro
+    checador do fim da instanciacao pegar. Exposicao real, nao teorica,
+    varios arquivos do template ja tem mais de um bloco `{{#if_hub}}`
+    independente hoje.
+
+    Maquina de estado sequencial, roda ANTES de qualquer resolucao de
+    bloco ou substituicao de variavel. Varre os tres marcadores na ordem
+    em que aparecem no texto e exige abertura, no maximo um `{{else}}`,
+    fechamento, antes do proximo `{{#if_hub}}` poder abrir. Sem suporte a
+    aninhamento, nenhum uso real neste template precisa disso. Qualquer
+    violacao de ordem, abertura duplicada sem fechamento previo, `{{else}}`
+    ou `{{/if_hub}}` sem abertura pendente, ou bloco pendente no fim do
+    arquivo, estoura ValueError citando o identificador do arquivo e a
+    linha, antes de deixar a regex de resolucao rodar.
+    """
+    aberto_na_linha = None
+    teve_else = False
+    for match in RE_MARCADOR_IF_HUB.finditer(conteudo):
+        marcador = match.group(0)
+        linha = conteudo.count("\n", 0, match.start()) + 1
+        if marcador == MARCADOR_ABERTURA:
+            if aberto_na_linha is not None:
+                raise ValueError(
+                    f"{identificador}:{linha} {MARCADOR_ABERTURA} abre um bloco novo antes do "
+                    f"bloco aberto na linha {aberto_na_linha} fechar. Aninhamento de bloco "
+                    "condicional nao e suportado."
+                )
+            aberto_na_linha = linha
+            teve_else = False
+        elif marcador == MARCADOR_ELSE:
+            if aberto_na_linha is None:
+                raise ValueError(
+                    f"{identificador}:{linha} {MARCADOR_ELSE} sem {MARCADOR_ABERTURA} "
+                    "correspondente aberto antes dele."
+                )
+            if teve_else:
+                raise ValueError(
+                    f"{identificador}:{linha} segundo {MARCADOR_ELSE} no mesmo bloco, bloco "
+                    f"aberto na linha {aberto_na_linha} aceita no maximo um."
+                )
+            teve_else = True
+        elif marcador == MARCADOR_FECHAMENTO:
+            if aberto_na_linha is None:
+                raise ValueError(
+                    f"{identificador}:{linha} {MARCADOR_FECHAMENTO} sem {MARCADOR_ABERTURA} "
+                    "correspondente aberto antes dele."
+                )
+            aberto_na_linha = None
+            teve_else = False
+    if aberto_na_linha is not None:
+        raise ValueError(
+            f"{identificador}:{aberto_na_linha} bloco {MARCADOR_ABERTURA} nunca fechado com "
+            f"{MARCADOR_FECHAMENTO} ate o fim do arquivo."
+        )
+
 
 def _resolver_condicionais_hub(conteudo: str, eh_hub: bool) -> str:
     """SPEC-038, Fluxo 1, correcao de rumo. A squad nasce sempre completa,
@@ -49,6 +119,11 @@ def _resolver_condicionais_hub(conteudo: str, eh_hub: bool) -> str:
     prometa caminho que vai existir de verdade no alvo. Bloco `{{else}}` e
     opcional, sem ele o ramo unico vira texto vazio. Nao suporta blocos
     aninhados, nenhum uso real neste template precisa disso.
+
+    Chame `_validar_marcadores_if_hub` antes desta funcao. Esta funcao
+    sozinha nao prova balanceamento, ver o achado documentado la, ela so
+    resolve o que a regex conseguir casar, correto quando os marcadores ja
+    foram validados par a par, silenciosamente errado quando nao foram.
     """
 
     def _resolver(match: re.Match) -> str:
@@ -129,9 +204,12 @@ def main():
 
     # SPEC-038, Fluxo 1. Precisa estar disponivel antes do loop de
     # substituicao, pra resolver {{#if_hub}} de cada arquivo antes do
-    # replace padrao de variaveis. Squad de repositorio unico, topologia
-    # "unico" ou ausente por retrocompatibilidade com config anterior a
-    # esta SPEC, cai sempre no ramo else/vazio dos blocos condicionais.
+    # replace padrao de variaveis. {{TOPOLOGIA_REPOSITORIO}} esta em
+    # required_vars de contract.json, o check de missing acima ja aborta
+    # antes desta linha se a chave nao vier no config, entao o valor aqui
+    # so pode ser "hub" ou "unico", nunca ausente de verdade. Qualquer
+    # valor que nao seja "hub" cai no ramo else/vazio dos blocos
+    # condicionais.
     eh_hub = variables.get("{{TOPOLOGIA_REPOSITORIO}}") == "hub"
 
     scripts_dir = os.path.dirname(os.path.abspath(__file__))
@@ -201,6 +279,16 @@ def main():
             erros_permissao.append(path)
             continue
 
+        # Pre-passada de validacao estrutural, ANTES de qualquer resolucao
+        # de bloco ou substituicao de variavel. Ver _validar_marcadores_if_hub
+        # pro achado real que motiva rodar isso separado da propria regex
+        # de resolucao.
+        try:
+            _validar_marcadores_if_hub(original_content, os.path.relpath(path, target_dir))
+        except ValueError as e:
+            print(f"\nErro: bloco condicional malformado. {e}", file=sys.stderr)
+            sys.exit(1)
+
         # Blocos condicionais resolvem ANTES do replace padrao de
         # variaveis, pra que o ramo escolhido ainda leve {{DIR_...}} cru
         # pro passo seguinte tratar normalmente.
@@ -236,10 +324,8 @@ def main():
 
     # SPEC-038, Fluxo 1. Hub nao tem codigo de producao proprio, ver
     # SPEC-032 e SPEC-034, entao nao ganha DIR_SRC nem DIR_TESTS. Squad de
-    # repositorio unico, topologia "unico" ou ausente por retrocompatibilidade
-    # com config anterior a esta SPEC, continua criando as duas pastas como
-    # sempre criou. eh_hub ja foi calculado mais acima, antes do loop de
-    # substituicao.
+    # topologia "unico" continua criando as duas pastas como sempre criou.
+    # eh_hub ja foi calculado mais acima, antes do loop de substituicao.
 
     # Cria os diretorios customizados apontados no json (evita quebrar validadores)
     if not eh_hub:
