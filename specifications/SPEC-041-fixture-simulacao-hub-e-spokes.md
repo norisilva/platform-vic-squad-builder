@@ -6,8 +6,11 @@ status: planejado
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:
-  - specifications/SPEC-041-fixture-simulacao-hub-e-spokes.md (este arquivo)
-  - fixtures/hub-simulado/ (novo, quando fechado, mesmo espirito de fixtures/squad-saudavel/)
+  - specifications/SPEC-041-fixture-simulacao-hub-e-spokes.md (este arquivo, Decisao fechada 3 registrada nesta rodada, mais correcao de rumo no nome do segundo spoke)
+  - fixtures/hub-simulado/squad_config.source.json (novo, config fonte pro gerador, ver Decisao fechada 3)
+  - scripts/gerar_fixture_hub_simulado.py (novo, script fino orquestrador, ver Decisao fechada 3)
+  - fixtures/hub-simulado/ (novo, esqueleto do hub mais tres spokes locais, gerado por scripts/gerar_fixture_hub_simulado.py, autorizado nesta rodada, ver Limites)
+  - tests/test_hub_simulado_atualizado.py (novo, guarda de desvio permanente do esqueleto do hub, mesmo padrao de tests/test_loja_virtual_atualizada.py)
 ---
 
 ## Objetivo
@@ -127,7 +130,7 @@ SPEC ja cogitava, `dois bastam pra provar o mecanismo`, mas o terceiro
 tem motivo tecnico real, nao e numero redondo escolhido a esmo.
 
 - `servico-pagamento`, spoke simples, prova o caso comum.
-- `servico-novo-pagamento`, escolhido de proposito porque e superstring
+- `servico-pagamento-novo`, escolhido de proposito porque e superstring
   de `servico-pagamento`, exercitando de ponta a ponta, contra fixture
   real, o bug de substring que a Oitava rodada desta fase ja achou e
   corrigiu em `checar_spokes_gitignore`, `spoke in linha` comparando
@@ -141,6 +144,23 @@ tem motivo tecnico real, nao e numero redondo escolhido a esmo.
   que [SPEC-039](SPEC-039-board-multi-repositorio-github-jira.md) ja
   precisa e ja documentou com exemplo proprio.
 
+Correcao de rumo, achada nesta rodada de execucao, antes de qualquer
+arquivo ser gerado. O nome originalmente registrado pro segundo spoke
+era `servico-novo-pagamento`, `novo` como infixo entre o prefixo
+`servico-` e o sufixo `pagamento`. Conferido contra o proprio interpretador
+de string, `servico-pagamento` nao e substring de `servico-novo-pagamento`,
+o infixo quebra a contiguidade, entao esse par nunca exerceria o bug de
+substring solta que a Oitava rodada corrigiu, mesmo revertendo a correcao
+de proposito. O teste unitario real que prova o bug,
+`test_gitignore_nao_aceita_substring_de_outro_spoke_como_entrada` em
+`tests/test_squad_validator_hub_checks.py`, usa os nomes curtos
+`pagamento` e `novo-pagamento`, sem prefixo, onde a contiguidade existe
+de verdade. Com `servico-` aplicado igualmente aos dois spokes, a unica
+forma de preservar a relacao de superstring e colocar `novo` como sufixo
+em vez de infixo, `servico-pagamento-novo`, onde `servico-pagamento` volta
+a ser substring literal contigua. Nome corrigido acima, decisao continua
+fechada com a mesma motivacao tecnica, agora matematicamente valida.
+
 Teste de escala real, dezenas de spokes, fica fora do escopo deste
 fixture, sem motivo tecnico pra simular agora algo que ninguem vai testar
 manualmente, dezenas de janelas de VS Code nao e o teste que "abrir contra
@@ -148,6 +168,47 @@ os dois clientes de IDE" precisa. Se um teste de escala real vier a ser
 necessario, fixture separado e maior, gerado por script em vez de
 registrado manualmente aqui, decisao pra quando essa necessidade for
 real, nao especulada agora.
+
+## Decisao fechada 3, geracao reproduzivel via script fino, padrao SPEC-045
+
+Fechado nesta rodada de execucao, aprovado pelo usuario. Mesmo padrao que
+[SPEC-045](SPEC-045-loja-virtual-artefato-regenerado.md) ja fechou pra
+`projects/loja-virtual`, fixture nunca editada a mao, sempre regenerada a
+partir de config fonte versionado contra o `template/` atual. Motivo do
+precedente pesar aqui, o incidente real que motivou SPEC-045, fixture
+apagada sem regeneracao automatica, e o mesmo risco estrutural que uma
+fixture `hub-simulado` construida a mao correria desde o primeiro dia.
+
+Tres pecas novas, nenhuma reescreve mecanismo ja existente, so orquestra o
+que `scripts/squad_builder.py` e
+`template/.squad/management/tools/spoke_registrador.py` ja fazem de
+verdade.
+
+- `fixtures/hub-simulado/squad_config.source.json`, config fonte,
+  `{{TOPOLOGIA_REPOSITORIO}}: "hub"`, mesmo espirito de
+  `fixtures/loja-virtual/squad_config.source.json`.
+- `scripts/gerar_fixture_hub_simulado.py`, script fino, chama
+  `squad_builder.py --config fixtures/hub-simulado/squad_config.source.json
+  --target fixtures/hub-simulado` pra montar o esqueleto do hub, depois
+  cria cada uma das tres subpastas de spoke com `src/`/`tests/` triviais,
+  roda `git init` real e um commit inicial em cada, chama
+  `spoke_registrador.py --caminho <nome> [--github-repo-slug <dono>/<nome>]`
+  pra registrar os tres, grava as linhas de exemplo de `LEDGER.jsonl`, e
+  fecha rodando `squad_validator.py --check spokes-orfaos --check
+  spokes-gitignore --check spokes-git` exigindo `[OK]`.
+- `tests/test_hub_simulado_atualizado.py`, guarda de desvio permanente,
+  mesmo padrao de `tests/test_loja_virtual_atualizada.py`, regenera fresco
+  em `tmp_path` e compara contra o que esta commitado em
+  `fixtures/hub-simulado/`, falha se alguem editar o esqueleto do hub a
+  mao ou esquecer de regenerar apos mudar `template/`.
+
+Diferenca de escopo em relacao ao guarda de `loja-virtual`, este teste so
+cobre o esqueleto do hub, `DOMINIOS.yaml`, `LEDGER.jsonl`,
+`.claude/skills/`, `.github/`, `.gitignore` na raiz. As tres pastas de
+spoke com `.git` proprio ficam fora da comparacao byte a byte, elas nunca
+sao commitadas no squad-consultor, ver "Decisao fechada 1" acima e a
+entrada de `.gitignore` que `spoke_registrador.py` ja garante pra cada
+uma.
 
 ## Escopo detalhado do fixture
 
@@ -162,7 +223,7 @@ fixtures/hub-simulado/          raiz, aberta como workspace pelos dois IDE
   .github/                        equivalente Copilot
   .gitignore                      ignora as tres pastas de spoke
   servico-pagamento/              git init real, src/ e tests/ triviais
-  servico-novo-pagamento/         git init real, src/ e tests/ triviais
+  servico-pagamento-novo/         git init real, src/ e tests/ triviais
   servico-catalogo/                git init real, src/ e tests/ triviais
 ```
 
@@ -217,7 +278,10 @@ sintetico.
 
 ## Limites
 
-- Esta SPEC nao autoriza criar nenhum arquivo de fixture ainda.
+- Autorizada nesta rodada a criar o fixture no disco, ver "Decisao
+  fechada 3" acima. Autorizacao cobre so o esqueleto do hub e os tres
+  spokes locais, mais o script gerador e o teste de guarda que os
+  produzem, nunca os dois itens abaixo, que continuam de pe sem mudanca.
 - So comeca depois que SPEC-032 a 040 tiverem desenho fechado o
   suficiente pra o fixture exercitar de verdade, condicao satisfeita
   nesta sessao, SPEC-035 a SPEC-038 e SPEC-043 fecharam, SPEC-040 ja
