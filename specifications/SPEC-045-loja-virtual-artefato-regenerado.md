@@ -15,7 +15,7 @@ arquivos_afetados:
 ## Objetivo
 
 Resolver de vez a "Tarefa adicional" registrada em
-[DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](../DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md)
+[DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](historico/DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md)
 antes desta SPEC existir. `projects/loja-virtual` era uma squad
 instanciada uma vez, ha muito tempo, e mantida manualmente em sincronia
 com `template/` a mao. Essa disciplina manual ja falhou de verdade,

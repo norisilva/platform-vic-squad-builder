@@ -23,7 +23,7 @@ arquivos_afetados:
 ## Objetivo
 
 Corrigir o bug de referencia do discovery de Fase 7, registrado em
-[DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](../DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md)
+[DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](historico/DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md)
 antes desta SPEC existir. O campo `board`, github, jira ou none, e
 escolhido durante a entrevista, mas nunca sobrevivia a instanciacao.
 `squad_run.json` carregava o valor uma vez, `squad_pipeline.py` o

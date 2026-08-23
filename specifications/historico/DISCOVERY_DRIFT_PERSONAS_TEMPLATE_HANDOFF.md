@@ -99,6 +99,18 @@ tinha entrada stale, `render_spotbugs.py` ja nao reimplementa o bug de
 merge de defaults nem grava saida parcial, corrigido com nota explicita
 sem apagar o achado original.
 
+Correcao de rumo, revisao ceptica independente de Fase C, 2026-08-22. O
+fix de `spotbugs` acima consertou a lista de seis chaves de contexto em
+`SKILL.md`, mas nao tocou o docstring do proprio `render_spotbugs.py`,
+que continuava listando so cinco, sem `failThreshold`, a mesma variavel
+central que motivou a correcao inteira. Duas fontes descrevendo o
+mesmo contrato dentro do mesmo commit que se propos a fechar justamente
+esse tipo de drift. Achado durante a revisao independente registrada em
+`REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md`, corrigido na hora
+a pedido do dono do repositorio, docstring agora lista as seis chaves
+reais. `projects/loja-virtual` regenerada de novo, `pytest tests/ -q`
+confirmado verde apos o fix.
+
 Correcoes de comportamento real, com TDD, teste vermelho confirmado
 antes de cada fix. `pmd-ruleset.xml.tmpl` prometia tres regras de
 excecao no `SKILL.md`, `EmptyCatchBlock` (ja incluida via categoria

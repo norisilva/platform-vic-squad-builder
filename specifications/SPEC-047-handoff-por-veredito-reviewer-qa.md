@@ -16,7 +16,7 @@ arquivos_afetados:
 ## Objetivo
 
 Fechar dois achados da Fase B do discovery registrado em
-[DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](../DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md),
+[DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](historico/DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md),
 ambos ja sinalizados durante a Fase A investigando `vic-reviewer/SKILL.md`
 mas so confirmados e corrigidos agora, ao ler os tres agentes isolados
 inteiros.
