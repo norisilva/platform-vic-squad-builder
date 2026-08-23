@@ -205,7 +205,8 @@ Divergencia entre esta tabela e `DOMINIOS.yaml` se resolve a favor do YAML.
 ## 11. Extensoes e criterio de adocao
 
 - **SQLite** entra somente se o ledger precisar de consulta relacional ou de
-  concorrencia de escrita alem do que texto com merge union suporta. Quando entrar, sera
+  concorrencia de escrita alem do que texto append-only, um objeto JSON por
+  linha, suporta sob o merge padrao do git. Quando entrar, sera
   derivado do texto versionado, nunca a fonte, para preservar revisao por diff.
 - **Servicos em Podman**, Redis, Mongo e afins, entram por necessidade do produto ou de
   volume de dados, nunca para o estado da squad.
