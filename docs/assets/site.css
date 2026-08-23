@@ -414,10 +414,25 @@ p code, li code, dd code, td code {
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
 }
+#r1:checked ~ .roles-tabs label[for="r1"],
+#r2:checked ~ .roles-tabs label[for="r2"],
+#r3:checked ~ .roles-tabs label[for="r3"],
+#r4:checked ~ .roles-tabs label[for="r4"],
+#r5:checked ~ .roles-tabs label[for="r5"] {
+  color: var(--ink);
+  border-color: var(--accent);
+}
 .role-panels { position: relative; }
 .role-panel {
   display: none;
   animation: fadein 0.25s ease;
+}
+#r1:checked ~ .role-panels #p1,
+#r2:checked ~ .role-panels #p2,
+#r3:checked ~ .role-panels #p3,
+#r4:checked ~ .role-panels #p4,
+#r5:checked ~ .role-panels #p5 {
+  display: block;
 }
 @media (prefers-reduced-motion: reduce) { .role-panel { animation: none; } }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }

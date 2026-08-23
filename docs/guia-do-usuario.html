@@ -1,510 +1,26 @@
-<title>Fabrica de Squads</title>
-<style>
-  :root {
-    --bg: #F2F5F8;
-    --surface: #FFFFFF;
-    --surface-2: #E8EEF3;
-    --ink: #142433;
-    --ink-soft: #4A5D6E;
-    --ink-faint: #7B8FA0;
-    --line: #C7D6E0;
-    --line-strong: #A9BFCE;
-    --accent: #B0621F;
-    --accent-ink: #7A4419;
-    --accent-soft: #F1E1CF;
-    --blueprint: #142E48;
-    --blueprint-2: #1B3A5C;
-    --blueprint-line: #6FA3C4;
-    --blueprint-ink: #DCEAF3;
-    --good: #2F7D5B;
-    --good-soft: #DCEEE4;
-    --pend: #9C5B12;
-    --pend-soft: #F3E4CE;
-    --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
-    --font-body: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0E1A24;
-      --surface: #16283A;
-      --surface-2: #1D3348;
-      --ink: #E7EEF3;
-      --ink-soft: #A9BDC9;
-      --ink-faint: #718A9A;
-      --line: #2C4457;
-      --line-strong: #3C5A70;
-      --accent: #E0A659;
-      --accent-ink: #F3D6A8;
-      --accent-soft: #3A2A16;
-      --blueprint: #081522;
-      --blueprint-2: #0B2740;
-      --blueprint-line: #5FA0C7;
-      --blueprint-ink: #DCEAF3;
-      --good: #6FCBA0;
-      --good-soft: #163628;
-      --pend: #E0A659;
-      --pend-soft: #3A2A16;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #0E1A24;
-    --surface: #16283A;
-    --surface-2: #1D3348;
-    --ink: #E7EEF3;
-    --ink-soft: #A9BDC9;
-    --ink-faint: #718A9A;
-    --line: #2C4457;
-    --line-strong: #3C5A70;
-    --accent: #E0A659;
-    --accent-ink: #F3D6A8;
-    --accent-soft: #3A2A16;
-    --blueprint: #081522;
-    --blueprint-2: #0B2740;
-    --blueprint-line: #5FA0C7;
-    --blueprint-ink: #DCEAF3;
-    --good: #6FCBA0;
-    --good-soft: #163628;
-    --pend: #E0A659;
-    --pend-soft: #3A2A16;
-  }
-
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-body);
-    font-size: 16px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); color: var(--accent-ink); }
-
-  a { color: var(--accent-ink); }
-  a:focus-visible, button:focus-visible, summary:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    text-wrap: balance;
-    margin: 0;
-  }
-
-  code, .mono { font-family: var(--font-mono); }
-
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  /* ---------- Top nav ---------- */
-  .topnav {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 1.75rem;
-    padding: 0.85rem 1.5rem;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-    overflow-x: auto;
-  }
-  .topnav .brand {
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--ink);
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .topnav .brand .dot {
-    width: 8px; height: 8px;
-    background: var(--accent);
-    display: inline-block;
-  }
-  .topnav nav {
-    display: flex;
-    gap: 1.4rem;
-    flex: 1;
-  }
-  .topnav nav a {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    text-decoration: none;
-    white-space: nowrap;
-    padding: 0.2rem 0;
-    border-bottom: 2px solid transparent;
-  }
-  .topnav nav a:hover { color: var(--ink); border-color: var(--line-strong); }
-
-  /* ---------- Hero (blueprint band) ---------- */
-  .hero {
-    background: var(--blueprint);
-    background-image:
-      linear-gradient(var(--blueprint-2) 1px, transparent 1px),
-      linear-gradient(90deg, var(--blueprint-2) 1px, transparent 1px);
-    background-size: 34px 34px;
-    color: var(--blueprint-ink);
-    padding: 4.5rem 1.5rem 3.5rem;
-  }
-  .hero-inner { max-width: 880px; margin: 0 auto; }
-  .hero .eyebrow { color: var(--blueprint-line); margin-bottom: 0.9rem; }
-  .hero h1 {
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
-    line-height: 1.05;
-    letter-spacing: -0.01em;
-  }
-  .hero h1 em {
-    font-style: normal;
-    color: var(--accent);
-  }
-  .hero p.lede {
-    max-width: 62ch;
-    margin-top: 1.3rem;
-    font-size: 1.1rem;
-    color: color-mix(in srgb, var(--blueprint-ink) 88%, transparent);
-  }
-  .title-block {
-    margin-top: 2.6rem;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    border: 1px solid var(--blueprint-line);
-    border-color: color-mix(in srgb, var(--blueprint-line) 45%, transparent);
-  }
-  .title-block div {
-    padding: 0.85rem 1.1rem;
-    border-left: 1px solid color-mix(in srgb, var(--blueprint-line) 45%, transparent);
-  }
-  .title-block div:first-child { border-left: none; }
-  .title-block .k {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--blueprint-line);
-    display: block;
-    margin-bottom: 0.3rem;
-  }
-  .title-block .v { font-size: 0.92rem; font-family: var(--font-mono); }
-
-  /* ---------- Generic section shell ---------- */
-  section.page { max-width: 780px; margin: 0 auto; padding: 4.2rem 1.5rem; }
-  section.page.wide { max-width: 980px; }
-  section.page + section.page { border-top: 1px solid var(--line); }
-  .section-head { margin-bottom: 2.4rem; }
-  .section-head h2 {
-    font-size: clamp(1.6rem, 3vw, 2.1rem);
-    margin-top: 0.5rem;
-  }
-  .section-head p {
-    color: var(--ink-soft);
-    max-width: 62ch;
-    margin-top: 0.7rem;
-  }
-
-  p { max-width: 68ch; }
-  ul.plain, ol.plain { padding-left: 1.2rem; max-width: 66ch; }
-  ul.plain li, ol.plain li { margin-bottom: 0.5rem; }
-
-  /* ---------- Value grid ---------- */
-  .value-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-  }
-  .value-card {
-    background: var(--surface);
-    padding: 1.5rem 1.4rem;
-  }
-  .value-card .num {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--accent-ink);
-    letter-spacing: 0.08em;
-  }
-  .value-card h3 {
-    font-size: 1.05rem;
-    margin-top: 0.6rem;
-  }
-  .value-card p {
-    color: var(--ink-soft);
-    font-size: 0.92rem;
-    margin-top: 0.5rem;
-  }
-
-  /* ---------- Pipeline / esteira diagram ---------- */
-  .pipeline-wrap {
-    background: var(--blueprint);
-    background-image:
-      linear-gradient(var(--blueprint-2) 1px, transparent 1px),
-      linear-gradient(90deg, var(--blueprint-2) 1px, transparent 1px);
-    background-size: 28px 28px;
-    padding: 3.4rem 1.5rem;
-  }
-  .pipeline {
-    max-width: 980px;
-    margin: 0 auto;
-    display: flex;
-    gap: 0;
-    overflow-x: auto;
-    padding-bottom: 0.5rem;
-  }
-  .station {
-    flex: 1 0 150px;
-    position: relative;
-    padding: 0 0.9rem;
-    color: var(--blueprint-ink);
-  }
-  .station .rail {
-    height: 2px;
-    background: var(--blueprint-line);
-    position: relative;
-    margin-bottom: 1rem;
-  }
-  .station .rail::after {
-    content: "";
-    position: absolute;
-    right: -2px; top: -3px;
-    width: 8px; height: 8px;
-    background: var(--blueprint-line);
-    transform: rotate(45deg);
-  }
-  .station:last-child .rail::after { display: none; }
-  .station .mark {
-    width: 30px; height: 30px;
-    border: 2px solid var(--accent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--accent);
-    margin-bottom: 0.9rem;
-  }
-  .station h4 {
-    font-size: 0.92rem;
-    color: var(--blueprint-ink);
-  }
-  .station p {
-    font-size: 0.8rem;
-    color: color-mix(in srgb, var(--blueprint-ink) 72%, transparent);
-    margin-top: 0.4rem;
-  }
-  .station .who {
-    display: inline-block;
-    margin-top: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.05em;
-    padding: 0.15rem 0.45rem;
-    border: 1px solid var(--blueprint-line);
-    color: var(--blueprint-line);
-  }
-
-  /* ---------- Role tabs ---------- */
-  .roles-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 1.8rem;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 0;
-  }
-  .roles-tabs input { position: absolute; opacity: 0; pointer-events: none; }
-  .roles-tabs label {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    letter-spacing: 0.03em;
-    padding: 0.55rem 0.9rem;
-    cursor: pointer;
-    color: var(--ink-soft);
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-  }
-  .role-panels { position: relative; }
-  .role-panel {
-    display: none;
-    animation: fadein 0.25s ease;
-  }
-  @media (prefers-reduced-motion: reduce) { .role-panel { animation: none; } }
-  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-  .role-panel h3 { font-size: 1.15rem; margin-bottom: 0.3rem; }
-  .role-panel .tag {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--accent-ink);
-    background: var(--accent-soft);
-    padding: 0.15rem 0.5rem;
-    display: inline-block;
-    margin-bottom: 0.9rem;
-  }
-  .role-panel dl { margin-top: 1.2rem; }
-  .role-panel dt {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--ink-faint);
-    margin-top: 1rem;
-  }
-  .role-panel dd { margin: 0.3rem 0 0; color: var(--ink-soft); }
-
-  #r1:checked ~ .role-panels #p1,
-  #r2:checked ~ .role-panels #p2,
-  #r3:checked ~ .role-panels #p3,
-  #r4:checked ~ .role-panels #p4,
-  #r5:checked ~ .role-panels #p5 { display: block; }
-
-  #r1:checked ~ .roles-tabs label[for="r1"],
-  #r2:checked ~ .roles-tabs label[for="r2"],
-  #r3:checked ~ .roles-tabs label[for="r3"],
-  #r4:checked ~ .roles-tabs label[for="r4"],
-  #r5:checked ~ .roles-tabs label[for="r5"] {
-    color: var(--ink);
-    border-color: var(--accent);
-  }
-
-  /* ---------- Ceremony list ---------- */
-  .ceremony {
-    display: grid;
-    grid-template-columns: 120px 1fr;
-    gap: 0.4rem 1.6rem;
-    padding: 1.3rem 0;
-    border-top: 1px solid var(--line);
-  }
-  .ceremony:last-child { border-bottom: 1px solid var(--line); }
-  .ceremony .when {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    padding-top: 0.2rem;
-  }
-  .ceremony h4 { font-size: 1.02rem; margin-bottom: 0.4rem; }
-  .ceremony p { color: var(--ink-soft); font-size: 0.94rem; }
-
-  /* ---------- FAQ accordion ---------- */
-  .faq-item {
-    border-top: 1px solid var(--line);
-  }
-  .faq-item:last-child { border-bottom: 1px solid var(--line); }
-  .faq-item summary {
-    list-style: none;
-    cursor: pointer;
-    padding: 1.15rem 0;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.02rem;
-  }
-  .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary .q-mark {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--accent);
-    flex-shrink: 0;
-    transition: transform 0.15s ease;
-  }
-  .faq-item[open] summary .q-mark { transform: rotate(45deg); }
-  .faq-item .a {
-    padding: 0 0 1.4rem;
-    color: var(--ink-soft);
-    max-width: 66ch;
-  }
-  .faq-item .a p { margin: 0 0 0.85rem; }
-  .faq-item .a p:last-child { margin-bottom: 0; }
-  .faq-item .a code {
-    background: var(--surface-2);
-    padding: 0.1rem 0.35rem;
-    font-size: 0.86em;
-  }
-  .faq-item[open] { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
-
-  /* ---------- Status pill ---------- */
-  .pill {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.04em;
-    padding: 0.1rem 0.5rem;
-    display: inline-block;
-    border: 1px solid currentColor;
-  }
-  .pill.ok { color: var(--good); background: var(--good-soft); border-color: transparent; }
-  .pill.pend { color: var(--pend); background: var(--pend-soft); border-color: transparent; }
-
-  /* ---------- Footer ---------- */
-  footer {
-    padding: 3rem 1.5rem 4rem;
-    text-align: center;
-  }
-  footer p {
-    margin: 0 auto;
-    color: var(--ink-faint);
-    font-size: 0.82rem;
-    font-family: var(--font-mono);
-  }
-
-  table.doclinks {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 1rem;
-  }
-  table.doclinks td {
-    padding: 0.7rem 0.4rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.92rem;
-  }
-  table.doclinks td:first-child {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    white-space: nowrap;
-    padding-right: 1.2rem;
-    color: var(--accent-ink);
-  }
-
-  @media (max-width: 640px) {
-    .title-block { grid-template-columns: 1fr; }
-    .title-block div { border-left: none; border-top: 1px solid color-mix(in srgb, var(--blueprint-line) 45%, transparent); }
-    .title-block div:first-child { border-top: none; }
-    .pipeline { flex-direction: column; }
-    .station .rail { display: none; }
-    .ceremony { grid-template-columns: 1fr; }
-  }
-</style>
-
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia do Usuario &mdash; squad-agentic-builder</title>
+<meta name="description" content="O porque de cada etapa, o que cada persona faz no dia a dia, cerimonias de planejamento e duvidas frequentes.">
+<link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+</head>
+<body>
 
 <div class="topnav">
-  <a class="brand" href="index.html" style="text-decoration:none"><span class="dot"></span>squad-agentic-builder</a>
+  <a class="brand" href="index.html"><span class="dot"></span>squad-agentic-builder</a>
   <nav>
     <a href="index.html">Inicio</a>
     <a href="comece-aqui.html">Comece Aqui</a>
     <a href="instalacao.html">Instalacao</a>
     <a href="guia-do-usuario.html" aria-current="page">Guia do Usuario</a>
     <a href="arquitetura.html">Arquitetura</a>
-    <a href="#faq">Duvidas</a>
+    <a href="fronteiras.html">Fronteiras</a>
+    <a href="catracas.html">Catracas</a>
+    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">GitHub &#8599;</a>
   </nav>
 </div>
 
@@ -715,7 +231,7 @@
     <span class="when">Sob demanda</span>
     <div>
       <h4>Sessao paralela</h4>
-      <p>Dois agentes trabalhando ao mesmo tempo usam <code>git worktree</code> num diretorio irmao, nunca a mesma arvore. O ledger aceita append paralelo por politica de merge union, ids colididos sao pegos pelo validador na resolucao.</p>
+      <p>Dois agentes trabalhando ao mesmo tempo usam <code>git worktree</code> num diretorio irmao, nunca a mesma arvore. O ledger aceita append paralelo porque cada linha nova e uma entrada JSONL propria, sem editar linha existente, o que git ja mescla sem conflito por padrao. Id colidido, quando duas pessoas escolhem o mesmo proximo numero, e pego por <code>ledger_validator.py</code> na resolucao, nunca silencioso. Pra duas personas trabalhando ao mesmo tempo na mesma maquina, o protocolo de worktree cobre isso, secao Cerimonias acima.</p>
     </div>
   </div>
 </section>
@@ -747,7 +263,7 @@
     <summary>Trabalho em equipe, varias pessoas em maquinas diferentes. Como isso coordena?<span class="q-mark">+</span></summary>
     <div class="a">
       <p>Pela mesma ferramenta que ja coordena o resto do time, git. Todo o estado da squad, <code>DOMINIOS.yaml</code>, <code>LEDGER.jsonl</code>, catracas, vive em arquivo versionado dentro do repositorio, entao push, pull e merge normais ja propagam a squad entre maquinas e pessoas.</p>
-      <p>O ledger tem politica de merge union em <code>.gitattributes</code> especificamente pra reduzir atrito quando duas pessoas gravam linha no mesmo periodo, id colidido e acusado pelo validador na hora do merge, nunca silencioso. Pra duas personas trabalhando ao mesmo tempo na mesma maquina, o protocolo de worktree cobre isso, secao Cerimonias acima.</p>
+      <p>O ledger e um arquivo JSONL, uma linha por entrada, formato que o merge padrao do git ja combina sem conflito na maioria dos casos, porque cada lado normalmente so adiciona linha nova, nunca edita linha existente. Id colidido, quando duas pessoas escolhem o mesmo proximo numero em paralelo, e acusado por <code>ledger_validator.py</code>, nunca silencioso. Pra duas personas trabalhando ao mesmo tempo na mesma maquina, o protocolo de worktree cobre isso, secao Cerimonias acima.</p>
     </div>
   </details>
 
@@ -756,7 +272,7 @@
     <div class="a">
       <p>Hoje, nao integralmente, e melhor ser direto sobre isso do que prometer algo que o instalador nao faz. O motor da Fabrica, <code>.squad-consultor/</code>, e copiado pra dentro de cada repositorio alvo no modo projeto, <code>instalar.py --destino .</code>, junto com os agentes e as skills. E o modo que a montagem de squad nova exige.</p>
       <p>Existe tambem o modo global, <code>instalar.py --global-install</code>, que injeta os agentes no perfil do seu usuario, <code>~/.claude</code> ou <code>~/.copilot</code>, disponivel em qualquer projeto que voce abrir. Mas esse modo so cobre as skills de auditoria e diagnostico, auto-contidas, sem depender de motor local. Montar squad nova a partir dele exige instalar o motor por projeto do mesmo jeito.</p>
-      <p>Na pratica, o jeito de manter uma fonte unica pro time inteiro e manter este repositorio, ou um fork dele, como origem, e cada repositorio de aplicacao rodar <code>instalar.py --destino .</code> contra ele, com <code>--update --repo-url</code> pra puxar atualizacao depois. Nao existe hoje um modo onde varios repositorios de app apontam pra um motor compartilhado remoto em tempo real.</p>
+      <p>Um modelo novo, squad cobrindo produto em microservicos, varios repositorios git, esta em discovery ativo, <code>specifications/</code> Fase 6, SPEC-032 em diante, ainda sem implementacao autorizada. Ate isso fechar, o jeito de manter uma fonte unica pro time inteiro continua sendo manter este repositorio, ou um fork dele, como origem, e cada repositorio de aplicacao rodar <code>instalar.py --destino .</code> contra ele, com <code>--update --repo-url</code> pra puxar atualizacao depois.</p>
     </div>
   </details>
 
@@ -793,4 +309,12 @@
 
 <footer>
   <p>squad-agentic-builder, ecossistema de agentes que constroem squads agenticas</p>
+  <div class="links">
+    <a href="index.html">Inicio</a>
+    <a href="comece-aqui.html">Comece Aqui</a>
+    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">Repositorio no GitHub</a>
+  </div>
 </footer>
+
+</body>
+</html>
