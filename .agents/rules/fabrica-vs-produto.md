@@ -30,7 +30,7 @@ Agentes planejados:
 Personas e skills que operam DENTRO de uma squad ja instanciada. Vivem em `template/.claude/skills/`.
 Sao copiadas para a squad alvo pelo instantiator. Nunca rodam no repositorio do squad-agentic-builder.
 
-Personas: vic-biz, vic-pm, vic-arch, vic-dev, vic-reviewer, vic-qa. Prefixo anterior era `brad`, trocado em 2026-08-19 por risco de marca registrada de "Brad", nome de uma empresa real, ao publicar o repositorio como codigo aberto. Referencia historica correta em `specifications/*.md` anteriores a troca, mesma logica ja usada pra `squad-operador` em SPEC-026, referencia viva fora de `specifications/` e drift. Detalhe completo em `TEMPLATE_REFACTOR_CONTEXT.md` e na linha `AGENTE_RENOMEADO` de `ECOSYSTEM_LEDGER.md`.
+Personas: vic-biz, vic-pm, vic-arch, vic-dev, vic-reviewer, vic-qa. Prefixo anterior era `brad`, trocado em 2026-08-19 por risco de marca registrada de "Brad", nome de uma empresa real, ao publicar o repositorio como codigo aberto. Referencia historica correta em `specifications/*.md` anteriores a troca, mesma logica ja usada pra `squad-operador` em SPEC-026, referencia viva fora de `specifications/` e drift. Detalhe completo em `../../docs/archive/TEMPLATE_REFACTOR_CONTEXT.md` e na linha `AGENTE_RENOMEADO` de `ECOSYSTEM_LEDGER.md`.
 Skills orquestradoras: guardrails-setup, vic-reviewer (lancadora), vic-qa (lancadora).
 Skills de guardrail de review: guardrails-backend-* (archunit, checkstyle, pmd, spotbugs, nomenclatura, comentarios, construtor).
 Skills de guardrail de QA: guardrails-qa-* (k6 ativo, playwright catalogo_apenas, SPEC-018/020).
