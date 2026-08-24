@@ -2,14 +2,15 @@
 id: SPEC-039
 titulo: Board multi repositorio, GitHub Projects e extensao do gerador Jira
 severidade: planejamento
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:
   - specifications/SPEC-039-board-multi-repositorio-github-jira.md (este arquivo)
-  - template/.squad/management/tools/board_sync.py (a estender, quando fechado)
-  - scripts/squad_cards_generator.py (cards_manifest.json ganha campo servico, quando fechado)
-  - template/.squad/management/DOMINIOS.yaml (campo novo metadata.github_project_number, quando fechado)
+  - template/.squad/management/tools/board_sync.py (estendido)
+  - tests/test_board_sync.py (cobertura dedicada)
+  - scripts/squad_cards_generator.py (cards_manifest.json ganha campo servico, ainda fora de escopo)
+  - template/.squad/management/DOMINIOS.yaml (campo novo metadata.github_project_number, ainda fora de escopo)
 ---
 
 ## Objetivo
@@ -134,6 +135,26 @@ da descontinuacao, e nao ha squad existente pra avisar sobre migracao.
   por spoke, antes de poder ser implementado, ver correcao de rumo na
   secao acima. Esta SPEC nao decide isso, so registra a dependencia.
 
+## Correcao de rumo, bloqueio resolvido e construcao contra fixture autorizada
+
+Bloqueio do paragrafo acima superado. SPEC-035 fechou a forma de
+`metadata.github_repo_slug`, "Decisao fechada 2", cada spoke ganha bloco
+proprio dentro de `metadata.spokes.<nome>`, mesmo formato `dono/repo` que
+o campo do hub ja usa. Contrato desta SPEC ja assumia exatamente essa
+forma, nenhuma mudanca de desenho exigida aqui, so o registro de que a
+dependencia fechou.
+
+Autorizado nesta rodada, construcao e teste de `board_sync.py` dentro
+deste repositorio, contra `fixtures/hub-simulado/`, mesmo padrao de
+autorizacao escopada que SPEC-043 ja usou pra `squad_migrator.py`. Uso
+real contra um Project do GitHub ou instancia Jira de producao continua
+fora de escopo e nao autorizado por esta SPEC, toda cobertura desta
+rodada roda via `--dry-run`, nunca chamando `gh` nem `jira` de verdade.
+`squad_cards_generator.py` e o `DOMINIOS.yaml` do proprio `template/`
+continuam fora do escopo autorizado, essa rodada toca so `board_sync.py`
+e o teste novo dedicado a ele, campo `servico` em `cards_manifest.json`
+testado com fixture de card escrita a mao, nao com o gerador real.
+
 ## Contrato do campo `servico`, fechado
 
 `cards_manifest.json` vai ganhar, quando implementado, chave `servico`
@@ -171,7 +192,7 @@ vem do `github_repo_slug` do hub, nao do spoke, mesmo quando os dois
 repositorios pertencem a organizacoes ou contas diferentes,
 
 ```bash
-gh issue create -R empresa-x/servico-pagamento --title "..." --body "..."
+gh issue create -R empresa-x/servico-pagamento --title "..." --body "..." --label servico-pagamento
 gh project item-add 3 --owner norisilva --url https://github.com/empresa-x/servico-pagamento/issues/42
 ```
 
@@ -185,6 +206,29 @@ Mesmo card, gerador Jira, uma linha em `jira_sync.sh`,
 ```bash
 jira issue create -tTask -s"$TITULO_1" -b"$BODY_1" --label servico-pagamento --no-input
 ```
+
+## Fechamento, auditoria ceptica independente
+
+Auditoria ceptica focada nos tres vetores de risco desta implementacao,
+blindagem de shell no label Jira, fail-fast das duas passadas de
+resolucao de repo contra DOMINIOS.yaml incompleto, tratamento de falha do
+`gh project item-add`. Os tres resistiram sem achado bloqueante, revisado
+o codigo real linha a linha, nao inferido pela especificacao.
+
+Duas melhorias nao bloqueantes saidas dessa auditoria foram aplicadas
+antes do fechamento formal desta SPEC. Primeira, `create_github_issue`
+agora tambem aplica o campo `servico` como `--label` na issue GitHub,
+paridade que faltava com o gerador Jira, secao de exemplo acima ja
+atualizada. `subprocess.run` recebe lista de argv, nunca `shell=True`,
+entao base64 nao e necessario nesse caminho, o risco de injecao que
+justifica base64 no script `.sh` do Jira e especifico daquele caminho,
+nao existe aqui. Segunda, `resolver_repo_card` agora recebe o motivo
+especifico que `carregar_dominios_yaml` devolve quando DOMINIOS.yaml nao
+pode ser usado, YAML corrompido, arquivo ilegivel, ausente, cada caso
+gera diagnostico proprio em vez de uma mensagem generica so.
+
+Status final desta rodada, `corrigido`. Cobertura de teste dedicada em
+`tests/test_board_sync.py`, suite completa verde antes do commit.
 
 ## Criterio de Saida
 
@@ -206,3 +250,9 @@ jira issue create -tTask -s"$TITULO_1" -b"$BODY_1" --label servico-pagamento --n
 Todos os itens de design desta SPEC fechados. Nenhuma linha de codigo
 foi escrita, nem autorizada, essa parte so acontece quando a
 implementacao for liberada.
+
+Atualizacao posterior, construcao e teste contra fixture autorizados
+numa sessao seguinte, ver "Correcao de rumo, bloqueio resolvido e
+construcao contra fixture autorizada" acima. Revisao independente do
+resultado feita, ver "Fechamento, auditoria ceptica independente" acima,
+status deste arquivo fecha como `corrigido`.
