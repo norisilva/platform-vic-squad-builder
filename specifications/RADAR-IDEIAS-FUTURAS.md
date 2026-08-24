@@ -215,3 +215,92 @@ Nao especificar nada disso agora. Proximo passo, quando o dono do
 repositorio pedir pra tocar este item, discovery de verdade, causa
 raiz real por tras de cada pergunta em aberto antes de desenhar
 solucao.
+
+## Item 3, epico de multiplos templates de squad conforme modelo de negocio
+
+Capturado em 2026-08-23. Ideia crua do dono do repositorio, ainda
+precisa de refinamento antes de virar SPEC.
+
+Causa raiz declarada pelo dono do repositorio, existem muitos modelos
+de squad a depender da necessidade de negocio, um template unico nunca
+vai abranger tudo. Exemplos citados como eixos de variacao, nao como
+lista fechada, ecossistema de microservicos em java ou em python,
+provedor de nuvem azure ou aws, produto que ja existe versus produto
+do zero, com ou sem camada de dados analitica deterministica separada
+do backend transacional. Hoje o produto monta squad a partir de um
+template unico, `template/`, e resolve variacao so por selecao de
+conteudo dentro dele, nunca trocando o formato inteiro.
+
+### Referencias reais ja existentes, pra nao redescobrir na hora do discovery
+
+- `template/` e hoje um diretorio unico. Toda squad instanciada recebe
+  a mesma arvore, `.claude/skills`, `.squad/`, `docs/`, independente do
+  que a entrevista descobrir sobre o negocio. A Fase 6, hub e spokes,
+  muda quantos repositorios git uma squad cobre, nunca muda o formato
+  do template em si, e um eixo ortogonal a este item.
+- `template/.squad/code_review/CATALOGO_GUARDRAILS.yaml` ja modela
+  variacao de stack dentro do mesmo template, quatro entradas hoje,
+  python_backend, java_backend, typescript_backend,
+  typescript_frontend. Comentario no topo do proprio arquivo confirma,
+  essas quatro sao baseline generica, recomendacao ainda nao
+  construida. So java_backend tem skill `guardrails-backend-*` de
+  verdade atras da entrada do catalogo, oito skills reais,
+  archunit-java, archunit-springboot, archunit-geral, checkstyle, pmd,
+  spotbugs, comentarios, nomenclatura. python_backend e os dois
+  typescript_* sao so a linha no catalogo, sem skill enriquecida
+  construida.
+- Skills `squad-guardrails-qa` e `squad-guardrails-reviewer`, a
+  description das duas cita "Tipo de Projeto" como entrada que decide
+  quais cards de fundacao extrair. Confirma que o produto ja tem uma
+  nocao real de variacao por tipo de projeto, hoje restrita a escolha
+  de guardrail dentro do mesmo template, nao ao formato do template
+  inteiro.
+- Nenhum guardrail ou card de fundacao hoje cita azure ou aws, provedor
+  de nuvem nao aparece em nenhum catalogo nem skill existente, eixo
+  citado pelo dono do repositorio inteiramente em aberto.
+- `squad-preselecao`, skill da camada pessoal descrita em
+  `template/.squad/ADVISOR-GLOBAL-COMPATIBILIDADE.md`, le agentes
+  especialistas globais fora do repositorio e casa com resposta de
+  entrevista de cinco blocos. Mecanismo mais proximo hoje de "escolher
+  pedaco certo pra squad certa", mas atua sobre advisor individual, nao
+  sobre o formato inteiro do template.
+- Fase 6, hub e spokes, SPEC-032 a SPEC-046, resolve variacao de
+  topologia, quantos repositorios git uma squad cobre. Nao resolve
+  variacao de conteudo do template dentro de um repositorio, os dois
+  problemas convivem sem se sobrepor.
+
+### Perguntas em aberto, nenhuma decidida ainda
+
+- Multi template significa arvore de diretorio diferente por
+  combinacao de eixo, skills, personas, ROADMAP, ou mesmo esqueleto com
+  selecao mais forte de conteudo dentro dele, parecido com o que
+  `CATALOGO_GUARDRAILS.yaml` ja faz pra stack de linguagem hoje.
+- Os eixos citados pelo dono do repositorio, linguagem do
+  microservico, provedor de nuvem, produto existente ou do zero,
+  presenca de camada de dados analitica, sao ortogonais entre si ou
+  existe combinacao invalida. Decidir se o desenho cobre matriz
+  completa ou so os pares reais que aparecerem em entrevista.
+- `squad-entrevistador` precisa perguntar esses eixos de forma
+  explicita na entrevista de hoje, ou parte ja e inferida pela resposta
+  livre que `squad-preselecao` consome.
+- Quem fica dono de manter N templates ou N variantes ao longo do
+  tempo. Mesmo problema de manutencao que a Fase 6 ja enfrentou com um
+  template unico, multiplicado por quantas variantes existirem.
+- Guardrail de provedor de nuvem, azure ou aws, e infraestrutura como
+  codigo especifica de provedor, e responsabilidade de qual persona
+  hoje. vic-arch decide arquitetura, vic-reviewer decide guardrail de
+  codigo, nenhuma das duas cobre provisionamento de nuvem, pode ser
+  fronteira nova que nenhuma persona atual assume.
+- Relacao com o Item 1 deste mesmo radar, painel de controle do
+  instalador. Um instalador que monta squad a partir de multiplos
+  templates precisaria expor qual template foi escolhido e por que,
+  mesma superficie que o painel ja cobriria.
+- Relacao com o Item 2 deste mesmo radar, agente de organizacao
+  continua por dominio. `DOMINIOS.yaml` muda de forma se o template
+  variar por eixo de negocio, historico em camadas por dominio
+  precisaria herdar a mesma variacao.
+
+Nao especificar nada disso agora. Proximo passo, quando o dono do
+repositorio pedir pra tocar este item, discovery de verdade, causa
+raiz real por tras de cada pergunta em aberto antes de desenhar
+solucao.
