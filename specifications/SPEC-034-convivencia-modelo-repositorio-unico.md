@@ -2,7 +2,7 @@
 id: SPEC-034
 titulo: Convivencia entre modelo hub e spokes e modelo de repositorio unico
 severidade: planejamento
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:

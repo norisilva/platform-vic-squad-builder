@@ -203,11 +203,11 @@ fechada". Errado nas duas partes, verificado buscando o texto exato em
 que nao contem essa frase nem equivalente, so o modelo de pasta em
 diagrama. A frase real mora em SPEC-038, linha 48 a 49, que so cita
 SPEC-032 como pano de fundo do modelo de pasta, sem repetir essa garantia
-la. SPEC-038 continua `em discovery`, quatro itens proprios pendentes,
-agente dedicado, ordem hub antes de spoke, limite de spokes e tensao de
-doutrina, mas essa frase especifica sobre o spoke ficar sem configuracao
-propria descreve o Fluxo 2 e nao e um dos quatro itens em aberto daquela
-SPEC, corrigido pra citar a fonte certa com o status real dela. Um
+la. SPEC-038 hoje esta `corrigido`, os tres fluxos, incluindo o Fluxo 2 de
+registrar spoke, tem implementacao real e validada, e essa frase
+especifica sobre o spoke ficar sem configuracao propria continua
+descrevendo o Fluxo 2 corretamente, corrigido pra citar a fonte certa com
+o status real dela. Um
 arquivo de marcador continua sendo configuracao propria do spoke, ainda
 que pequena, o oposto exato do que essa descricao ja fechada do Fluxo 2
 exige. Nome de pasta como unica fonte de identidade de servico, sem

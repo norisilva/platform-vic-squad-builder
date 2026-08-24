@@ -2,7 +2,7 @@
 id: SPEC-038
 titulo: Fluxo de montagem, montar hub e registrar spoke
 severidade: planejamento
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:
@@ -130,9 +130,9 @@ regenerado por `scripts/squad_builder.py` conforme SPEC-045,
 Fluxo 3, montar squad de repositorio unico, compartilha o mesmo codigo de
 `squad_instantiator.py` que o Fluxo 1, portanto tambem esta implementado
 e verificado por esta mesma rodada, comportamento identico ao de sempre
-confirmado byte a byte. Fluxo 2, registrar spoke, continua sem nenhuma
-linha de codigo escrita, fora do escopo desta correcao de rumo, status
-deste arquivo permanece `planejado` por causa dele.
+confirmado byte a byte. Fluxo 2, registrar spoke, foi implementado e
+validado numa rodada seguinte, ver "Fechamento, Fluxo 2 implementado e
+validado" no final deste arquivo.
 
 ## Fluxo 2, registrar spoke
 
@@ -451,7 +451,18 @@ exatamente como a propria SPEC ja se declarava desde o inicio.
 
 Atualizacao posterior, implementacao do Fluxo 1 autorizada e concluida
 numa sessao seguinte, ver "Correcao de rumo, Fluxo 1 implementado e
-verificado" acima. Status deste arquivo permanece `planejado`, nao
-`corrigido`, porque o Fluxo 2, registrar spoke, continua sem nenhuma
-linha de codigo, e esta SPEC descreve os tres fluxos juntos. Fluxo 1 e
-Fluxo 3 tem implementacao real e verde, Fluxo 2 nao.
+verificado" acima.
+
+## Fechamento, Fluxo 2 implementado e validado
+
+Numa rodada seguinte a implementacao do Fluxo 1, o Fluxo 2, registrar
+spoke, foi implementado e validado tambem. O motor de blocos condicionais
+`{{#if_hub}}` de `squad_instantiator.py`, ja usado pelo Fluxo 1 e pelo
+Fluxo 3, e `template/.squad/management/tools/spoke_registrador.py`, que
+implementa o Fluxo 2 por completo, confirmar_hub, escrita cirurgica em
+`DOMINIOS.yaml`, instalacao do hook de guarda da SPEC-036 e adicao ao
+`.gitignore` do hub, junto com a skill `template/.claude/skills/registrar-spoke/SKILL.md`,
+estao concluidos e cobertos por suite de teste real e verde,
+`tests/test_squad_instantiator_if_hub.py` e `tests/test_spoke_registrador.py`.
+Os tres fluxos desta SPEC tem implementacao real e verificada. Status
+deste arquivo muda de `planejado` pra `corrigido`.
