@@ -36,6 +36,21 @@ dominios:
     dono: vic-dev
 """
 
+# SPEC-037, checar_spokes_ci so cobra ci.yml quando o hub tem
+# github_repo_slug preenchido, mesma condicao que spoke_registrador.py
+# usa pra decidir se grava o arquivo.
+DOMINIOS_HUB_COM_SLUG = """\
+metadata:
+  version: "1.0"
+  topologia: "hub"
+  github_repo_slug: "acme/hub-de-teste"
+personas:
+  - vic-dev
+dominios:
+  - caminho: "servico-pagamento/src/"
+    dono: vic-dev
+"""
+
 
 def _preparar_raiz(tmp_path: Path, dominios_yaml_texto: str) -> Path:
     raiz = tmp_path / "hub"
@@ -322,3 +337,80 @@ def test_cli_reconhece_as_tres_checagens_novas_no_dict_checagens(tmp_path):
 
     assert resultado.returncode == 0, f"{resultado.stdout}\n{resultado.stderr}"
     assert "[OK] 3 verificacoes" in resultado.stdout
+
+
+# SPEC-037, checar_spokes_ci. Cobra .github/workflows/ci.yml em cada
+# spoke, mas so quando o proprio hub tem github_repo_slug preenchido,
+# hub sem slug nunca gera ci.yml em nenhum spoke por construcao, ver
+# spoke_registrador.py::escrever_ci_yml, entao cobrar o arquivo nesse
+# caso reclamaria de um estado esperado, nunca de um desvio real.
+
+
+def test_spokes_ci_falha_quando_hub_tem_slug_e_arquivo_ausente(tmp_path):
+    raiz = _preparar_raiz(tmp_path, DOMINIOS_HUB_COM_SLUG)
+    _criar_spoke(raiz, "servico-pagamento")
+
+    modulo = _carregar_modulo(raiz)
+    contexto = modulo.montar_contexto()
+    falhas: list[str] = []
+    modulo.checar_spokes_ci(contexto, falhas)
+
+    assert any(
+        "servico-pagamento" in falha and "ci.yml" in falha for falha in falhas
+    )
+
+
+def test_spokes_ci_sem_falha_quando_arquivo_presente(tmp_path):
+    raiz = _preparar_raiz(tmp_path, DOMINIOS_HUB_COM_SLUG)
+    spoke = _criar_spoke(raiz, "servico-pagamento")
+    (spoke / ".github" / "workflows").mkdir(parents=True)
+    (spoke / ".github" / "workflows" / "ci.yml").write_text("jobs: {}\n", encoding="utf-8")
+
+    modulo = _carregar_modulo(raiz)
+    contexto = modulo.montar_contexto()
+    falhas: list[str] = []
+    modulo.checar_spokes_ci(contexto, falhas)
+
+    assert falhas == []
+
+
+def test_spokes_ci_nunca_falha_quando_hub_sem_slug(tmp_path):
+    raiz = _preparar_raiz(tmp_path, DOMINIOS_HUB)  # sem github_repo_slug
+    _criar_spoke(raiz, "servico-pagamento")  # sem ci.yml de proposito
+
+    modulo = _carregar_modulo(raiz)
+    contexto = modulo.montar_contexto()
+    falhas: list[str] = []
+    modulo.checar_spokes_ci(contexto, falhas)
+
+    assert falhas == []
+
+
+def test_spokes_ci_nunca_roda_pra_topologia_unico(tmp_path):
+    raiz = _preparar_raiz(tmp_path, DOMINIOS_UNICO)
+    (raiz / "src").mkdir()
+
+    modulo = _carregar_modulo(raiz)
+    contexto = modulo.montar_contexto()
+    assert contexto.topologia == "unico"
+
+    falhas: list[str] = []
+    modulo.checar_spokes_ci(contexto, falhas)
+    assert falhas == []
+
+
+def test_cli_reconhece_spokes_ci_no_dict_checagens(tmp_path):
+    raiz = _preparar_raiz(tmp_path, DOMINIOS_HUB_COM_SLUG)
+    spoke = _criar_spoke(raiz, "servico-pagamento")
+    (spoke / ".github" / "workflows").mkdir(parents=True)
+    (spoke / ".github" / "workflows" / "ci.yml").write_text("jobs: {}\n", encoding="utf-8")
+
+    script = raiz / ".squad" / "management" / "tools" / "squad_validator.py"
+    resultado = subprocess.run(
+        [sys.executable, str(script), "--check", "spokes-ci"],
+        capture_output=True,
+        text=True,
+    )
+
+    assert resultado.returncode == 0, f"{resultado.stdout}\n{resultado.stderr}"
+    assert "[OK] 1 verificacoes" in resultado.stdout

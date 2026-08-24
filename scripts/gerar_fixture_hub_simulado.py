@@ -28,15 +28,19 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 ALVO = REPO_ROOT / "fixtures" / "hub-simulado"
 CONFIG_FONTE = ALVO / "squad_config.source.json"
 
-# Nome do spoke, dono/repo do GitHub quando o spoke declara um. Sempre
-# metadado, nunca remote de verdade, ver SPEC-041 Decisao fechada 1.
-# servico-pagamento-novo escolhido de proposito, superstring literal de
-# servico-pagamento, exercita o bug de substring solta que
-# checar_spokes_gitignore ja corrigiu, ver Decisao fechada 2.
+# Nome do spoke, dono/repo do GitHub quando o spoke declara um, tipo de
+# projeto quando o spoke declara um, SPEC-037. Sempre metadado, nunca
+# remote de verdade, ver SPEC-041 Decisao fechada 1. servico-pagamento-novo
+# escolhido de proposito, superstring literal de servico-pagamento,
+# exercita o bug de substring solta que checar_spokes_gitignore ja
+# corrigiu, ver Decisao fechada 2. Servico-pagamento ganha tipo_projeto
+# pra existir cobertura real de ci.yml nascendo com job por stack
+# declarado, os outros dois continuam sem o campo, cobrindo os dois
+# caminhos na mesma fixture.
 SPOKES = [
-    ("servico-pagamento", None),
-    ("servico-pagamento-novo", None),
-    ("servico-catalogo", "parceiro-exemplo/servico-catalogo"),
+    ("servico-pagamento", None, "python_backend"),
+    ("servico-pagamento-novo", None, None),
+    ("servico-catalogo", "parceiro-exemplo/servico-catalogo", None),
 ]
 
 CONTEUDO_SRC = '''"""Servico de mentira, fixture SPEC-041. Nunca roda em producao."""
@@ -99,11 +103,13 @@ def criar_spoke_no_disco(nome: str) -> Path:
     return spoke_dir
 
 
-def registrar_spoke(nome: str, github_repo_slug: str | None) -> None:
+def registrar_spoke(nome: str, github_repo_slug: str | None, tipo_projeto: str | None) -> None:
     registrador = ALVO / ".squad" / "management" / "tools" / "spoke_registrador.py"
     cmd = [sys.executable, str(registrador), "--caminho", nome]
     if github_repo_slug:
         cmd += ["--github-repo-slug", github_repo_slug]
+    if tipo_projeto:
+        cmd += ["--tipo-projeto", tipo_projeto]
     _rodar(cmd, cwd=ALVO)
 
 
@@ -116,9 +122,15 @@ def gravar_ledger_de_exemplo() -> None:
 
 def verificar_fixture() -> None:
     validador = ALVO / ".squad" / "management" / "tools" / "squad_validator.py"
-    # Cenario V8_spokes de SPEC-041, as tres checagens especificas de hub.
+    # Cenario V8_spokes de SPEC-041, as quatro checagens especificas de hub.
     _rodar(
-        [sys.executable, str(validador), "--check", "spokes-orfaos", "--check", "spokes-gitignore", "--check", "spokes-git"],
+        [
+            sys.executable, str(validador),
+            "--check", "spokes-orfaos",
+            "--check", "spokes-gitignore",
+            "--check", "spokes-git",
+            "--check", "spokes-ci",
+        ],
         cwd=ALVO,
     )
     # Checagem completa por cima, cobre o LEDGER.jsonl estendido e o
@@ -128,9 +140,9 @@ def verificar_fixture() -> None:
 
 def main() -> None:
     montar_esqueleto_do_hub()
-    for nome, github_repo_slug in SPOKES:
+    for nome, github_repo_slug, tipo_projeto in SPOKES:
         criar_spoke_no_disco(nome)
-        registrar_spoke(nome, github_repo_slug)
+        registrar_spoke(nome, github_repo_slug, tipo_projeto)
     gravar_ledger_de_exemplo()
     verificar_fixture()
     print("\n[FIXTURE OK] fixtures/hub-simulado/ gerado, tres spokes registrados, validador limpo.")

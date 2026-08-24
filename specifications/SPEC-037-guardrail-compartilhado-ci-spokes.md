@@ -9,7 +9,14 @@ arquivos_afetados:
   - specifications/SPEC-037-guardrail-compartilhado-ci-spokes.md (este arquivo)
   - template/.squad/code_review/guardrails/ (destino canonico proposto, sem mudanca ainda)
   - template/.claude/skills/guardrails-backend-*/scripts/render_*.py (out-dir a repensar, quando fechado)
-  - template/.squad/management/tools/guardrails_extractor.py (get_tipo_projeto assume stack unica, risco achado em SPEC-039)
+  - template/.squad/management/tools/guardrails_extractor.py (get_tipo_projeto assume stack unica, risco achado em SPEC-039, nao tocado nesta rodada)
+  - template/.github/workflows/guardrail-generico.yml (novo, mecanismo implementado nesta rodada)
+  - template/.github/workflows/README.md (novo, mecanismo implementado nesta rodada)
+  - template/.squad/management/tools/spoke_registrador.py (estendido, --tipo-projeto e escrever_ci_yml, implementado nesta rodada)
+  - template/.squad/management/tools/squad_validator.py (checagem nova checar_spokes_ci, implementado nesta rodada)
+  - template/.claude/skills/registrar-spoke/SKILL.md (passo novo de tipo_projeto, implementado nesta rodada)
+  - tests/test_spoke_registrador.py, tests/test_squad_validator_hub_checks.py (casos novos, implementado nesta rodada)
+  - scripts/gerar_fixture_hub_simulado.py, fixtures/hub-simulado/, projects/loja-virtual/ (regenerados, implementado nesta rodada)
 ---
 
 ## Objetivo
@@ -194,3 +201,62 @@ esta SPEC-037, quando implementada, nao SPEC-035.
 
 Todos os itens fechados. SPEC-037 muda de `em discovery` pra `planejado`,
 plano completo, implementacao ainda nao autorizada.
+
+## Correcao de rumo, implementado
+
+Implementacao do mecanismo central e do guardrail generico autorizada
+pelo usuario e concluida em 2026-08-23, mesmo precedente do Fluxo 1 de
+SPEC-038, status deste arquivo permanece `planejado`, nunca `corrigido`,
+porque os workflows por stack, `guardrail-java_backend.yml` e
+equivalentes, continuam sem nenhuma linha de codigo, decisao explicita
+do dono do repositorio, ver abaixo.
+
+**O que foi codado.** `template/.github/workflows/guardrail-generico.yml`,
+workflow reutilizavel do hub, `on, workflow_call`, sem suposicao de
+stack, job unico com `actions/checkout@v4` mais uma checagem de marcador
+de conflito de merge esquecido, `git grep -I '<<<<<<< HEAD'`.
+`template/.github/workflows/README.md` documenta o mecanismo e deixa
+explicito o que ficou de fora. `spoke_registrador.py` ganhou o argumento
+opcional `--tipo-projeto`, validado contra a mesma lista fechada de
+`CATALOGO_GUARDRAILS.yaml`, gravado em `metadata.spokes.<nome>.tipo_projeto`
+quando informado, e a funcao `escrever_ci_yml`, que grava
+`.github/workflows/ci.yml` no proprio spoke apontando via `uses` pro
+`guardrail-generico.yml` do hub, usando `metadata.github_repo_slug` do
+hub mais `@main`. `squad_validator.py` ganhou `checar_spokes_ci`,
+registrada como `spokes-ci`, cobrando a presenca de `ci.yml` em cada
+spoke quando o hub tem slug.
+
+**Achado do usuario durante a revisao do plano, corrigido antes de
+codar.** A primeira versao do plano desta rodada propunha `[FALHA]`
+quando o hub nao tem `github_repo_slug`, abortando o registro inteiro.
+O dono do repositorio apontou que isso quebraria todo cenario puramente
+local, `fixtures/hub-simulado` e os testes unitarios da propria
+SPEC-038 inclusos, hub sem slug e estado legitimo, nao erro. Corrigido,
+`escrever_ci_yml` retorna aviso suave, `[AVISO] Hub sem github_repo_slug.
+.github/workflows/ci.yml nao gravado no spoke`, e `registrar()` conclui
+o resto do fluxo normalmente, nunca aborta por causa disso. `checar_spokes_ci`
+segue a mesma condicao, so cobra o arquivo quando o hub tem slug,
+simetria entre quem gera e quem valida.
+
+**O que ficou fora desta rodada, decisao explicita do usuario.** Os
+workflows por stack, `guardrail-java_backend.yml` e os quatro irmaos de
+`CATALOGO_GUARDRAILS.yaml`, ficam pra uma rodada seguinte, o conteudo
+real deles depende dos renderers `guardrails-backend-*`, que esta SPEC
+continua proibindo tocar, ver secao Limites. `tipo_projeto` ja fica
+gravado por spoke desde ja, preparando o terreno, mas nenhum `ci.yml`
+gerado nesta rodada chama workflow por stack nenhum, so o generico.
+
+**Testes.** `tests/test_spoke_registrador.py` e
+`tests/test_squad_validator_hub_checks.py` ganharam casos novos cobrindo
+`tipo_projeto` valido, invalido, ausente, combinado com `github_repo_slug`,
+o caminho de aviso suave sem slug no hub, `ci.yml` nascendo com o `uses`
+correto, e `checar_spokes_ci` nos tres cenarios, com slug e arquivo
+presente, com slug e arquivo ausente, sem slug nenhum.
+`scripts/gerar_fixture_hub_simulado.py` passou a gravar `tipo_projeto
+python_backend` pro spoke `servico-pagamento`, cobrindo os dois
+caminhos, com e sem o campo, na mesma fixture, e `fixtures/hub-simulado/`
+mais `projects/loja-virtual/` foram regenerados depois da mudanca em
+`template/.github/workflows/`, guarda de desvio byte a byte confirmado
+verde pra ambos. Suite completa, `python -m pytest tests/ -q`, resultado
+real reportado ao usuario junto com este fechamento, nunca alegado sem
+rodar.

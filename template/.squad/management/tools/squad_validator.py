@@ -430,6 +430,28 @@ def checar_spokes_git(contexto: Contexto, falhas: list[str]) -> None:
             )
 
 
+def checar_spokes_ci(contexto: Contexto, falhas: list[str]) -> None:
+    """SPEC-037. So cobra .github/workflows/ci.yml quando o proprio hub
+    tem github_repo_slug preenchido em metadata, mesma condicao que
+    spoke_registrador.py::escrever_ci_yml usa pra decidir se grava o
+    arquivo. Hub sem slug nunca gera ci.yml em nenhum spoke por
+    construcao, o `uses` do GitHub Actions nao funciona sem slug real,
+    entao cobrar o arquivo nesse caso reclamaria de um estado esperado,
+    nunca de um desvio de verdade."""
+    if contexto.topologia != "hub":
+        return
+    metadata = contexto.dominios.get("metadata") if contexto.dominios else None
+    slug_hub = metadata.get("github_repo_slug") if isinstance(metadata, dict) else None
+    if not slug_hub:
+        return
+    for spoke in contexto.spokes:
+        if not (RAIZ / spoke / ".github" / "workflows" / "ci.yml").is_file():
+            falhas.append(
+                f"[FALHA] {spoke}/.github/workflows/ci.yml:1 spoke {spoke} sem "
+                "ci.yml apontando pro guardrail generico do hub"
+            )
+
+
 CHECAGENS = {
     "pontos": checar_pontos,
     "ledger": checar_ledger,
@@ -442,6 +464,7 @@ CHECAGENS = {
     "spokes-orfaos": checar_spokes_orfaos,
     "spokes-gitignore": checar_spokes_gitignore,
     "spokes-git": checar_spokes_git,
+    "spokes-ci": checar_spokes_ci,
 }
 
 

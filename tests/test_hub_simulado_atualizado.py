@@ -34,11 +34,11 @@ import yaml
 
 # Mesma lista que scripts/gerar_fixture_hub_simulado.py::SPOKES.
 SPOKES_ESPERADOS = [
-    ("servico-pagamento", None),
-    ("servico-pagamento-novo", None),
-    ("servico-catalogo", "parceiro-exemplo/servico-catalogo"),
+    ("servico-pagamento", None, "python_backend"),
+    ("servico-pagamento-novo", None, None),
+    ("servico-catalogo", "parceiro-exemplo/servico-catalogo", None),
 ]
-NOMES_DE_SPOKE = {nome for nome, _slug in SPOKES_ESPERADOS}
+NOMES_DE_SPOKE = {nome for nome, _slug, _tipo in SPOKES_ESPERADOS}
 
 # Mesmas linhas que scripts/gerar_fixture_hub_simulado.py::LEDGER_LINHAS.
 LEDGER_LINHAS_ESPERADAS = [
@@ -103,7 +103,7 @@ def _replicar_pipeline_fresco(tmp_path: Path) -> Path:
     assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
 
     registrador = alvo_fresco / ".squad" / "management" / "tools" / "spoke_registrador.py"
-    for nome, github_repo_slug in SPOKES_ESPERADOS:
+    for nome, github_repo_slug, tipo_projeto in SPOKES_ESPERADOS:
         spoke_dir = alvo_fresco / nome
         (spoke_dir / ".git").mkdir(parents=True)
         # squad_validator, --check dominios, roda por baixo do proprio
@@ -115,6 +115,8 @@ def _replicar_pipeline_fresco(tmp_path: Path) -> Path:
         cmd = [sys.executable, str(registrador), "--caminho", nome]
         if github_repo_slug:
             cmd += ["--github-repo-slug", github_repo_slug]
+        if tipo_projeto:
+            cmd += ["--tipo-projeto", tipo_projeto]
         res = subprocess.run(cmd, cwd=alvo_fresco, capture_output=True, text=True)
         assert res.returncode == 0, f"registro de {nome} falhou, {res.stdout}\n{res.stderr}"
 
@@ -185,7 +187,7 @@ def test_hub_simulado_dominios_yaml_tem_metadata_e_spokes_completo():
     spokes = dados["metadata"]["spokes"]
     assert set(spokes) == NOMES_DE_SPOKE
     assert spokes["servico-catalogo"]["github_repo_slug"] == "parceiro-exemplo/servico-catalogo"
-    assert spokes["servico-pagamento"] == {}
+    assert spokes["servico-pagamento"]["tipo_projeto"] == "python_backend"
     assert spokes["servico-pagamento-novo"] == {}
 
     caminhos = {entrada["caminho"] for entrada in dados["dominios"]}

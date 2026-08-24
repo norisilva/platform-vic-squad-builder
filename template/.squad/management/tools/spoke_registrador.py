@@ -6,9 +6,11 @@ por squad-montador nem qualquer agente de agent/. Confirma que a raiz
 onde roda e um hub montado, SPEC-040, confirma que o spoke ja existe no
 disco como repositorio git proprio, grava as entradas novas em
 DOMINIOS.yaml, SPEC-035, instala o hook de guarda no spoke apontando
-pro staging_guard.py do hub, SPEC-036, e adiciona o spoke ao
-.gitignore do hub. Nunca cria .squad/ nem .claude/ dentro do spoke, o
-spoke fica sem configuracao propria por design, ver SPEC-032.
+pro staging_guard.py do hub, SPEC-036, adiciona o spoke ao
+.gitignore do hub, e grava .github/workflows/ci.yml no proprio spoke
+chamando o guardrail generico do hub via workflow reutilizavel, SPEC-037.
+Nunca cria .squad/ nem .claude/ dentro do spoke, o spoke fica sem
+configuracao propria por design, ver SPEC-032.
 
 A persona nunca edita DOMINIOS.yaml a mao, toda escrita passa por este
 script, mesma disciplina que guardrails-setup ja documenta pros
@@ -61,7 +63,26 @@ ARQUIVO_DOMINIOS = RAIZ / ".squad" / "management" / "DOMINIOS.yaml"
 ARQUIVO_GITIGNORE = RAIZ / ".gitignore"
 
 RE_NOME_SPOKE = re.compile(r"^[A-Za-z0-9._-]+$")
-RE_GITHUB_SLUG = re.compile(r"^[\w.-]+/[\w.-]+$")
+# \Z no fim, nunca $. Achado da Revisao Ceptica da SPEC-037, $ em Python
+# casa tambem imediatamente antes de uma unica quebra de linha final,
+# entao "acme/repo\n" passava ileso pelo padrao antigo. \Z ancora no fim
+# absoluto da string, sem essa excecao, fecha a brecha pros dois pontos
+# que consomem este padrao, confirmar_slug e escrever_ci_yml.
+RE_GITHUB_SLUG = re.compile(r"^[\w.-]+/[\w.-]+\Z")
+
+# SPEC-037. Duplica as chaves de nivel superior de
+# template/.squad/code_review/CATALOGO_GUARDRAILS.yaml de proposito,
+# mesmo raciocinio que ja justifica este arquivo nunca importar modulo
+# da Fabrica, script precisa continuar copiavel isolado pro disco de uma
+# squad ja instanciada.
+TIPOS_PROJETO_VALIDOS = {
+    "python_backend",
+    "java_backend",
+    "typescript_backend",
+    "typescript_frontend",
+    "go_backend",
+    "outro",
+}
 
 MARCADOR_HOOK = "# Gerado por template/.squad/management/tools/spoke_registrador.py, SPEC-038 Fluxo 2."
 # cwd do processo no momento em que o hook roda e sempre a raiz do
@@ -158,6 +179,14 @@ def confirmar_slug(github_repo_slug: str | None) -> None:
         )
 
 
+def confirmar_tipo_projeto(tipo_projeto: str | None) -> None:
+    if tipo_projeto and tipo_projeto not in TIPOS_PROJETO_VALIDOS:
+        raise _falha(
+            f"tipo_projeto fora da lista fechada, {tipo_projeto!r}, use um destes, "
+            + ", ".join(sorted(TIPOS_PROJETO_VALIDOS))
+        )
+
+
 # --- Edicao cirurgica de DOMINIOS.yaml, nunca round trip de pyyaml ---
 
 
@@ -241,13 +270,18 @@ def inserir_entradas_dominios(texto: str, nome_spoke: str) -> str:
 
 
 def inserir_bloco_metadata_spokes(
-    texto: str, nome_spoke: str, github_repo_slug: str | None
+    texto: str,
+    nome_spoke: str,
+    github_repo_slug: str | None,
+    tipo_projeto: str | None = None,
 ) -> str:
     """Acrescenta o bloco metadata.spokes.<nome>, criando a chave spokes
     se essa e a primeira vez que um spoke e registrado neste hub, ou
     inserindo mais uma entrada dentro do bloco spokes ja existente. A
     largura de indentacao e sempre lida do proprio arquivo em vez de
-    fixada em dois espacos, ver _indentacao_filhos."""
+    fixada em dois espacos, ver _indentacao_filhos. tipo_projeto, SPEC-037,
+    ponto de extensao que decide quais workflows reutilizaveis do hub o
+    spoke chamaria, ambos os campos sao opcionais e independentes."""
     linhas = texto.splitlines(keepends=True)
     indice_metadata = _achar_linha(linhas, r"^metadata:\s*$")
     if indice_metadata is None:
@@ -278,20 +312,23 @@ def inserir_bloco_metadata_spokes(
             linhas, indice_spokes, fim_spokes_atual, indent_nivel1 * 2
         )
 
+    campos = []
     if github_repo_slug:
-        bloco_spoke = [
-            f"{indent_entrada}{nome_spoke}:{quebra}",
-            f'{indent_entrada}{indent_nivel1}github_repo_slug: "{github_repo_slug}"{quebra}',
-        ]
+        campos.append(f'{indent_entrada}{indent_nivel1}github_repo_slug: "{github_repo_slug}"{quebra}')
+    if tipo_projeto:
+        campos.append(f'{indent_entrada}{indent_nivel1}tipo_projeto: "{tipo_projeto}"{quebra}')
+
+    if campos:
+        bloco_spoke = [f"{indent_entrada}{nome_spoke}:{quebra}", *campos]
     else:
-        # Repo slug e opcional, SPEC-038, decisao do dono do repositorio,
-        # spoke pode nascer so local sem bloquear o registro. Mapa vazio
-        # em vez de omitir a chave, pra distinguir "registrado sem slug
-        # ainda" de "nunca registrado", ver SPEC-035. Concatenado em vez
-        # de chave aberta duas vezes seguidas dentro do f-string de
-        # proposito, esse par de caracteres no fonte deste arquivo
-        # dispara o checador de token orfao de squad_instantiator.py,
-        # que escaneia todo .py copiado pro alvo.
+        # Nem slug nem tipo_projeto informado, SPEC-038, decisao do dono
+        # do repositorio, spoke pode nascer so local sem bloquear o
+        # registro. Mapa vazio em vez de omitir a chave, pra distinguir
+        # "registrado sem slug ainda" de "nunca registrado", ver SPEC-035.
+        # Concatenado em vez de chave aberta duas vezes seguidas dentro do
+        # f-string de proposito, esse par de caracteres no fonte deste
+        # arquivo dispara o checador de token orfao de
+        # squad_instantiator.py, que escaneia todo .py copiado pro alvo.
         bloco_spoke = [f"{indent_entrada}{nome_spoke}: " + "{}" + quebra]
 
     if indice_spokes is None:
@@ -398,14 +435,80 @@ def instalar_hook_guarda(spoke_dir: Path) -> tuple[bool, str]:
     return True, "commit-msg instalado no spoke, aponta pro staging_guard.py do hub"
 
 
+# --- CI do proprio spoke, apontando pro guardrail generico do hub, SPEC-037 ---
+
+
+MARCADOR_CI = "# Gerado por spoke_registrador.py, SPEC-037."
+CI_YML_SPOKE = (
+    "{marcador}\n"
+    "# Reinstale rodando /registrar-spoke de novo, nao editar a mao.\n"
+    "name: Guardrail compartilhado\n"
+    "on:\n"
+    "  push:\n"
+    "  pull_request:\n"
+    "jobs:\n"
+    "  guardrail-generico:\n"
+    "    uses: {slug}/.github/workflows/guardrail-generico.yml@main\n"
+)
+
+
+def escrever_ci_yml(spoke_dir: Path, dados: dict) -> tuple[bool, str]:
+    """Grava .github/workflows/ci.yml dentro do proprio spoke, nunca do
+    hub, chamando o workflow reutilizavel guardrail-generico.yml do hub
+    via `uses`, SPEC-037. So funciona se o hub tiver github_repo_slug
+    preenchido em metadata, o `uses` precisa do slug real pra resolver o
+    repositorio, nunca grava arquivo com placeholder quebrado.
+
+    Hub sem slug pula esta etapa com aviso suave e deixa o resto do
+    registro concluir normalmente, decisao do dono do repositorio,
+    cenario puramente local, fixtures/hub-simulado e testes unitarios da
+    SPEC-038 inclusos, nunca pode ficar bloqueado por essa etapa.
+
+    Achado da Revisao Ceptica da SPEC-037, slug_hub nunca passava por
+    RE_GITHUB_SLUG antes de entrar em CI_YML_SPOKE.format. Esse campo vem
+    de metadata.github_repo_slug do proprio hub, nunca escrito por este
+    script, nunca validado por confirmar_slug, que so protege o slug do
+    spoke sendo registrado agora. Slug hostil com quebra de linha
+    embutida virava chave nova dentro do job gerado, YAML final ainda
+    valido porem com uses truncado e estrutura corrompida, provado por
+    execucao real contra o modulo. Agora slug fora do formato dono/repo e
+    tratado igual slug ausente, aviso suave, nada gravado."""
+    metadata = dados.get("metadata") if isinstance(dados, dict) else None
+    slug_hub = metadata.get("github_repo_slug") if isinstance(metadata, dict) else None
+    if not slug_hub:
+        return (
+            False,
+            "[AVISO] Hub sem github_repo_slug. .github/workflows/ci.yml nao gravado no spoke",
+        )
+    if not isinstance(slug_hub, str) or not RE_GITHUB_SLUG.match(slug_hub):
+        return (
+            False,
+            f"[AVISO] Hub com github_repo_slug fora do formato dono/repo, {slug_hub!r}. "
+            ".github/workflows/ci.yml nao gravado no spoke",
+        )
+    workflows_dir = spoke_dir / ".github" / "workflows"
+    workflows_dir.mkdir(parents=True, exist_ok=True)
+    conteudo = CI_YML_SPOKE.format(marcador=MARCADOR_CI, slug=slug_hub)
+    (workflows_dir / "ci.yml").write_text(conteudo, encoding="utf-8", newline="\n")
+    return True, "[OK] ci.yml gravado no spoke apontando pro guardrail generico do hub"
+
+
 # --- Orquestracao ---
 
 
-def registrar(nome_spoke: str, github_repo_slug: str | None = None) -> list[str]:
+def registrar(
+    nome_spoke: str,
+    github_repo_slug: str | None = None,
+    tipo_projeto: str | None = None,
+) -> list[str]:
     """Executa o Fluxo 2 completo. Nunca escreve nada se qualquer
-    checagem de entrada falhar, todas rodam antes da primeira escrita."""
+    checagem de entrada falhar, todas rodam antes da primeira escrita.
+    tipo_projeto, SPEC-037, so grava ci.yml se o hub tiver
+    github_repo_slug, hub sem slug nunca aborta o registro por causa
+    disso, ver escrever_ci_yml."""
     nome_spoke = confirmar_nome_spoke(nome_spoke)
     confirmar_slug(github_repo_slug)
+    confirmar_tipo_projeto(tipo_projeto)
 
     dados, erro = carregar_dominios_yaml(RAIZ)
     if dados is None:
@@ -416,7 +519,7 @@ def registrar(nome_spoke: str, github_repo_slug: str | None = None) -> list[str]
 
     texto_original = ARQUIVO_DOMINIOS.read_text(encoding="utf-8")
     texto_novo = inserir_entradas_dominios(texto_original, nome_spoke)
-    texto_novo = inserir_bloco_metadata_spokes(texto_novo, nome_spoke, github_repo_slug)
+    texto_novo = inserir_bloco_metadata_spokes(texto_novo, nome_spoke, github_repo_slug, tipo_projeto)
 
     # Confere que a edicao cirurgica produziu YAML ainda valido antes de
     # gravar qualquer coisa no disco, nunca deixa DOMINIOS.yaml
@@ -446,6 +549,9 @@ def registrar(nome_spoke: str, github_repo_slug: str | None = None) -> list[str]
     hook_instalado, mensagem_hook = instalar_hook_guarda(spoke_dir)
     relatorio.append(f"{'[OK]' if hook_instalado else '[FALHA]'} {mensagem_hook}")
 
+    _, mensagem_ci = escrever_ci_yml(spoke_dir, dados)
+    relatorio.append(mensagem_ci)
+
     return relatorio
 
 
@@ -463,6 +569,15 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="dono/repo do spoke no GitHub, opcional",
     )
+    parser.add_argument(
+        "--tipo-projeto",
+        default=None,
+        help=(
+            "tipo de projeto do spoke, mesma lista fechada de "
+            "CATALOGO_GUARDRAILS.yaml, opcional, decide quais workflows "
+            "reutilizaveis do hub o spoke chamaria, SPEC-037"
+        ),
+    )
     argumentos = parser.parse_args(argv)
 
     reconfigurar = getattr(sys.stdout, "reconfigure", None)
@@ -470,7 +585,9 @@ def main(argv: list[str] | None = None) -> int:
         reconfigurar(errors="replace")
 
     try:
-        relatorio = registrar(argumentos.caminho, argumentos.github_repo_slug)
+        relatorio = registrar(
+            argumentos.caminho, argumentos.github_repo_slug, argumentos.tipo_projeto
+        )
     except ErroRegistro as erro:
         print(str(erro))
         return 1
@@ -487,6 +604,8 @@ def main(argv: list[str] | None = None) -> int:
             "spokes-gitignore",
             "--check",
             "spokes-git",
+            "--check",
+            "spokes-ci",
             "--check",
             "dominios",
         ]
