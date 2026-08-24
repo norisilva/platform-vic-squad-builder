@@ -1,0 +1,81 @@
+# Mapa de dominios da squad. Fonte unica de propriedade de caminho.
+# Regra de casamento: prefixo mais longo vence. Caminho sem dono exige
+# marcador [estrutural] na mensagem de commit quando a guarda existir.
+versao: 1
+atualizado_em: "2026-08-17"
+metadata:
+  version: "1.0"
+  last_updated: "auto"
+  tipo_projeto: "python_backend"
+  github_repo_slug: "acme/hub-simulado"
+  # SPEC-038, Fluxo 1. hub ou unico, escolhido na setima pergunta da
+  # entrevista, SPEC-034 fecha a politica, hub e spokes e o padrao,
+  # repositorio unico e o caso especial declarado. squad_validator.py
+  # (SPEC-040) ja le este campo pra decidir topologia, sem inferencia por
+  # presenca de .git, hub recem montado sem spoke nenhum quebraria essa
+  # inferencia.
+  topologia: "hub"
+  # SPEC-046, correcao de rumo. board era escolhido na entrevista e
+  # descartado apos a montagem, so squad_pipeline.py usava o valor uma
+  # vez para disparar board_sync.py. Agora sobrevive aqui, github, jira
+  # ou none, para qualquer persona rodando dentro da squad ja montada
+  # consultar sem depender de doutrina hardcoded pro GitHub.
+  board: "none"
+  spokes:
+    servico-pagamento:
+      tipo_projeto: "python_backend"
+    servico-pagamento-novo: {}
+    servico-catalogo:
+      github_repo_slug: "parceiro-exemplo/servico-catalogo"
+personas:
+  - vic-pm
+  - vic-arch
+  - vic-dev
+  - vic-reviewer
+  - vic-qa
+  - vic-biz
+dominios:
+  - caminho: .squad/planning/discovery/
+    dono: vic-biz
+    codonos: [vic-pm]
+  - caminho: .squad/planning/
+    dono: vic-pm
+  - caminho: .squad/management/
+    dono: vic-arch
+  - caminho: .squad/code_review/
+    dono: vic-reviewer
+  - caminho: .squad/qa/
+    dono: vic-qa
+  - caminho: .squad/integration/
+    dono: vic-arch
+  - caminho: docs/architecture/
+    dono: vic-arch
+  - caminho: docs/features/
+    dono: vic-pm
+    codonos: [vic-arch]
+  - caminho: docs/guides/
+    dono: vic-qa
+  - caminho: .squad/management/general-rules/
+    dono: vic-arch
+  - caminho: .claude/skills/
+    dono: vic-arch
+  - caminho: .claude/agents/
+    dono: vic-arch
+  - caminho: .github/
+    dono: vic-arch
+    codonos: [vic-reviewer]
+  - caminho: servico-pagamento/src/
+    dono: vic-dev
+  - caminho: servico-pagamento/tests/
+    dono: vic-qa
+    codonos: [vic-dev]
+  - caminho: servico-pagamento-novo/src/
+    dono: vic-dev
+  - caminho: servico-pagamento-novo/tests/
+    dono: vic-qa
+    codonos: [vic-dev]
+  - caminho: servico-catalogo/src/
+    dono: vic-dev
+  - caminho: servico-catalogo/tests/
+    dono: vic-qa
+    codonos: [vic-dev]

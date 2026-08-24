@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+servico-pagamento/
+servico-pagamento-novo/
+servico-catalogo/

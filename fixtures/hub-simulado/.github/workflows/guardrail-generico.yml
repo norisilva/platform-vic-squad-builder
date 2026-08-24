@@ -1,0 +1,27 @@
+# Workflow reutilizavel do hub, SPEC-037. Cada spoke chama este arquivo
+# via `uses`, nunca copia o conteudo. Referenciado por @main a partir do
+# ci.yml de cada spoke, GitHub Actions resolve a versao mais atual deste
+# arquivo em tempo de execucao, nunca uma copia baixada uma vez, ver
+# SPEC-037 secao "Referencia por @main".
+#
+# Guardrail transversal, sem suposicao de stack, todo spoke sempre chama
+# este workflow. Roda no runner do proprio spoke, com o checkout do
+# spoke, nunca do hub. Workflows por stack, guardrail-java_backend.yml e
+# equivalentes, ficam fora deste arquivo por enquanto, ver README.md
+# desta mesma pasta.
+name: Guardrail generico
+
+on:
+  workflow_call:
+
+jobs:
+  guardrail-generico:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confere marcador de conflito de merge esquecido
+        run: |
+          if git grep -I '<<<<<<< HEAD'; then
+            echo "Marcador de conflito de merge encontrado, resolva antes de prosseguir."
+            exit 1
+          fi

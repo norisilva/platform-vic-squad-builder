@@ -1,0 +1,58 @@
+python_backend:
+  - titulo: "Criar suite E2E com pytest e requests (API)"
+    descricao: "Criar suite de testes em .squad/qa/e2e/ validando contratos JSON. Deve rodar integrado no CI."
+    persona: "vic-qa"
+    prioridade: "P0"
+  - titulo: "Testes de Carga com k6"
+    descricao: "Criar scripts JS para testar limite de requests/sec dos endpoints criticos."
+    persona: "vic-qa"
+    prioridade: "P1"
+
+java_backend:
+  - titulo: "Suite E2E REST Assured"
+    descricao: "Criar suite em .squad/qa/ usando REST Assured e JUnit para validar chamadas as APIs locais/staging."
+    persona: "vic-qa"
+    prioridade: "P0"
+  - titulo: "Testes de Carga com k6"
+    descricao: "Criar scripts de carga simulando cenarios reais e ramp-up."
+    persona: "vic-qa"
+    prioridade: "P1"
+
+typescript_backend:
+  - titulo: "Criar Colecao Postman/Newman"
+    descricao: "Exportar endpoints para colecao. Integrar newman run no CI. Validar schemas e status."
+    persona: "vic-qa"
+    prioridade: "P0"
+  - titulo: "Validacao de Contratos (Pact)"
+    descricao: "Implementar testes de contrato consumer-driven."
+    persona: "vic-qa"
+    prioridade: "P1"
+
+typescript_frontend:
+  - titulo: "Criar suite Playwright E2E"
+    descricao: "Cobrir login e fluxo principal da UI. Rodar headless no CI."
+    persona: "vic-qa"
+    prioridade: "P0"
+  - titulo: "Lighthouse CI"
+    descricao: "Auditar metricas LCP, CLS. Definir budgets de performance para quebrar o build se estiver lento."
+    persona: "vic-qa"
+    prioridade: "P1"
+
+go_backend:
+  - titulo: "Suite grpcurl ou k6"
+    descricao: "Criar automacao black-box contra os servicos Go compilados."
+    persona: "vic-qa"
+    prioridade: "P0"
+  - titulo: "Load Test com ghz (gRPC) ou k6 (HTTP)"
+    descricao: "Configurar carga massiva concorrente e definir thresholds (p99 < 50ms)."
+    persona: "vic-qa"
+    prioridade: "P1"
+outro:
+  - titulo: "Suite E2E Generica"
+    descricao: "Criar suite de testes em .squad/qa/ validando os contratos ou rotas principais."
+    persona: "vic-qa"
+    prioridade: "P0"
+  - titulo: "Auditoria de Performance"
+    descricao: "Configurar automacao para medir metricas chave de tempo de resposta."
+    persona: "vic-qa"
+    prioridade: "P1"

@@ -1,0 +1,8 @@
+"""Coloca o diretorio das ferramentas no caminho de import dos testes."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

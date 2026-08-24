@@ -1,0 +1,7 @@
+# Manuais e Guias (`docs/guides/`)
+
+Esta pasta guarda tutoriais, tutoriais de instalacao e guias de operacao passo-a-passo voltados para os usuarios finais.
+
+**Dono:** `vic-qa` (Focado em manter os guias sempre atualizados com a experiencia real de uso).
+
+> Este e um arquivo de exemplo do Esqueleto Agnostico. Mantenha ou delete conforme a necessidade do projeto alvo.
