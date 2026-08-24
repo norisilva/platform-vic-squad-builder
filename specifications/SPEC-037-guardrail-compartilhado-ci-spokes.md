@@ -2,7 +2,7 @@
 id: SPEC-037
 titulo: Distribuicao de guardrail compartilhado pra CI de cada spoke
 severidade: planejamento
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:

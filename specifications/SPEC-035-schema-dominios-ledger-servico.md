@@ -2,7 +2,7 @@
 id: SPEC-035
 titulo: Extensao de schema, DOMINIOS.yaml e LEDGER.jsonl ganham dimensao de servico
 severidade: planejamento
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:

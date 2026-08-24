@@ -2,7 +2,7 @@
 id: SPEC-033
 titulo: Vocabulario e taxonomia, hub, spoke, servico, malha
 severidade: planejamento
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:

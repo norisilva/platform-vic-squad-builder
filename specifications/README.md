@@ -76,16 +76,16 @@ cada fechamento, revisao ceptica e correcao de rumo em
 
 | id | titulo curto | status |
 |---|---|---|
-| [SPEC-032](SPEC-032-fundamentos-discovery-microservicos.md) | Fundamentos do discovery, causa raiz e descoberta de configuracao pelo IDE | em discovery |
-| [SPEC-033](SPEC-033-vocabulario-hub-spoke-servico.md) | Vocabulario e taxonomia, hub, spoke, servico, malha | planejado |
+| [SPEC-032](SPEC-032-fundamentos-discovery-microservicos.md) | Fundamentos do discovery, causa raiz e descoberta de configuracao pelo IDE | corrigido |
+| [SPEC-033](SPEC-033-vocabulario-hub-spoke-servico.md) | Vocabulario e taxonomia, hub, spoke, servico, malha | corrigido |
 | [SPEC-034](SPEC-034-convivencia-modelo-repositorio-unico.md) | Convivencia entre modelo hub e spokes e modelo de repositorio unico | corrigido |
-| [SPEC-035](SPEC-035-schema-dominios-ledger-servico.md) | Extensao de schema, DOMINIOS.yaml e LEDGER.jsonl ganham dimensao de servico | planejado |
-| [SPEC-036](SPEC-036-hook-guarda-spoke-para-hub.md) | Mecanismo do hook de guarda, ledger do hub alcancado a partir de um spoke | planejado |
-| [SPEC-037](SPEC-037-guardrail-compartilhado-ci-spokes.md) | Distribuicao de guardrail compartilhado pra CI de cada spoke | planejado |
+| [SPEC-035](SPEC-035-schema-dominios-ledger-servico.md) | Extensao de schema, DOMINIOS.yaml e LEDGER.jsonl ganham dimensao de servico | corrigido |
+| [SPEC-036](SPEC-036-hook-guarda-spoke-para-hub.md) | Mecanismo do hook de guarda, ledger do hub alcancado a partir de um spoke | corrigido |
+| [SPEC-037](SPEC-037-guardrail-compartilhado-ci-spokes.md) | Distribuicao de guardrail compartilhado pra CI de cada spoke | corrigido |
 | [SPEC-038](SPEC-038-fluxo-montagem-hub-e-spoke.md) | Fluxo de montagem, montar hub e registrar spoke | corrigido |
 | [SPEC-039](SPEC-039-board-multi-repositorio-github-jira.md) | Board multi repositorio, GitHub Projects e extensao do gerador Jira | planejado |
 | [SPEC-040](SPEC-040-validador-squad-hub-e-spokes.md) | Validador de squad hub e spokes | corrigido |
-| [SPEC-041](SPEC-041-fixture-simulacao-hub-e-spokes.md) | Fixture de simulacao, hub com spokes de mentira pra validar o desenho | planejado |
+| [SPEC-041](SPEC-041-fixture-simulacao-hub-e-spokes.md) | Fixture de simulacao, hub com spokes de mentira pra validar o desenho | corrigido |
 | [SPEC-042](SPEC-042-extensao-vscode-companheira.md) | Extensao de VS Code companheira, camada deterministica pro modelo hub e spokes | em discovery |
 | [SPEC-043](SPEC-043-migracao-repositorio-unico-para-hub.md) | Migracao, squad existente de repositorio unico virando hub e spokes | planejado |
 | [SPEC-044](SPEC-044-politica-merge-ledger-jsonl.md) | Documentacao afirma politica de merge union do ledger que nao existe no codigo | corrigido |

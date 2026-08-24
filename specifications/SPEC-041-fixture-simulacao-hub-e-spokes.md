@@ -2,7 +2,7 @@
 id: SPEC-041
 titulo: Fixture de simulacao, hub com spokes de mentira pra validar o desenho
 severidade: planejamento
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:

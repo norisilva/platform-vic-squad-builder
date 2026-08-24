@@ -2,7 +2,7 @@
 id: SPEC-032
 titulo: Fundamentos do discovery, causa raiz e descoberta de configuracao pelo IDE
 severidade: planejamento
-status: em discovery
+status: corrigido
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:

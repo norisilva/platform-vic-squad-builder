@@ -2,7 +2,7 @@
 id: SPEC-036
 titulo: Mecanismo do hook de guarda, ledger do hub alcancado a partir de um spoke
 severidade: planejamento
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:
