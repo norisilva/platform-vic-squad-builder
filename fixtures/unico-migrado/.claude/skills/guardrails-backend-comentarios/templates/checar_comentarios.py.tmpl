@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Guardrail de comentarios objetivos, gerado pela skill guardrails-backend-comentarios.
+
+Nao editar esta copia a mao, editar o template em
+../../../.claude/skills/guardrails-backend-comentarios/templates/checar_comentarios.py.tmpl
+e regerar com scripts/render_comentarios.py. Ver
+.squad/code_review/guardrails/README.md.
+
+Escaneia arquivos fonte java em busca de comentario nao objetivo, codigo
+comentado, caractere fora de ASCII, TODO ou FIXME sem identificador
+rastreavel, comentario de bloco vazio, javadoc com frase de preenchimento
+e comentario de linha unica longo demais. Redundancia semantica, um
+comentario que parafraseia o codigo sem repetir sintaxe literal, fica fora
+do alcance mecanico, isso permanece revisao humana do vic-reviewer.
+
+Uso
+    python checar_comentarios.py --src caminho/do/codigo [--extensao .java]
+
+Sai com codigo 1 se achar violacao, 0 se limpo.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+MAX_COMENTARIO_LINHA = ${max_comment_length}
+
+PADRAO_TODO = re.compile(r"\b(TODO|FIXME)\b", re.IGNORECASE)
+PADRAO_TODO_COM_ID = re.compile(r"\A(TODO|FIXME)\([^)]+\)", re.IGNORECASE)
+PADRAO_CODIGO_COMENTADO = re.compile(r"^([\w.\[\]<>]+\s+)*[\w.\[\]<>]+\s*[=(].*[;{}]\s*$$")
+FRASES_ENCHIMENTO = ("este metodo", "esta funcao serve para", "basicamente", "simplesmente", "apenas")
+
+
+def extrair_comentarios(texto: str) -> list[tuple[int, str, str]]:
+    """Retorna (numero_linha, tipo, conteudo) para cada comentario do texto.
+
+    tipo e 'linha' para // ou 'bloco' para /* */. Ignora // e /* dentro de
+    literal de string, de char ou de text block do Java 15+, para nao
+    confundir codigo com comentario. O delimitador de tres aspas duplas do
+    text block e tratado como unidade atomica, nunca como tres toggles de
+    aspas simples, senao uma aspas dupla solta dentro do conteudo do bloco
+    trava o parser em modo string pelo resto do arquivo inteiro.
+
+    Limite conhecido e aceitavel, tres ou mais aspas duplas cruas seguidas
+    dentro do conteudo do text block, sem escape. O proprio javac proibe
+    isso, exige `\"` na ultima aspas da sequencia pra compilar, entao
+    codigo Java valido nunca produz esse padrao. Se aparecer mesmo assim,
+    em codigo temporario ainda quebrado durante edicao, o parser tenta se
+    recuperar e normalmente acha o proximo delimitador real, sem garantia
+    formal para todo caso.
+    """
+    comentarios: list[tuple[int, str, str]] = []
+    i = 0
+    n = len(texto)
+    linha = 1
+    dentro_string = False
+    dentro_char = False
+    dentro_text_block = False
+    while i < n:
+        c = texto[i]
+        if c == "\n":
+            linha += 1
+            i += 1
+            continue
+        if dentro_text_block:
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"' and texto[i : i + 3] == '"""':
+                dentro_text_block = False
+                i += 3
+                continue
+            i += 1
+            continue
+        if dentro_string:
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"':
+                dentro_string = False
+            i += 1
+            continue
+        if dentro_char:
+            if c == "\\":
+                i += 2
+                continue
+            if c == "'":
+                dentro_char = False
+            i += 1
+            continue
+        if c == '"' and texto[i : i + 3] == '"""':
+            dentro_text_block = True
+            i += 3
+            continue
+        if c == '"':
+            dentro_string = True
+            i += 1
+            continue
+        if c == "'":
+            dentro_char = True
+            i += 1
+            continue
+        if c == "/" and i + 1 < n and texto[i + 1] == "/":
+            fim = texto.find("\n", i)
+            fim = fim if fim != -1 else n
+            conteudo = texto[i + 2 : fim]
+            comentarios.append((linha, "linha", conteudo))
+            i = fim
+            continue
+        if c == "/" and i + 1 < n and texto[i + 1] == "*":
+            fim = texto.find("*/", i + 2)
+            fim_conteudo = fim if fim != -1 else n
+            conteudo = texto[i + 2 : fim_conteudo]
+            comentarios.append((linha, "bloco", conteudo))
+            linha += conteudo.count("\n")
+            i = fim_conteudo + 2 if fim != -1 else n
+            continue
+        i += 1
+    return comentarios
+
+
+def verificar_texto(texto: str, max_linha: int = MAX_COMENTARIO_LINHA) -> list[dict]:
+    violacoes: list[dict] = []
+    for numero_linha, tipo, conteudo in extrair_comentarios(texto):
+        stripped = conteudo.strip()
+
+        if any(ord(ch) > 127 for ch in conteudo):
+            violacoes.append({
+                "linha": numero_linha, "regra": "nao-ascii",
+                "detalhe": "comentario com caractere fora de ASCII, emoji ou diacritico",
+            })
+
+        linhas_do_comentario = conteudo.splitlines() if tipo == "bloco" else [stripped]
+        for offset, linha_bruta in enumerate(linhas_do_comentario):
+            linha_normalizada = linha_bruta.strip(" \t*")
+            if linha_normalizada and PADRAO_CODIGO_COMENTADO.match(linha_normalizada):
+                violacoes.append({
+                    "linha": numero_linha + offset, "regra": "codigo-comentado",
+                    "detalhe": "linha comentada parece codigo valido, remover em vez de comentar",
+                })
+
+        for correspondencia in PADRAO_TODO.finditer(conteudo):
+            resto = conteudo[correspondencia.start():]
+            if not PADRAO_TODO_COM_ID.match(resto):
+                violacoes.append({
+                    "linha": numero_linha, "regra": "todo-sem-id",
+                    "detalhe": "TODO ou FIXME sem identificador entre parenteses, formato TODO(SQ-042)",
+                })
+
+        if tipo == "bloco" and re.sub(r"[\s*.\-!,;:]", "", stripped) == "":
+            violacoes.append({
+                "linha": numero_linha, "regra": "bloco-vazio",
+                "detalhe": "comentario de bloco vazio ou so com pontuacao",
+            })
+
+        if tipo == "bloco" and conteudo.lstrip().startswith("*"):
+            primeira_linha_util = next(
+                (l.strip(" \t*") for l in stripped.splitlines() if l.strip(" \t*")), ""
+            )
+            if any(primeira_linha_util.lower().startswith(frase) for frase in FRASES_ENCHIMENTO):
+                violacoes.append({
+                    "linha": numero_linha, "regra": "javadoc-com-enchimento",
+                    "detalhe": f"javadoc comeca com frase de preenchimento, comece pelo verbo de acao",
+                })
+
+        if tipo == "linha" and len(conteudo) > max_linha:
+            violacoes.append({
+                "linha": numero_linha, "regra": "comentario-longo-demais",
+                "detalhe": f"comentario de linha unica acima de {max_linha} caracteres",
+            })
+
+    return violacoes
+
+
+def verificar_arquivo(caminho: Path, max_linha: int = MAX_COMENTARIO_LINHA) -> list[dict]:
+    texto = caminho.read_text(encoding="utf-8")
+    violacoes = verificar_texto(texto, max_linha)
+    for violacao in violacoes:
+        violacao["arquivo"] = str(caminho)
+    return violacoes
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Guardrail de comentarios objetivos")
+    parser.add_argument("--src", required=True, type=Path, help="Diretorio raiz do codigo fonte")
+    parser.add_argument("--extensao", default=".java", help="Extensao dos arquivos a escanear")
+    args = parser.parse_args(argv)
+
+    todas_violacoes: list[dict] = []
+    for caminho in sorted(args.src.rglob(f"*{args.extensao}")):
+        todas_violacoes.extend(verificar_arquivo(caminho))
+
+    if not todas_violacoes:
+        print("[OK] nenhuma violacao de comentario encontrada")
+        return 0
+
+    for violacao in todas_violacoes:
+        print(f"[FALHA] {violacao['arquivo']}:{violacao['linha']} {violacao['regra']}, {violacao['detalhe']}")
+    print(f"[FALHA] {len(todas_violacoes)} violacao(oes) de comentario encontrada(s)")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

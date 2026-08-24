@@ -41,7 +41,7 @@ CAMPOS_PERMITIDOS = set(CAMPOS_OBRIGATORIOS) | set(CAMPOS_OPCIONAIS)
 # arquivo, ref e detalhe podem ganhar contexto. O resto nunca muda.
 CAMPOS_IMUTAVEIS = ("tipo", "de", "para", "data", "titulo")
 
-TIPOS_VALIDOS = {"handoff", "intervencao", "barragem", "decisao", "checkpoint"}
+TIPOS_VALIDOS = {"handoff", "intervencao", "barragem", "decisao", "checkpoint", "migracao"}
 STATUS_VALIDOS = {"aberto", "em-execucao", "fechado", "obsoleto"}
 # Linha fechada ou obsoleta e registro do passado, isenta da checagem de
 # existencia de caminho. Linha viva precisa apontar para arquivo real.

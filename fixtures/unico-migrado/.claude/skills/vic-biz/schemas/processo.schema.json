@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://squad-consultor/schemas/processo.schema.json",
+  "title": "processo.json",
+  "description": "Saida estruturada do Estagio 2 da persona vic-biz, SPEC-030. Documento de referencia, a validacao real em scripts/processo_parser.py, funcao validar, e hand-rolled, sem dependencia de biblioteca jsonschema, mesmo principio de schemas/brd.schema.json.",
+  "type": "object",
+  "required": ["atores", "passos", "regras"],
+  "additionalProperties": false,
+  "properties": {
+    "atores": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["nome", "raia"],
+        "additionalProperties": false,
+        "properties": {
+          "nome": { "type": "string", "minLength": 1, "description": "Rotulo visivel da raia no fluxograma." },
+          "raia": { "type": "string", "minLength": 1, "pattern": "^[a-zA-Z0-9_-]+$", "description": "Identificador curto, vira o id do subgraph no Mermaid, unico dentro do processo." }
+        }
+      }
+    },
+    "passos": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "tipo", "ator", "descricao"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "description": "Curto, sem espaco, unico dentro do processo." },
+          "tipo": { "type": "string", "enum": ["inicio", "acao", "decisao", "fim"] },
+          "ator": { "type": "string", "minLength": 1, "description": "Precisa casar com a raia de um ator declarado." },
+          "descricao": { "type": "string", "minLength": 1 },
+          "proximo": { "type": "string", "description": "Obrigatorio para tipo inicio e acao, id de outro passo." },
+          "proximo_se_sim": { "type": "string", "description": "Obrigatorio para tipo decisao, id de outro passo." },
+          "proximo_se_nao": { "type": "string", "description": "Obrigatorio para tipo decisao, id de outro passo." }
+        }
+      }
+    },
+    "regras": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["condicao", "acao"],
+        "additionalProperties": false,
+        "properties": {
+          "condicao": { "type": "string", "minLength": 1 },
+          "acao": { "type": "string", "minLength": 1 }
+        }
+      },
+      "description": "Tabela de decisao BRE. Pode ser lista vazia, mas o campo sempre existe."
+    }
+  }
+}

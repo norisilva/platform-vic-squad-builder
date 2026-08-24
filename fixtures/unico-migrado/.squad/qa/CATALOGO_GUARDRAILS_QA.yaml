@@ -1,0 +1,20 @@
+# Lido por scripts/qa_guardrails_catalog.py, SPEC-018. Formato plano, uma
+# lista de guardrails, cada campo string de uma linha so, exceto
+# tipo_projeto_aplicavel, que e uma lista inline entre colchetes. Nao usar
+# YAML aninhado nem valor multilinha, o parser e propositalmente burro,
+# mesmo principio de scripts/guardrails_extractor.py (motor do produto),
+# nenhuma dependencia externa de biblioteca YAML.
+guardrails:
+  - id: k6_load_test
+    nome: Teste de Carga K6
+    skill: guardrails-qa-k6
+    escopo: http_performance
+    severidade_falha: bloqueante
+    tipo_projeto_aplicavel: [java_backend, python_backend, node_backend]
+  - id: playwright_e2e
+    nome: Testes E2E Playwright
+    skill: guardrails-qa-playwright
+    escopo: ui_e2e
+    severidade_falha: alto
+    tipo_projeto_aplicavel: [frontend, fullstack]
+    status: catalogo_apenas

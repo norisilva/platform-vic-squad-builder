@@ -53,6 +53,7 @@ SKILLS_DE_FERRAMENTA = {
     "github-issue-sync",
     "guardrails-setup",
     "registrar-spoke",
+    "migrar-para-hub",
     "guardrails-backend-construtor",
     "guardrails-backend-archunit-java",
     "guardrails-backend-archunit-springboot",
