@@ -113,6 +113,22 @@ def adicionar_ao_project(url_issue: str, numero, dono: str, dry_run: bool):
         print(f"[AVISO] Nao foi possivel associar a issue ao Project. {e.stderr}", file=sys.stderr)
 
 
+def abortar_se_repo_inexistente(stderr: str | None, repo: str):
+    """BUG-002. gh devolve erro cru de GraphQL, 'Could not resolve to a
+    Repository', quando o repo remoto informado em --repo (ou resolvido
+    via servico/DOMINIOS.yaml) ainda nao foi criado no GitHub. Intercepta
+    esse caso especifico e sai com mensagem amigavel em vez de deixar o
+    stack trace do GraphQL vazar pro usuario final."""
+    if stderr and "Could not resolve to a Repository" in stderr:
+        print(
+            f"Erro: O repositorio remoto '{repo}' nao foi encontrado no "
+            "GitHub. Verifique se ele ja foi criado e se voce esta "
+            "autenticado corretamente.",
+            file=sys.stderr,
+        )
+        sys.exit(6)
+
+
 def create_github_issue(titulo: str, descricao: str, persona: str, repo: str, dry_run: bool, numero_project=None, dono_project=None, servico: str | None = None):
     # servico vira --label na issue, paridade com o gerador Jira, SPEC-039.
     # subprocess.run recebe lista de argv, nunca shell=True, o valor chega
@@ -137,6 +153,9 @@ def create_github_issue(titulo: str, descricao: str, persona: str, repo: str, dr
         if issues:
             print(f"[-] Ignorando: Issue '{titulo}' ja existe (ID: {issues[0].get('number')}) no repo {repo}")
             return
+    except subprocess.CalledProcessError as e:
+        abortar_se_repo_inexistente(e.stderr, repo)
+        print(f"Aviso: Nao foi possivel buscar issues existentes. Erro: {e.stderr or e}")
     except Exception as e:
         print(f"Aviso: Nao foi possivel buscar issues existentes. Erro: {e}")
 
@@ -152,6 +171,9 @@ def create_github_issue(titulo: str, descricao: str, persona: str, repo: str, dr
         # do gh, motivo de fato da falha, ficava presa no processo e nunca
         # chegava ao terminal, regressao que a versao anterior nao tinha
         # porque rodava sem capturar stdout/stderr.
+        # BUG-002, repo remoto inexistente e um erro comum e recuperavel,
+        # merece mensagem amigavel em vez do GraphQL cru abaixo.
+        abortar_se_repo_inexistente(e.stderr, repo)
         print(f"Erro ao criar issue '{titulo}': {e.stderr or e}", file=sys.stderr)
         sys.exit(6)
 

@@ -26,13 +26,57 @@ from pathlib import Path
 from pipeline_common import run_stage, get_cards_from_json, carregar_run_file
 
 
+def get_foundational_cards():
+    """Deck fundacional, BUG-003 e SPEC-053.
+
+    Fixo e independente do catalogo de guardrail do tipo de projeto, ao
+    contrario dos cards de code_review e qa, que so existem se o
+    catalogo tiver regra para o tipo de projeto instanciado. Sem este
+    deck, toda squad nova nascia so com cards de qualidade de codigo,
+    sem nada de descoberta de negocio, desenho de solucao ou governanca
+    agile. Estritamente aditivo, nunca substitui os cards extraidos.
+    """
+    return [
+        {
+            "titulo": "Discovery & BPMN",
+            "descricao": "Alinhamento com stakeholders, extracao de BRD e modelagem do fluxo de negocio antes da solucao existir.",
+            "persona": "vic-biz",
+            "prioridade": "P0",
+            "dominio": "business/discovery",
+        },
+        {
+            "titulo": "Desenho de Solucao & Integracoes",
+            "descricao": "Desenho macro do sistema, C4 Model e mapeamento de integracoes externas antes do codigo comecar.",
+            "persona": "vic-solution-arch",
+            "prioridade": "P0",
+            "dominio": "architecture/solution",
+        },
+        {
+            "titulo": "Workflow, Roadmap & DoD/DoR de Produto",
+            "descricao": "Refinamento de backlog, priorizacao do roadmap e definicao de DoD/DoR de produto para as historias da squad.",
+            "persona": "vic-pm",
+            "prioridade": "P0",
+            "dominio": "agile/governance",
+        },
+        {
+            "titulo": "DoR/DoD Tecnico & Padroes base",
+            "descricao": "Definicao dos padroes de codigo, DoR/DoD tecnico e das Catracas de Fase que toda entrega precisa cumprir.",
+            "persona": "vic-arch",
+            "prioridade": "P0",
+            "dominio": "architecture/code",
+        },
+    ]
+
+
 def run_cards_generator(report_data: list, target_dir: Path, repo_root: Path):
     """Roda extract_reviewer -> extract_qa -> cards, retorna a lista mesclada.
 
     O estagio cards nao chama processo nenhum, so le de volta os dois
     JSON que os extractors acabaram de gravar dentro do alvo e mescla
     numa lista unica, cada item ganha o campo dominio para quem for
-    montar o board depois separar review de qa sem adivinhar.
+    montar o board depois separar review de qa sem adivinhar. O deck
+    fundacional de get_foundational_cards entra sempre, alem dos cards
+    extraidos, nunca no lugar deles.
     """
     cmd_extract_rev = [
         sys.executable, ".squad/management/tools/guardrails_extractor.py",
@@ -54,6 +98,7 @@ def run_cards_generator(report_data: list, target_dir: Path, repo_root: Path):
         all_cards.append({**card, "dominio": "code_review"})
     for card in cards_qa:
         all_cards.append({**card, "dominio": "qa"})
+    all_cards.extend(get_foundational_cards())
 
     report_data.append({
         "stage": "cards",

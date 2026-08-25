@@ -21,12 +21,13 @@ Nota de implementação, o texto original de SPEC-024 apontava as seções Perso
 |---|---|---|---|---|
 | vic-biz | Analista de negócio, descoberta antes da feature existir, dono do BRD | `/vic-biz` ou menção direta | `.squad/planning/discovery/` | Decompor User Story. Tocar ROADMAP.md ou Issue. Escrever brd.json/brd.md a mão, sempre via scripts/brd_parser.py. |
 | vic-pm | Staff Data Product Manager, dona do backlog, ROADMAP e Issues | `/vic-pm` ou menção direta | Planejamento e priorização | Escrever código de produção. Ativar por inferência de palavra-chave. |
-| vic-arch | Tech Lead e Arquiteto de Software, fiscal das Catracas de Fase | `/vic-arch` ou menção direta | Decisão arquitetural | Implementar feature em `src/` no lugar de vic-dev. |
+| vic-solution-arch | Arquiteta de Soluções, desenho macro de sistema, arquitetura corporativa, C4 Model e integrações externas, antes do código existir | `/vic-solution-arch` ou menção direta | `.squad/planning/discovery/` (codona) | Escrever código de produção. Fiscalizar Catraca de Fase. Auditar revisão de PR. |
+| vic-arch | Tech Lead e Arquiteto de Software, base de código, DoR/DoD técnico e fiscal das Catracas de Fase | `/vic-arch` ou menção direta | Decisão arquitetural de código | Implementar feature em `src/` no lugar de vic-dev. Desenhar C4 Model ou arquitetura corporativa no lugar de vic-solution-arch. |
 | vic-dev | Engenheiro de software e de dados, implementa em `src/` com TDD | `/vic-dev` ou menção direta | `src/`, `tests/` | Pular TDD. Aprovar a própria revisão. |
 | vic-reviewer | Lançadora, delega revisão de código ao agente isolado `agente-vic-reviewer` | `/vic-reviewer` ou menção direta | Revisão de código, grava linha proposta no ledger | Escrever código de produção. Revisar sem lançar o agente isolado. |
 | vic-qa | Lançadora, delega validação black-box ao agente isolado `agente-vic-qa` | `/vic-qa` ou menção direta | QA, grava linha proposta no ledger | Ler `src/` da aplicação. |
 
-Todas as seis personas, mesma regra em comum, nunca ativam por inferência de palavra-chave, sempre por invocação explícita do humano.
+Todas as sete personas, mesma regra em comum, nunca ativam por inferência de palavra-chave, sempre por invocação explícita do humano. `vic-solution-arch` adicionada por [SPEC-053](../specifications/SPEC-053-persona-solution-arch.md), corrigindo BUG-003, ver `docs/BUG_TRACKER.md`.
 
 ## Skills Orquestradoras
 

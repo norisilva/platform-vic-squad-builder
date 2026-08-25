@@ -156,3 +156,26 @@ Mesma disciplina de SPEC-030, informada pelos achados reais de
    codono in entrada.get("codonos", [])` nao limita quantidade, aceita
    lista com mais de uma persona sem problema, checagem feita durante o
    planejamento desta SPEC, nao precisa refazer na implementacao.
+
+## Correcao de Rumo (2026-08-25)
+
+BUG-003, achado durante o Dia 2 do hardening do MVP
+(`docs/MVP-HARDENING-PLAN.md`), expos que colocar C4 Model e desenho
+macro de sistema dentro de `vic-arch` deixava a persona acumulando dois
+papeis de natureza diferente, Tech Lead que fiscaliza a base de codigo
+existente e Arquiteto de Solucoes que desenha o sistema antes do codigo
+existir. A secao "Persona e dominio" acima, "vic-arch, persona ja
+existente, sem persona nova", fica preservada como registro historico da
+decisao original, nunca apagada, mas deixa de valer.
+
+[SPEC-053](SPEC-053-persona-solution-arch.md) cria `vic-solution-arch`,
+persona nova, e realoca pra ela o escopo de C4 Model, todos os niveis
+que o desenho exigir, nao so Context, arquitetura corporativa e
+integracoes externas. Quando esta SPEC-031 for implementada de verdade,
+os artefatos de C4 Context e 12-factor descritos acima nascem sob
+`vic-solution-arch`, nao sob `vic-arch`, e o `codonos` de
+`.squad/planning/discovery/` em `DOMINIOS.yaml` troca `vic-arch` por
+`vic-solution-arch`, ja aplicado por SPEC-053 mesmo antes desta SPEC
+executar. Nenhum arquivo da lista `arquivos_afetados` acima chegou a ser
+criado, a reversao troca dono de escopo ainda no papel, nao desfaz
+codigo.

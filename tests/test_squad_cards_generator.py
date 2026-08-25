@@ -40,6 +40,16 @@ def get_config_data():
     }
 
 
+CARDS_FUNDACIONAIS_ESPERADOS = {
+    ("Discovery & BPMN", "vic-biz", "business/discovery"),
+    ("Desenho de Solucao & Integracoes", "vic-solution-arch", "architecture/solution"),
+    ("Workflow, Roadmap & DoD/DoR de Produto", "vic-pm", "agile/governance"),
+    ("DoR/DoD Tecnico & Padroes base", "vic-arch", "architecture/code"),
+}
+
+DOMINIOS_VALIDOS = {"code_review", "qa"} | {dominio for _titulo, _persona, dominio in CARDS_FUNDACIONAIS_ESPERADOS}
+
+
 def _repo_root():
     return Path(__file__).resolve().parent.parent
 
@@ -74,7 +84,7 @@ def test_cards_generator_golden_via_target():
         assert len(manifest) > 0
         for card in manifest:
             assert set(card.keys()) >= {"titulo", "descricao", "persona", "prioridade", "dominio"}
-            assert card["dominio"] in ("code_review", "qa")
+            assert card["dominio"] in DOMINIOS_VALIDOS
 
         # cards_reviewer.json e cards_qa.json continuam sendo gravados dentro
         # do alvo, mesmo artefato que squad_pipeline.py sempre produziu, o
@@ -101,6 +111,29 @@ def test_cards_generator_via_run_file():
         res = subprocess.run(cmd, capture_output=True, text=True)
         assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
         assert manifest_path.exists()
+
+
+def test_cards_generator_inclui_deck_fundacional():
+    """BUG-003, SPEC-053. O deck fundacional e fixo, sempre presente no
+    manifesto de qualquer squad instanciada, independente do catalogo de
+    guardrail do tipo de projeto, e estritamente aditivo aos cards de
+    code_review e qa que os extractors ja produziam."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+
+        cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
+        manifest_path = Path(temp_dir) / "cards_manifest.json"
+        cmd = [sys.executable, str(cards_script), "--target", str(target_dir), "--manifest-out", str(manifest_path)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        encontrados = {(c["titulo"], c["persona"], c["dominio"]) for c in manifest}
+        faltando = CARDS_FUNDACIONAIS_ESPERADOS - encontrados
+        assert not faltando, f"deck fundacional incompleto, faltando: {faltando}"
+
+        assert any(c["dominio"] == "code_review" for c in manifest), "deck fundacional nao pode substituir cards de code_review"
+        assert any(c["dominio"] == "qa" for c in manifest), "deck fundacional nao pode substituir cards de qa"
 
 
 def test_cards_generator_sem_squad_instanciada_retorna_2():

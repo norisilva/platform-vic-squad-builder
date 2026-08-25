@@ -2,7 +2,7 @@
 # Regra de casamento: prefixo mais longo vence. Caminho sem dono exige
 # marcador [estrutural] na mensagem de commit quando a guarda existir.
 versao: 1
-atualizado_em: "2026-08-17"
+atualizado_em: "2026-08-25"
 metadata:
   version: "1.0"
   last_updated: "auto"
@@ -28,6 +28,7 @@ personas:
   - vic-reviewer
   - vic-qa
   - vic-biz
+  - vic-solution-arch
 dominios:
   - caminho: {{DIR_SRC}}
     dono: vic-dev
@@ -36,7 +37,7 @@ dominios:
     codonos: [vic-dev]
   - caminho: .squad/planning/discovery/
     dono: vic-biz
-    codonos: [vic-pm]
+    codonos: [vic-pm, vic-solution-arch]
   - caminho: .squad/planning/
     dono: vic-pm
   - caminho: .squad/management/

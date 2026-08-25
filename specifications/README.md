@@ -306,3 +306,26 @@ LEDGER.jsonl ainda, isso fica para SPEC de implementacao subsequente.
 Status planejado mantido por decisao do usuario, scaffolding criado e
 compilando nesta rodada, mas a funcionalidade completa de v1 descrita
 em SPEC-042 ainda nao esta implementada.
+
+## Fase 10: Hardening do MVP
+
+| id | titulo curto | status |
+|---|---|---|
+| [SPEC-053](SPEC-053-persona-solution-arch.md) | Persona vic-solution-arch e deck fundacional de cards, correcao de BUG-003 | corrigido |
+
+Feature freeze declarado em `docs/MVP-HARDENING-PLAN.md`, tres dias de
+blindagem e correcao de bug antes do fim do MVP. BUG-003, achado no Dia
+2 do roteiro de geracao de cards, expos deck fundacional enviesado
+inteiramente para qualidade de codigo e vacuo de persona pro desenho
+macro de solucao, `vic-arch` acumulando Tech Lead e Arquiteto de
+Solucoes no mesmo papel. SPEC-053 fechou os dois lados, persona
+`vic-solution-arch` nova, dona de C4 Model e integracoes externas, e
+`scripts/squad_cards_generator.py` ganhando deck fundacional fixo de
+quatro cards, alem, nunca no lugar, dos cards de `code_review` e `qa`
+que ja existiam. Tratado como excecao deliberada e documentada ao
+freeze de feature nova, decisao tomada explicitamente pelo dono do
+repositorio durante a propria sessao de hardening, nao descumprimento
+silencioso do protocolo. [SPEC-031](SPEC-031-arquitetura-solucao-enxuta.md)
+recebeu secao "Correcao de Rumo" revertendo a decisao original de manter
+esse escopo dentro de `vic-arch`, sem apagar o registro historico.
+Detalhe completo em `docs/BUG_TRACKER.md`, entrada BUG-003.
