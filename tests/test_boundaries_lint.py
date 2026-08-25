@@ -1,4 +1,10 @@
-"""SPEC-024, teste do lint opcional de referencia a docs/AGENT_BOUNDARIES.md."""
+"""SPEC-024, teste do lint informativo de referencia a docs/AGENT_BOUNDARIES.md.
+
+A exigencia de citacao textual nos seis agent.md da Fabrica foi
+depreciada, substituida pelas travas deterministicas em codigo. O
+lint deixou de falhar o build, estes testes cobrem so o
+comportamento informativo que sobrou.
+"""
 
 import subprocess
 import sys
@@ -8,16 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import boundaries_lint as bl  # noqa: E402
 
 
-def test_todos_os_seis_agentes_da_fabrica_citam_o_documento():
-    agentes = bl.coletar_agentes_fabrica()
-    nomes = {a.name for a in agentes}
-    assert bl.AGENTES_FABRICA_OBRIGATORIOS <= nomes, "algum agente obrigatorio nao existe em agent/"
-    for a in agentes:
-        if a.name in bl.AGENTES_FABRICA_OBRIGATORIOS:
-            assert bl._cita_o_documento(a), f"{a.name} nao cita {bl.CITACAO}"
-
-
-def test_cli_retorna_0_quando_obrigatorios_ok():
+def test_cli_sempre_retorna_0():
     repo_root = Path(__file__).resolve().parent.parent
     script = repo_root / "scripts" / "boundaries_lint.py"
     res = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)

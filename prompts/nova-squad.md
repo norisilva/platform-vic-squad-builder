@@ -25,6 +25,7 @@ SQUAD_FORM_FIM
 Regras rapidas de preenchimento
 
 - `alvo_absoluto` precisa ser caminho absoluto, nunca relativo.
+- `alvo_absoluto` nao pode ser o mesmo diretorio raiz da Fabrica, onde este arquivo mora. Escolha uma subpasta ou um diretorio totalmente externo.
 - `tipo_projeto` aceita somente um dos valores literais listados no comentario.
 - `board` com valor `none` significa operar sem board por enquanto.
 - `topologia_repositorio` aceita somente `hub` (varios repositorios de

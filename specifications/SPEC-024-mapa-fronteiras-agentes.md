@@ -106,3 +106,25 @@ sem citar, retrofit deliberadamente fora do escopo desta SPEC, so o
 relatorio existe. `tests/test_boundaries_lint.py`, 3 testes, confirmam
 os seis obrigatorios citando o documento e a deteccao funcionando
 contra arquivo sintetico com e sem a referencia.
+
+## Depreciacao (2026-08-24)
+
+A exigencia de citacao textual a `docs/AGENT_BOUNDARIES.md` nos seis
+`agent.md` da Fabrica foi retirada. O documento continua publicado e
+vale como doutrina de referencia para quem mantem o repositorio, mas
+deixou de ser um passo que o proprio agente precisa executar em
+runtime. A citacao vivia formatada como item 1 de uma lista numerada
+de regras imperativas, "Fronteiras e Limites Arquiteturais", no mesmo
+formato dos itens de comportamento obrigatorio ao lado dela, e um
+agente de LLM passou a tratar essa linha de referencia passiva como um
+passo a executar, abrindo o arquivo em runtime antes de seguir com a
+tarefa real, entrevista ou instanciacao, vazando contexto interno da
+doutrina de fronteiras pra dentro da conversa com o humano.
+
+A garantia de fronteira entre agentes hoje vem das travas
+deterministicas em codigo, Ledger e DOMINIOS.yaml, nao mais de texto em
+prosa que um agente precisa ler e obedecer por conta propria.
+`scripts/boundaries_lint.py` deixou de exigir a citacao nos seis
+agentes obrigatorios, virou relatorio informativo puro, sempre retorna
+0. `tests/test_boundaries_lint.py` teve o teste de exigencia removido,
+mantendo so a deteccao de citacao como utilitario.
