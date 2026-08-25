@@ -128,3 +128,21 @@ squad-montador, coordenador responsavel pela etapa final de aprovacao, listava d
 agent/squad-montador.agent.md ganhou a secao Aprovacao Educacional dos Cards. O passo 9 do Protocolo de Montagem agora aponta pra essa secao antes de seguir pro passo 10. Ao listar os cards, o agente acrescenta uma justificativa didatica pros cards fundacionais e de QA e Testes, explicando que eles pavimentam infraestrutura de forma agnostica mesmo antes do fluxo de negocio estar pronto. Depois de apresentar as justificativas, o agente pergunta ao humano se prefere aprovar os cards um a um ou aprovar o lote inteiro de uma vez, e so segue pro comando de sync depois da aprovacao no modo escolhido.
 
 Arquivos alterados: agent/squad-montador.agent.md, docs/BUG_TRACKER.md.
+
+## BUG-009
+
+- Data: 2026-08-25
+- Roteiro de Origem: Roteiro 1 (UX Educacional)
+- Severidade: Baixa (Incoerencia Narrativa)
+- Descricao: A ordem dos cards gerados no cards_manifest.json nao reflete a cronologia do ciclo de vida de software.
+- Status: Resolvido
+
+### Causa raiz
+
+run_cards_generator, em scripts/squad_cards_generator.py, montava all_cards comecando pelos cards de code_review e qa, extraidos pelos dois extractors, e so no final acrescentava o deck fundacional de get_foundational_cards. O board recebia review e qa na frente do deck fundacional, entao um card tecnico como suite E2E aparecia antes do card de desenho de solucao do qual ele depende, forcando quem fosse aprovar ou explicar os cards a admitir dependencia invertida, "o Card 3 depende do Card 7".
+
+### Correcao
+
+run_cards_generator agora comeca all_cards com list(get_foundational_cards()), ja na ordem de SDLC que a propria funcao declara, business/discovery (vic-biz), architecture/solution (vic-solution-arch), agile/governance (vic-pm) e architecture/code (vic-arch), e so depois acrescenta os cards de code_review e qa. tests/test_squad_cards_generator.py ganhou test_cards_generator_ordem_cronologica_sdlc, verificando que os dominios do deck fundacional aparecem, nessa ordem, antes de qualquer card de code_review ou qa no manifesto gerado.
+
+Arquivos alterados: scripts/squad_cards_generator.py, tests/test_squad_cards_generator.py, docs/BUG_TRACKER.md.

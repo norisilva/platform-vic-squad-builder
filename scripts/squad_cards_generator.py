@@ -85,6 +85,14 @@ def run_cards_generator(report_data: list, target_dir: Path, repo_root: Path):
     arquivo com os 9 cards para sincronizar de verdade, em vez de dois
     arquivos parciais que nunca incluiram o deck fundacional de negocio,
     arquitetura e PM.
+
+    BUG-009. A ordem final segue a cronologia do ciclo de vida de
+    software, deck fundacional primeiro na sequencia business/discovery,
+    architecture/solution, agile/governance, architecture/code, so
+    depois code_review e qa. Antes o board recebia review e qa na
+    frente do deck fundacional, forcando quem fosse aprovar os cards a
+    explicar dependencia invertida, card de QA citando um desenho de
+    solucao que so aparecia varias posicoes depois na mesma lista.
     """
     cmd_extract_rev = [
         sys.executable, ".squad/management/tools/guardrails_extractor.py",
@@ -101,12 +109,11 @@ def run_cards_generator(report_data: list, target_dir: Path, repo_root: Path):
     cards_reviewer = get_cards_from_json(target_dir / ".squad" / "management" / "tools" / "cards_reviewer.json")
     cards_qa = get_cards_from_json(target_dir / ".squad" / "management" / "tools" / "cards_qa.json")
 
-    all_cards = []
+    all_cards = list(get_foundational_cards())
     for card in cards_reviewer:
         all_cards.append({**card, "dominio": "code_review"})
     for card in cards_qa:
         all_cards.append({**card, "dominio": "qa"})
-    all_cards.extend(get_foundational_cards())
 
     manifesto_no_alvo = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
     manifesto_no_alvo.write_text(json.dumps(all_cards, indent=2), encoding="utf-8")

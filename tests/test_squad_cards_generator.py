@@ -141,6 +141,45 @@ def test_cards_generator_inclui_deck_fundacional():
         assert any(c["dominio"] == "qa" for c in manifest), "deck fundacional nao pode substituir cards de qa"
 
 
+def test_cards_generator_ordem_cronologica_sdlc():
+    """BUG-009. O deck fundacional vem primeiro no manifesto, na ordem de
+    SDLC business/discovery -> architecture/solution -> agile/governance
+    -> architecture/code, e code_review/qa so aparecem depois. Sem essa
+    ordem, o card tecnico de QA ou code_review aparece antes do card de
+    desenho de solucao do qual ele depende."""
+    ordem_fundacional_esperada = [
+        "business/discovery",
+        "architecture/solution",
+        "agile/governance",
+        "architecture/code",
+    ]
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+
+        cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
+        manifest_path = Path(temp_dir) / "cards_manifest.json"
+        cmd = [sys.executable, str(cards_script), "--target", str(target_dir), "--manifest-out", str(manifest_path)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        dominios_fundacionais = [d for _titulo, _persona, d in CARDS_FUNDACIONAIS_ESPERADOS]
+        dominios_em_ordem = [c["dominio"] for c in manifest if c["dominio"] in dominios_fundacionais]
+        assert dominios_em_ordem == ordem_fundacional_esperada
+
+        indice_ultimo_fundacional = max(
+            i for i, c in enumerate(manifest) if c["dominio"] in dominios_fundacionais
+        )
+        indice_primeiro_extraido = min(
+            (i for i, c in enumerate(manifest) if c["dominio"] in {"code_review", "qa"}),
+            default=len(manifest),
+        )
+        assert indice_ultimo_fundacional < indice_primeiro_extraido, (
+            "deck fundacional precisa vir inteiro antes dos cards de code_review e qa"
+        )
+
+
 def test_cards_generator_sem_squad_instanciada_retorna_2():
     with tempfile.TemporaryDirectory() as temp_dir:
         target_dir = Path(temp_dir) / "alvo_nunca_montado"
