@@ -2,7 +2,7 @@
 id: SPEC-048
 titulo: Identidade de marca Vic, VicFramework, VicEngine, VicPilot
 severidade: planejamento
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-24
 fase: 8
 arquivos_afetados:
@@ -244,8 +244,19 @@ arquivo fora do escopo aprovado tocado nesta rodada.
   ocorrencia residual de qualquer forma antiga confirmada por busca
   depois de cada rodada.
 
-Status `planejado`, decisao fechada e execucao dos cinco alvos
-concluida. Continua `planejado`, nao `corrigido`, porque o escopo mais
+## Correcao de rumo, status fechado como corrigido
+
+Registrado em sessao de saneamento de metadados posterior. Escopo mais
 largo da primeira versao desta SPEC, `ROADMAP.md`, `CHANGELOG.md`,
-`ECOSYSTEM_LEDGER.md`, `.agents/rules/`, `copilot-instructions.md`
-raiz, segue fora, autorizacao futura em aberto.
+`ECOSYSTEM_LEDGER.md`, `.agents/rules/`, `copilot-instructions.md` na
+raiz, confirmado por decisao explicita do usuario como fora do
+criterio de fechamento desta SPEC, nao pendencia dela. `grep`
+recursivo conferido de novo nesta sessao sobre os cinco alvos do
+escopo final, `README.md`, `docs/` inteiro, `installer-ui/`,
+`instalar.py`, `instalar_gui.py`, zero ocorrencia residual do termo
+antigo, nomenclatura nova presente e correta. Escopo largo fica
+registrado como possivel SPEC ou item de execucao futuro, autorizacao
+em aberto, nao bloqueia o fechamento desta.
+
+Status `corrigido`. Decisao fechada e execucao dos cinco alvos do
+escopo final concluida e verificada.

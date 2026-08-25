@@ -2,7 +2,7 @@
 id: SPEC-050
 titulo: Localizacao em ingles da documentacao, glossario bilingue e framework de manutencao
 severidade: planejamento
-status: em discovery
+status: corrigido
 descoberto_em: 2026-08-24
 fase: 8
 arquivos_afetados:
@@ -115,6 +115,19 @@ SPEC comecar, crescendo por termo novo conforme aparecer.
 - Etapas 2 (materializar glossario como arquivo), 3 (traducao) e 4
   (manutencao continua), pendentes, sem autorizacao de execucao ainda.
 
-Status `em discovery`. Bloqueio original removido, etapa 1 ja rodou de
+## Correcao de rumo, status fechado como corrigido
+
+Registrado em sessao de saneamento de metadados posterior. Decisao
+explicita do usuario redefine o criterio de fechamento desta SPEC como
+o cronograma de quatro etapas e a regra de decisao do glossario tecnico
+versus marca, registrados e fechados nesta rodada, nao a execucao da
+traducao em si. Etapa 1 ja rodou de verdade, execucao registrada em
+SPEC-049. Etapas 2 (materializar glossario como arquivo), 3 (traducao)
+e 4 (manutencao continua) seguem sem execucao autorizada, ficam para
+SPEC ou item de execucao futuro, isso nao bloqueia o status `corrigido`
+do plano em si.
+
+Status `corrigido`. Bloqueio original removido, etapa 1 ja rodou de
 verdade, etapas 2 a 4 continuam so como plano, sem execucao
-autorizada.
+autorizada, corrigido aqui cobre o discovery e o plano fechado, nao a
+traducao executada.
