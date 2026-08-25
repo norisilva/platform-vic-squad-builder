@@ -150,6 +150,61 @@ def test_builder_install_hook_respeita_core_hookspath_configurado():
         assert "squad_validator.py" in hook_customizado.read_text(encoding="utf-8")
 
 
+def test_builder_sem_flag_git_init_nao_cria_repositorio():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo"
+        config_path = Path(temp_dir) / "squad_config.json"
+        config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+
+        cmd = [sys.executable, str(_builder_script()), "--config", str(config_path), "--target", str(target_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        assert not (target_dir / ".git").exists()
+        report = json.loads((target_dir / ".squad" / "management" / "pipeline_report.json").read_text(encoding="utf-8"))
+        assert "git_init" not in [e["stage"] for e in report]
+        install_hook = next(e for e in report if e["stage"] == "install_hook")
+        assert "nao e reconhecido como raiz de repositorio git" in install_hook["summary"]
+
+
+def test_builder_com_flag_git_init_cria_repositorio_e_instala_hook():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo"
+        config_path = Path(temp_dir) / "squad_config.json"
+        config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+
+        cmd = [sys.executable, str(_builder_script()), "--config", str(config_path), "--target", str(target_dir), "--git-init"]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        assert (target_dir / ".git").exists()
+        report = json.loads((target_dir / ".squad" / "management" / "pipeline_report.json").read_text(encoding="utf-8"))
+        assert [e["stage"] for e in report] == ["validate", "instantiate", "git_init", "install_hook", "verify"]
+        git_init_stage = next(e for e in report if e["stage"] == "git_init")
+        assert git_init_stage["status"] == "ok"
+        assert "inicializado" in git_init_stage["summary"]
+        install_hook = next(e for e in report if e["stage"] == "install_hook")
+        assert install_hook["status"] == "ok"
+        assert (target_dir / ".git" / "hooks" / "pre-commit").exists()
+
+
+def test_builder_com_flag_git_init_em_alvo_ja_versionado_pula_sem_recriar():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo"
+        config_path = Path(temp_dir) / "squad_config.json"
+        config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+        _git_init(target_dir)
+
+        cmd = [sys.executable, str(_builder_script()), "--config", str(config_path), "--target", str(target_dir), "--git-init"]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        report = json.loads((target_dir / ".squad" / "management" / "pipeline_report.json").read_text(encoding="utf-8"))
+        git_init_stage = next(e for e in report if e["stage"] == "git_init")
+        assert git_init_stage["status"] == "ok"
+        assert "ja e raiz de repositorio git" in git_init_stage["summary"]
+
+
 def test_builder_install_hook_nao_escreve_no_repo_de_fora_quando_squad_aninhada_sem_git_proprio():
     # Regressao SPEC-025, mesma prova de squad_pipeline.py, repetida aqui.
     with tempfile.TemporaryDirectory() as temp_dir:

@@ -86,6 +86,47 @@ def _resolver_hooks_dir_do_alvo(target_dir: Path) -> Path | None:
     return caminho if caminho.is_absolute() else (target_dir / caminho)
 
 
+def git_init_se_pedido(report_data: list, target_dir: Path, pedido: bool):
+    """Roda `git init` no alvo antes do install_hook, so se `pedido` for True.
+
+    Existe pra tirar a decisao de criar o repositorio git da mao do
+    agente de LLM. O agente so pergunta ao humano e repassa a flag
+    `--git-init`, quem valida, aceita e executa e este script, mesmo
+    principio das outras etapas da pipeline. Nao pedido, ou alvo ja e
+    raiz de repositorio git, pula sem barulho. Erro no `git init` nunca
+    derruba a pipeline, so fica registrado no proprio estagio, o
+    `instalar_hooks_git` que roda em seguida pula de novo normalmente
+    se o repositorio continuar nao existindo.
+    """
+    if not pedido:
+        return
+    print("\n[>>> ESTAGIO: git_init]")
+    if _resolver_hooks_dir_do_alvo(target_dir) is not None:
+        resumo = f"Pulado, {target_dir} ja e raiz de repositorio git"
+        report_data.append({"stage": "git_init", "status": "ok", "summary": resumo, "stdout": ""})
+        print(f"[git_init] {resumo}")
+        return
+
+    try:
+        res = subprocess.run(["git", "init", str(target_dir)], capture_output=True, text=True)
+    except FileNotFoundError as e:
+        resumo = f"Falhou, git nao encontrado no PATH, {e}"
+        report_data.append({"stage": "git_init", "status": "falha", "summary": resumo, "stdout": ""})
+        print(f"[git_init] {resumo}")
+        return
+
+    if res.returncode != 0:
+        stderr_trunc = res.stderr[:500] + ("..." if len(res.stderr) > 500 else "")
+        resumo = f"Falhou, git init retornou {res.returncode}, {stderr_trunc}"
+        report_data.append({"stage": "git_init", "status": "falha", "summary": resumo, "stdout": res.stdout[:500]})
+        print(f"[git_init] {resumo}")
+        return
+
+    resumo = "Repositorio git inicializado"
+    report_data.append({"stage": "git_init", "status": "ok", "summary": resumo, "stdout": res.stdout[:500]})
+    print(f"[git_init] {resumo}")
+
+
 def instalar_hooks_git(report_data: list, target_dir: Path):
     """Grava hook de pre-commit e commit-msg no alvo, SPEC-004.
 
