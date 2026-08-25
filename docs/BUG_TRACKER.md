@@ -74,3 +74,21 @@ O bloco SQUAD_FORM_INICIO em prompts/nova-squad.md nao deixava obvio que github_
 Validacao deslocada para o inicio do fluxo, na entrevista em vez do parser. prompts/nova-squad.md ganhou comentario obrigatorio no campo github_repo_slug do formulario e uma regra rapida explicita pedindo o formato owner/repo. agent/squad-entrevistador.agent.md ganhou a secao Validacao Obrigatoria do Slug do Repositorio, nos mesmos moldes da secao Validacao Obrigatoria do Alvo ja existente, valendo para os dois modos de entrevista. O agente agora verifica ativamente se o valor tem uma barra antes de gravar o arquivo temporario ou rodar o parser, tanto no modo formulario quanto no fechamento da entrevista classica, e recusa o valor pedindo o owner ao usuario na hora em vez de deixar o erro estourar no parser.
 
 Arquivos alterados: prompts/nova-squad.md, agent/squad-entrevistador.agent.md.
+
+## BUG-007
+
+- Data: 2026-08-25
+- Roteiro de Origem: Roteiro 1 (UX de Aprovacao de Cards)
+- Severidade: Media (Gap Educacional/Agil)
+- Descricao: Agente aprova cards em lote sem explicar o proposito de cards tecnicos precoces.
+- Status: Resolvido
+
+### Causa raiz
+
+squad-montador, coordenador responsavel pela etapa final de aprovacao, listava de uma vez os 9 cards do cards_manifest.json e pedia um "sim" generico e unico ao humano. Um desenvolvedor que ve um card de Criar suite E2E no dia zero, sem nenhum codigo de negocio ainda escrito, questiona a utilidade do card e desconfia do processo, ja que o agente nunca explicava por que cards de infraestrutura e QA aparecem tao cedo no fluxo de Discovery.
+
+### Correcao
+
+agent/squad-montador.agent.md ganhou a secao Aprovacao Educacional dos Cards. O passo 9 do Protocolo de Montagem agora aponta pra essa secao antes de seguir pro passo 10. Ao listar os cards, o agente acrescenta uma justificativa didatica pros cards fundacionais e de QA e Testes, explicando que eles pavimentam infraestrutura de forma agnostica mesmo antes do fluxo de negocio estar pronto. Depois de apresentar as justificativas, o agente pergunta ao humano se prefere aprovar os cards um a um ou aprovar o lote inteiro de uma vez, e so segue pro comando de sync depois da aprovacao no modo escolhido.
+
+Arquivos alterados: agent/squad-montador.agent.md, docs/BUG_TRACKER.md.
