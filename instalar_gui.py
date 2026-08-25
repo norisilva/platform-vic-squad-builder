@@ -35,13 +35,28 @@ def desinstalar(clientes, is_global):
     instalar.desinstalar(clientes, is_global=is_global)
 
 def atualizar(repo_url):
-    print("Atualizando squad-agentic-builder do repositorio oficial...")
+    print("Atualizando Vic Squad Builder do repositório oficial...")
     base_dir = pathlib.Path(__file__).parent.resolve()
     try:
         subprocess.run(["git", "pull"], cwd=base_dir, check=True)
         print("Atualizado com sucesso!")
     except Exception as e:
         print(f"Erro ao atualizar via git pull: {e}")
+
+def abrir_no_editor(destino):
+    # So tenta abrir o VS Code no caminho do projeto instalado, nunca
+    # bloqueia nem derruba o servidor se o comando 'code' nao existir
+    # no PATH do usuario, so avisa e deixa a abertura manual pra ele.
+    caminho = pathlib.Path(destino).resolve() if destino else pathlib.Path(__file__).parent.resolve()
+    code_bin = shutil.which("code")
+    if not code_bin:
+        print(f"Comando 'code' não encontrado no PATH. Abra manualmente em {caminho}.")
+        return
+    try:
+        subprocess.Popen([code_bin, str(caminho)])
+        print(f"Abrindo {caminho} no VS Code...")
+    except Exception as e:
+        print(f"Não consegui abrir o VS Code automaticamente, {e}. Abra manualmente em {caminho}.")
 
 class GUIHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -93,7 +108,11 @@ class GUIHandler(http.server.SimpleHTTPRequestHandler):
                     elif self.path == "/api/update":
                         repo_url = data.get("repo_url", "https://github.com/norisilva/squad-consultor")
                         atualizar(repo_url)
-                        
+
+                    elif self.path == "/api/open-editor":
+                        destino = data.get("destino", "")
+                        abrir_no_editor(destino)
+
                     else:
                         self.send_error(404, "API not found")
                         return
@@ -102,7 +121,7 @@ class GUIHandler(http.server.SimpleHTTPRequestHandler):
                 ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
                 clean_output = ansi_escape.sub('', output).strip()
                 if not clean_output:
-                    clean_output = "Operacao realizada com sucesso"
+                    clean_output = "Operação realizada com sucesso"
                     
                 response = {"status": "success", "message": clean_output}
             except Exception as e:
@@ -126,7 +145,7 @@ class GUIHandler(http.server.SimpleHTTPRequestHandler):
 def run(port=PORT):
     import webbrowser
     if not WEB_DIR.exists():
-        print(f"AVISO: O diretorio frontend {WEB_DIR} nao existe. Rode 'ng build' na pasta installer-ui.")
+        print(f"AVISO: O diretório frontend {WEB_DIR} não existe. Rode 'ng build' na pasta installer-ui.")
     
     with socketserver.TCPServer(("", port), GUIHandler) as httpd:
         print(f"Servidor GUI rodando em http://localhost:{port}")

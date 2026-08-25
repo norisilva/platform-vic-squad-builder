@@ -1,8 +1,8 @@
-# Catracas de Fase da Fabrica
+# Catracas de Fase da Fábrica
 
-Fonte canonica desta doutrina, [specifications/SPEC-022-catracas-meta.md](../specifications/SPEC-022-catracas-meta.md). Nenhuma fase posterior do roadmap da Fabrica comeca antes da anterior fechar a propria catraca. Mesma doutrina de DoR/DoD que a squad ja aplica a produto, aplicada ao proprio ecossistema que a define.
+Fonte canônica desta doutrina, [specifications/SPEC-022-catracas-meta.md](../specifications/SPEC-022-catracas-meta.md). Nenhuma fase posterior do roadmap da Fábrica começa antes da anterior fechar a própria catraca. Mesma doutrina de DoR/DoD que a squad já aplica a produto, aplicada ao próprio ecossistema que a define.
 
-Checagem automatica pra tudo que e determinavel sem julgamento humano, status de SPEC e existencia de artefato, roda por `python scripts/phase_gate_validator.py`. Os itens marcados "checagem manual" abaixo nao entram na checagem automatica, exigem rodar a suite de testes ou confirmar comportamento de verdade, o validador so avisa que existem.
+Checagem automática pra tudo que é determinável sem julgamento humano, status de SPEC e existência de artefato, roda por `python scripts/phase_gate_validator.py`. Os itens marcados "checagem manual" abaixo não entram na checagem automática, exigem rodar a suite de testes ou confirmar comportamento de verdade, o validador só avisa que existem.
 
 ## Catraca Fase 0 -> Fase 1
 
@@ -12,9 +12,9 @@ Checagem automatica pra tudo que e determinavel sem julgamento humano, status de
 ## Catraca Fase 1 -> Fase 2
 
 - SPECs 010-013, 024, 025, 026 e 027 com status `corrigido`.
-- `squad_builder.py` e `squad_cards_generator.py` existem como entrypoints autonomos.
-- `squad_builder.py` reusa o resolvedor de hooks de `squad_pipeline.py`, sem reimplementacao, conforme SPEC-025. Checagem manual, os dois testes de regressao em `tests/test_squad_builder.py` precisam continuar verdes.
-- Nenhuma referencia viva a `squad-operador` fora de `specifications/`, conforme SPEC-026.
+- `squad_builder.py` e `squad_cards_generator.py` existem como entrypoints autônomos.
+- `squad_builder.py` reusa o resolvedor de hooks de `squad_pipeline.py`, sem reimplementação, conforme SPEC-025. Checagem manual, os dois testes de regressão em `tests/test_squad_builder.py` precisam continuar verdes.
+- Nenhuma referência viva a `squad-operador` fora de `specifications/`, conforme SPEC-026.
 - Agente instalado pro cliente Claude sai com `disable-model-invocation: true` quando a fonte tem `infer: false`, conforme SPEC-027. Checagem manual, rodar `instalar.py` contra um alvo de teste e inspecionar o arquivo gerado.
 - Suite de testes verde. Checagem manual.
 - `docs/AGENT_BOUNDARIES.md` publicado.
@@ -28,5 +28,5 @@ Checagem automatica pra tudo que e determinavel sem julgamento humano, status de
 ## Catraca Fase 3 -> Fase 4
 
 - SPECs 017-020 com status `corrigido`.
-- `vic-qa` tem ao menos uma skill de guardrail real com teste de integracao.
+- `vic-qa` tem ao menos uma skill de guardrail real com teste de integração.
 - Suite completa verde. Checagem manual, `pytest tests/ -q`.

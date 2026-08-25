@@ -12,7 +12,7 @@ Crie estas tasks em seu projeto Jira (em ordem de prioridade):
 **Labels:** squad, foundational, governance
 
 ### Descrição
-Validar e revisar a estrutura instanciada da squad agentica, garantindo que todos os artefatos de governança estão em lugar e prontos para uso.
+Validar e revisar a estrutura instanciada da squad agêntica, garantindo que todos os artefatos de governança estão em lugar e prontos para uso.
 
 ### Critérios de Aceitação
 - [ ] Revisar `.squad/management/LEDGER.jsonl` — verificar se está completo e com responsabilidades atribuídas
@@ -63,7 +63,7 @@ Configurar GitHub Actions (ou pipeline equivalente) para executar quality-gates,
 **Labels:** squad, agents, architecture
 
 ### Descrição
-Definir o primeiro agent agentico da squad com seu propósito, escopo, responsabilidades e interações com outros agentes.
+Definir o primeiro agent agêntico da squad com seu propósito, escopo, responsabilidades e interações com outros agentes.
 
 ### Critérios de Aceitação
 - [ ] Criar arquivo markdown em `.claude/skills/` com nome descritivo (ex: `agente-validator.md`)

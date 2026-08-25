@@ -245,6 +245,41 @@ toda verde. Narrativa completa em
 na raiz do repositorio, revisao ceptica independente em
 [REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](historico/REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md).
 
+## Fase 8: Identidade de Marca e Documentacao Bilingue Vic
+
+| id | titulo curto | status |
+|---|---|---|
+| [SPEC-048](SPEC-048-identidade-marca-vic-triade.md) | Identidade de marca Vic, VicFramework, VicEngine, VicPilot | planejado |
+| [SPEC-049](SPEC-049-excecao-acentuacao-doc-usuario-vic.md) | Excecao de acentuacao para documentacao de usuario final do produto Vic | em discovery |
+| [SPEC-050](SPEC-050-localizacao-en-glossario-manutencao.md) | Localizacao em ingles da documentacao, glossario bilingue e framework de manutencao | planejado |
+| [SPEC-051](SPEC-051-redesenho-visual-docs-instalador-vic.md) | Redesenho visual da documentacao e do instalador, tema nautico nordico Vic | em discovery |
+
+Segmentacao comercial decidida pelo usuario, squad-agentic-builder vira
+marca Vic dividida em tres partes, VicFramework o template estrutural,
+VicEngine o ecossistema de agentes e scripts que monta a squad,
+VicPilot a extensao de VS Code companheira ja registrada em SPEC-042.
+Mudanca so de comunicacao e marca, nenhuma funcionalidade, logica de
+codigo ou arquitetura tecnica interna alterada. SPEC-048 fecha o
+mapeamento da triade e o escopo de arquivos do refino, so fontes de
+verdade, fixtures e projects/loja-virtual ficam de fora por serem saida
+regenerada. SPEC-049 fecha excecao pontual a regra global do usuario de
+nunca usar acento, valida so para documentacao de usuario final do
+produto, com uma decisao de escopo ainda pendente sobre se
+specifications/ entra ou nao nessa excecao. SPEC-050 registra o
+cronograma de quatro etapas para auditoria de acentuacao, glossario
+tecnico versus marca, traducao para ingles e framework de manutencao
+continua, bloqueada por SPEC-049 fechar primeiro. SPEC-051 registra
+escopo e tres direcoes propostas para redesenhar a aparencia de
+`docs/` e da interface grafica do instalador, `instalar_gui.py` mais o
+projeto Angular em `installer-ui/`, no tema nautico nordico da marca,
+com recomendacao registrada de combinar visual sobrio na documentacao
+estatica e linguagem de jogo mais forte no instalador interativo,
+decisao final de direcao de design ainda pendente do usuario. Nenhuma
+das quatro SPECs autoriza execucao de edicao em massa ainda, so fecham
+decisao e plano. Execucao do refino de nomenclatura e do redesenho
+visual nos arquivos do repositorio segue como proximo passo depois
+destas quatro.
+
 ## Fase 9: Implementacao do VicPilot v1
 
 | id | titulo curto | status |

@@ -1,95 +1,95 @@
-# Instalacao do squad-agentic-builder
+# Instalação do Vic Squad Builder
 
-Este repositorio e a **fonte de verdade** do produto `squad-agentic-builder`. A doutrina oficial e todas as evolucoes de arquivos (agente e skills) devem ser feitas exclusivamente aqui na pasta `skills/` e `agent/`. 
+Este repositório é a **fonte de verdade** do produto `Vic Squad Builder`. A doutrina oficial e todas as evoluções de arquivos (agente e skills) devem ser feitas exclusivamente aqui na pasta `skills/` e `agent/`. 
 
-O squad-agentic-builder suporta multiplos clientes de IA: **Claude Code** e **GitHub Copilot**. 
-O script de instalacao se encarrega de ler a estrutura base e gerar dinamicamente os artefatos com as propriedades corretas no seu ambiente.
+O Vic Squad Builder suporta múltiplos clientes de IA: **Claude Code** e **GitHub Copilot**. 
+O script de instalação se encarrega de ler a estrutura base e gerar dinamicamente os artefatos com as propriedades corretas no seu ambiente.
 
-## Modos de Operacao (Global vs Projeto)
+## Modos de Operação (Global vs Projeto)
 
-O `squad-agentic-builder` opera em dois paradigmas de instalacao:
+O `Vic Squad Builder` opera em dois paradigmas de instalação:
 
-1. **Instalacao Global (Recomendado):** O agente e injetado diretamente no perfil do seu usuario (ex: `~/.copilot` ou `~/.claude`). Com isso, o squad-agentic-builder estara disponivel de forma onipresente em qualquer projeto que voce abra na IDE.
-2. **Instalacao Local (Workspace):** O agente e injetado dentro da pasta oculta da IDE correspondente (`.github/` ou `.claude/`) diretamente no repositorio alvo. E o modo que monta squad nova, unico jeito de instalar o motor da pipeline, e que tambem serve pra auditar esse repositorio depois. Isso garante que qualquer membro do time tera acesso ao agente ao clonar o repositorio, sem instalacao adicional.
+1. **Instalação Global:** O agente é injetado diretamente no perfil do seu usuário (ex: `~/.copilot` ou `~/.claude`). Com isso, o Vic Squad Builder estará disponível de forma onipresente em qualquer projeto que você abra na IDE, mas só pras skills de auditoria e diagnóstico, o motor da pipeline não é provisionado nesse escopo.
+2. **Instalação Local (Workspace, Recomendado):** O agente é injetado dentro da pasta oculta da IDE correspondente (`.github/` ou `.claude/`) diretamente no repositório alvo. É o modo que monta squad nova, único jeito de instalar o motor da pipeline, e que também serve pra auditar esse repositório depois. Isso garante que qualquer membro do time terá acesso ao agente ao clonar o repositório, sem instalação adicional.
 
-Pra montar squad nova o modo Global sozinho nao basta, o motor da pipeline, `.squad-consultor/`, so e instalado em modo Projeto. Use `--destino` apontando pro caminho do projeto alvo, ou escolha Projeto no menu interativo ou na GUI. Modo Global cobre as skills de auditoria e diagnostico, que sao auto-contidas.
+Pra montar squad nova o modo Global sozinho não basta, o motor da pipeline, `.squad-consultor/`, só é instalado em modo Projeto. Use `--destino` apontando pro caminho do projeto alvo, ou escolha Projeto no menu interativo ou na GUI. Modo Global cobre as skills de auditoria e diagnóstico, que são auto-contidas.
 
-## Instalacao via Interface Grafica, Windows, recomendado para PMs e Executivos
+## Instalação via Interface Gráfica, Windows, recomendado para PMs e Executivos
 
-Se voce utiliza Windows e prefere uma experiencia mais visual, ou caso nao possua o ambiente Python configurado, basta dar um **duplo clique** no arquivo `iniciar_gui.bat` localizado na raiz deste repositorio. 
+Se você utiliza Windows e prefere uma experiência mais visual, ou caso não possua o ambiente Python configurado, basta dar um **duplo clique** no arquivo `iniciar_gui.bat` localizado na raiz deste repositório. 
 
-Esse script e responsavel por:
-1. Verificar se o Python existe na maquina. Se nao existir, ele baixara e instalara o Python 3.11 silenciosamente.
+Esse script é responsável por:
+1. Verificar se o Python existe na máquina. Se não existir, ele baixará e instalará o Python 3.11 silenciosamente.
 2. Iniciar um servidor local leve e abrir automaticamente a **Interface Visual** no seu navegador.
-3. Atraves do painel no navegador, voce podera instalar os agentes com apenas um clique, escolhendo formato Claude, Copilot ou os dois, tanto no perfil Global quanto em projetos locais. O botao de remover sempre apaga os dois formatos juntos, sem respeitar a escolha de formato da tela. O botao de atualizar roda so um `git pull` no proprio clone deste repositorio, sem respeitar Global ou Projeto nem o campo de URL do fork, veja a secao Atualizar e desinstalar abaixo pra atualizar um projeto ja instalado de verdade.
+3. Através do painel no navegador, você poderá instalar os agentes com apenas um clique, escolhendo formato Claude, Copilot ou os dois, tanto no perfil Global quanto em projetos locais. O botão de remover sempre apaga os dois formatos juntos, sem respeitar a escolha de formato da tela. O botão de atualizar roda só um `git pull` no próprio clone deste repositório, sem respeitar Global ou Projeto nem o campo de URL do fork, veja a seção Atualizar e desinstalar abaixo pra atualizar um projeto já instalado de verdade.
 
-Atencao, a tela abre no modo Global por padrao, escolha Projeto Especifico e preencha o campo do caminho pra montar squad nova, campo vazio nesse modo instala dentro deste proprio repositorio squad-agentic-builder em vez do seu projeto.
+Atenção, a tela abre no modo Projeto Específico por padrão, é o modo recomendado pra montar squad nova, mas o campo do caminho vem vazio, campo vazio nesse modo instala dentro deste próprio repositório Vic Squad Builder em vez do seu projeto. Preencha o caminho do repositório alvo antes de instalar. Modo Global fica disponível na mesma tela pra quem só quer as skills de auditoria e diagnóstico.
 
-## Instalacao via Linha de Comando (CLI)
+## Instalação via Linha de Comando (CLI)
 
-Para desenvolvedores que preferem o terminal, basta rodar o script `instalar.py` de dentro do clone deste repositorio squad-agentic-builder, nunca de dentro do projeto alvo, ele nao existe la.
+Para desenvolvedores que preferem o terminal, basta rodar o script `instalar.py` de dentro do clone deste repositório Vic Squad Builder, nunca de dentro do projeto alvo, ele não existe lá.
 
 ```bash
 python instalar.py
 ```
 
-O script possui um menu interativo que lhe perguntara qual o modo desejado:
+O script possui um menu interativo que lhe perguntará qual o modo desejado:
 ```text
-Operacao no perfil Global (recomendado) ou em um Projeto especifico?
-Digite G para Global ou P para Projeto [G/p]:
+Operação em um Projeto específico (recomendado, monta a squad nova) ou no perfil Global (só auditoria e diagnóstico, não provisiona o motor da pipeline)?
+Digite P para Projeto ou G para Global [P/g]:
 ```
 
-Se a opcao escolhida for **Global**, os arquivos serao criados na pasta de usuario (`~/.copilot` e `~/.claude`).
-Se a opcao escolhida for **Projeto**, ele perguntara o caminho do repositorio alvo (assumindo `projects/your-project` como padrao).
+Se a opção escolhida for **Global**, os arquivos serão criados na pasta de usuário (`~/.copilot` e `~/.claude`).
+Se a opção escolhida for **Projeto**, ele perguntará o caminho do repositório alvo (assumindo `projects/your-project` como padrão).
 
-Tambem e possivel automatizar passando flags diretamente:
+Também é possível automatizar passando flags diretamente:
 ```bash
-# Para forcar instalacao global
+# Para forçar instalação global
 python instalar.py --global-install
 
-# Para instalar em um projeto especifico sem prompt de Global ou Projeto
+# Para instalar em um projeto específico sem prompt de Global ou Projeto
 python instalar.py --destino "C:/caminho/para/seu/projeto"
 ```
 
-Use aspas no caminho se ele tiver espaco, comum em pasta de usuario do Windows. Mesmo com `--destino`, o script ainda pergunta no terminal se o formato e Claude, Copilot ou os dois, nao ha flag pra pular essa pergunta hoje, responda de acordo com a IDE que voce usa.
+Use aspas no caminho se ele tiver espaço, comum em pasta de usuário do Windows. Mesmo com `--destino`, o script ainda pergunta no terminal se o formato é Claude, Copilot ou os dois, não há flag pra pular essa pergunta hoje, responda de acordo com a IDE que você usa.
 
-O script ira:
+O script irá:
 1. Criar a estrutura correta de destino (`agents/` e `skills/`).
-2. Adaptar dinamicamente o arquivo do agente (ajustando `tools` e a opcao `infer` de acordo com a sintaxe exigida pelo Claude e Copilot).
-3. Copiar as skills especializadas pra pasta ou pastas do formato escolhido na pergunta anterior, so pra ambas se voce escolher a opcao 3.
+2. Adaptar dinamicamente o arquivo do agente (ajustando `tools` e a opção `infer` de acordo com a sintaxe exigida pelo Claude e Copilot).
+3. Copiar as skills especializadas pra pasta ou pastas do formato escolhido na pergunta anterior, só pra ambas se você escolher a opção 3.
 
-A partir desse momento, ao abrir a IDE, tanto o GitHub Copilot quanto o Claude Code reconhecerao o subagente e o carregarao de forma estavel e confiavel.
+A partir desse momento, ao abrir a IDE, tanto o GitHub Copilot quanto o Claude Code reconhecerão o subagente e o carregarão de forma estável e confiável.
 
 ## Atualizar e desinstalar
 
-Pra atualizar as fontes do squad-agentic-builder a partir do repositorio remoto do GitHub, usando o controle de versao `.version`, rode, de dentro do clone do squad-agentic-builder,
+Pra atualizar as fontes do Vic Squad Builder a partir do repositório remoto do GitHub, usando o controle de versão `.version`, rode, de dentro do clone do Vic Squad Builder,
 
 ```bash
 python instalar.py --update
 ```
 
-Pra puxar de um fork especifico em vez do repositorio oficial
+Pra puxar de um fork específico em vez do repositório oficial
 
 ```bash
 python instalar.py --update --repo-url https://github.com/seu-usuario/squad-consultor
 ```
 
-Atencao, isso atualiza so as fontes dentro deste clone. Nenhum projeto que ja recebeu a instalacao e tocado automaticamente. Pra um projeto ja instalado receber a atualizacao, rode `--destino` de novo apontando pro caminho dele, depois do update das fontes.
+Atenção, isso atualiza só as fontes dentro deste clone. Nenhum projeto que já recebeu a instalação é tocado automaticamente. Pra um projeto já instalado receber a atualização, rode `--destino` de novo apontando pro caminho dele, depois do update das fontes.
 
-Pra remover de um projeto alvo, modo Projeto, os arquivos de agente, as skills instaladas e o motor `.squad-consultor/` inteiro, rode, tambem de dentro do clone do squad-agentic-builder, com `--destino` apontando pro mesmo caminho usado na instalacao
+Pra remover de um projeto alvo, modo Projeto, os arquivos de agente, as skills instaladas e o motor `.squad-consultor/` inteiro, rode, também de dentro do clone do Vic Squad Builder, com `--destino` apontando pro mesmo caminho usado na instalação
 
 ```bash
 python instalar.py --uninstall --destino "caminho/para/o/seu/projeto"
 ```
 
-Pra remover uma instalacao em modo Global
+Pra remover uma instalação em modo Global
 
 ```bash
 python instalar.py --uninstall --global-install
 ```
 
-Atencao, a mensagem de sucesso aparece mesmo quando nenhum arquivo e encontrado pra remover, ela nao confirma que algo de fato foi apagado. Se voce nao tem certeza de qual modo instalou, confira `~/.claude`, `~/.copilot`, ou `.claude`, `.github` e `.squad-consultor` dentro do projeto, antes e depois de rodar o uninstall.
+Atenção, a mensagem de sucesso aparece mesmo quando nenhum arquivo é encontrado pra remover, ela não confirma que algo de fato foi apagado. Se você não tem certeza de qual modo instalou, confira `~/.claude`, `~/.copilot`, ou `.claude`, `.github` e `.squad-consultor` dentro do projeto, antes e depois de rodar o uninstall.
 
 ## E depois de instalar
 
-Ja tem os agentes reconhecidos pela IDE, falta so comecar. Os passos literais pra montar a primeira squad, incluindo um jeito de chamar o agente, ficam em [comece-aqui.md](comece-aqui.md).
+Já tem os agentes reconhecidos pela IDE, falta só começar. Os passos literais pra montar a primeira squad, incluindo um jeito de chamar o agente, ficam em [comece-aqui.md](comece-aqui.md).

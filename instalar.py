@@ -31,7 +31,7 @@ def instalar_motor(base_dir, repo_root):
     for sub in ("scripts", "template", "prompts"):
         src = base_dir / sub
         if not src.exists():
-            print(f"Aviso: {src} nao existe, motor pode ficar incompleto.")
+            print(f"Aviso: {src} não existe, motor pode ficar incompleto.")
             continue
         dest = engine_dest / sub
         if dest.exists():
@@ -74,10 +74,10 @@ def banner_modo_global(content, nome_agente):
     if nome_agente not in ("squad-entrevistador.agent.md", "squad-montador.agent.md"):
         return content
     aviso = (
-        "\n> AVISO MODO GLOBAL. O motor da pipeline nao esta instalado neste escopo global. "
+        "\n> AVISO MODO GLOBAL. O motor da pipeline não está instalado neste escopo global. "
         "Para montar uma squad nova, rode antes `python instalar.py --destino .` na raiz do "
-        "repositorio alvo, o que provisiona o motor em `.squad-consultor/`. As skills de "
-        "auditoria e diagnostico funcionam normalmente no modo global.\n"
+        "repositório alvo, o que provisiona o motor em `.squad-consultor/`. As skills de "
+        "auditoria e diagnóstico funcionam normalmente no modo global.\n"
     )
     if content.startswith("---"):
         partes = content.split("---", 2)
@@ -88,7 +88,7 @@ def banner_modo_global(content, nome_agente):
 def instalar(clientes, is_global=False):
     base_dir = pathlib.Path(__file__).parent.resolve()
 
-    print("Instalando squad-agentic-builder...")
+    print("Instalando Vic Squad Builder...")
     
     agent_src_dir = base_dir / "agent"
     skills_src_dir = base_dir / "skills"
@@ -100,9 +100,9 @@ def instalar(clientes, is_global=False):
         return
 
     if is_global:
-        print("\nModo global. O motor da pipeline NAO e provisionado globalmente.")
+        print("\nModo global. O motor da pipeline NÃO é provisionado globalmente.")
         print("Para montar squad nova, instale por projeto na raiz do repo alvo.")
-        print("O modo global habilita os agentes e as skills de auditoria e diagnostico.")
+        print("O modo global habilita os agentes e as skills de auditoria e diagnóstico.")
 
     motores_instalados = set()
 
@@ -174,11 +174,11 @@ def instalar(clientes, is_global=False):
                 shutil.copy2(copilot_instructions_src, target_base / "copilot-instructions.md")
                 print(f"copilot-instructions.md copiado para {target_base}")
 
-    print("\nInstalacao concluida com sucesso!")
+    print("\nInstalação concluída com sucesso!")
 
 def desinstalar(clientes, is_global=False):
     base_dir = pathlib.Path(__file__).parent.resolve()
-    print("Desinstalando squad-agentic-builder...")
+    print("Desinstalando Vic Squad Builder...")
 
     # Remove todos os agentes do sistema, nao apenas o dispatcher.
     agent_src_dir = base_dir / "agent"
@@ -220,21 +220,21 @@ def desinstalar(clientes, is_global=False):
                 copilot_instructions_dest.unlink()
                 print(f"copilot-instructions.md removido de {target_base}")
 
-    print("\nDesinstalacao concluida com sucesso!")
+    print("\nDesinstalação concluída com sucesso!")
 
 import urllib.request
 import zipfile
 import io
 
 def atualizar(repo_url):
-    print("Buscando atualizacoes...")
+    print("Buscando atualizações...")
     version_url = f"{repo_url.rstrip('/')}/raw/main/.version"
     try:
         req = urllib.request.Request(version_url, headers={'User-Agent': 'Mozilla/5.0'})
         with urllib.request.urlopen(req) as response:
             remote_version = response.read().decode('utf-8').strip()
     except Exception as e:
-        print(f"Erro ao checar versao remota: {e}")
+        print(f"Erro ao checar versão remota: {e}")
         return
         
     local_version = "0.0.0"
@@ -243,10 +243,10 @@ def atualizar(repo_url):
         with open(version_file, "r") as f:
             local_version = f.read().strip()
             
-    print(f"Versao local: {local_version} | Versao remota: {remote_version}")
-    
+    print(f"Versão local: {local_version} | Versão remota: {remote_version}")
+
     if remote_version != local_version:
-        print("Baixando e instalando nova versao...")
+        print("Baixando e instalando nova versão...")
         zip_url = f"{repo_url.rstrip('/')}/archive/refs/heads/main.zip"
         try:
             req = urllib.request.Request(zip_url, headers={'User-Agent': 'Mozilla/5.0'})
@@ -266,11 +266,11 @@ def atualizar(repo_url):
                             target_path.parent.mkdir(parents=True, exist_ok=True)
                             with zip_ref.open(zip_info) as source, open(target_path, "wb") as target:
                                 shutil.copyfileobj(source, target)
-            print("Atualizacao concluida com sucesso!")
+            print("Atualização concluída com sucesso!")
         except Exception as e:
             print(f"Erro ao atualizar: {e}")
     else:
-        print("O squad-agentic-builder ja esta na versao mais recente.")
+        print("O Vic Squad Builder já está na versão mais recente.")
 
 class Colors:
     RED = '\033[91m'
@@ -286,29 +286,29 @@ if os.name == 'nt':
 
 def obter_clientes(base_dir, is_global, escolha=None):
     if escolha is None:
-        print(f"\n{Colors.RED}{Colors.BOLD}ATENCAO:{Colors.RESET} As IDEs (como o VS Code) estao avancadas e podem ler configuracoes tanto do Claude quanto do Copilot.")
-        print(f"Se voce instalar nos dois formatos, o chat do VS Code pode ler ambos simultaneamente e gerar conflitos.")
-        print(f"\n{Colors.YELLOW}{Colors.BOLD}Recomendacoes:{Colors.RESET}")
-        print(f"- {Colors.CYAN}Se voce usa Claude E Copilot no VS Code, a opcao 1 (Formato Claude) funcionara para ambos.{Colors.RESET}")
-        print(f"- {Colors.CYAN}Se voce usa apenas o Claude no VS Code, instale SOMENTE no Formato Claude (Opcao 1).{Colors.RESET}")
-        print(f"- {Colors.CYAN}Se voce usa apenas o Copilot, instale SOMENTE no Formato Copilot (Opcao 2).{Colors.RESET}")
-        print(f"- {Colors.RED}Instale ambos apenas se tiver certeza do que esta fazendo (Opcao 3).{Colors.RESET}\n")
-        
-        print(f"{Colors.BOLD}Para qual formato (IDE) voce deseja instalar o squad-agentic-builder e suas skills?{Colors.RESET}")
+        print(f"\n{Colors.RED}{Colors.BOLD}ATENÇÃO:{Colors.RESET} As IDEs (como o VS Code) estão avançadas e podem ler configurações tanto do Claude quanto do Copilot.")
+        print(f"Se você instalar nos dois formatos, o chat do VS Code pode ler ambos simultaneamente e gerar conflitos.")
+        print(f"\n{Colors.YELLOW}{Colors.BOLD}Recomendações:{Colors.RESET}")
+        print(f"- {Colors.CYAN}Se você usa Claude E Copilot no VS Code, a opção 1 (Formato Claude) funcionará para ambos.{Colors.RESET}")
+        print(f"- {Colors.CYAN}Se você usa apenas o Claude no VS Code, instale SOMENTE no Formato Claude (Opção 1).{Colors.RESET}")
+        print(f"- {Colors.CYAN}Se você usa apenas o Copilot, instale SOMENTE no Formato Copilot (Opção 2).{Colors.RESET}")
+        print(f"- {Colors.RED}Instale ambos apenas se tiver certeza do que está fazendo (Opção 3).{Colors.RESET}\n")
+
+        print(f"{Colors.BOLD}Para qual formato (IDE) você deseja instalar o Vic Squad Builder e suas skills?{Colors.RESET}")
         print(f"{Colors.GREEN}1 - Formato Claude (Recomendado para quem usa Claude ou ambos){Colors.RESET}")
         print(f"{Colors.GREEN}2 - Formato Copilot{Colors.RESET}")
         print(f"{Colors.YELLOW}3 - Ambos{Colors.RESET}")
         
         try:
             while True:
-                escolha = input("Escolha uma opcao [1/2/3] (padrao: 1): ").strip()
+                escolha = input("Escolha uma opção [1/2/3] (padrão: 1): ").strip()
                 if not escolha:
                     escolha = '1'
                 if escolha in ['1', '2', '3']:
                     break
-                print("Opcao invalida. Tente novamente.")
+                print("Opção inválida. Tente novamente.")
         except (KeyboardInterrupt, EOFError):
-            print("\nInstalacao cancelada.")
+            print("\nInstalação cancelada.")
             exit(1)
             
     clientes = []
@@ -326,12 +326,12 @@ def obter_clientes(base_dir, is_global, escolha=None):
     return clientes
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Instala, desinstala ou atualiza o squad-agentic-builder.")
-    parser.add_argument("--destino", default=None, help="Caminho do repositorio alvo (se nao preenchido, pergunta interativamente).")
-    parser.add_argument("--global-install", action="store_true", help="Instala no perfil global em vez de um projeto especifico.")
-    parser.add_argument("--uninstall", action="store_true", help="Desinstala o squad-agentic-builder dos clientes.")
-    parser.add_argument("--update", action="store_true", help="Atualiza o squad-agentic-builder a partir do repositorio remoto.")
-    parser.add_argument("--repo-url", default="https://github.com/norisilva/squad-consultor", help="URL base do repositorio GitHub para update.")
+    parser = argparse.ArgumentParser(description="Instala, desinstala ou atualiza o Vic Squad Builder.")
+    parser.add_argument("--destino", default=None, help="Caminho do repositório alvo (se não preenchido, pergunta interativamente).")
+    parser.add_argument("--global-install", action="store_true", help="Instala no perfil global em vez de um projeto específico.")
+    parser.add_argument("--uninstall", action="store_true", help="Desinstala o Vic Squad Builder dos clientes.")
+    parser.add_argument("--update", action="store_true", help="Atualiza o Vic Squad Builder a partir do repositório remoto.")
+    parser.add_argument("--repo-url", default="https://github.com/norisilva/squad-consultor", help="URL base do repositório GitHub para update.")
     
     args = parser.parse_args()
     
@@ -351,13 +351,10 @@ if __name__ == "__main__":
         destino = args.destino
         if destino is None:
             try:
-                print("Operacao no perfil Global (recomendado) ou em um Projeto especifico?")
-                escolha_tipo = input("Digite G para Global ou P para Projeto [G/p]: ").strip().lower()
-                
-                if escolha_tipo == 'p':
-                    entrada = input("Digite o caminho do repositorio alvo (ou aperte Enter para usar 'projects/your-project'): ").strip()
-                    destino = entrada if entrada else "projects/your-project"
-                else:
+                print("Operação em um Projeto específico (recomendado, monta a squad nova) ou no perfil Global (só auditoria e diagnóstico, não provisiona o motor da pipeline)?")
+                escolha_tipo = input("Digite P para Projeto ou G para Global [P/g]: ").strip().lower()
+
+                if escolha_tipo == 'g':
                     home = pathlib.Path.home()
                     if args.uninstall:
                         clientes = [('claude', home / ".claude"), ('copilot', home / ".copilot")]
@@ -366,8 +363,11 @@ if __name__ == "__main__":
                         clientes = obter_clientes(home, is_global=True)
                         instalar(clientes, is_global=True)
                     exit(0)
+                else:
+                    entrada = input("Digite o caminho do repositório alvo (ou aperte Enter para usar 'projects/your-project'): ").strip()
+                    destino = entrada if entrada else "projects/your-project"
             except (KeyboardInterrupt, EOFError):
-                print("\nOperacao cancelada.")
+                print("\nOperação cancelada.")
                 exit(1)
                 
         target_repo = pathlib.Path(destino).resolve()

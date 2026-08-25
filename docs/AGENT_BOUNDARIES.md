@@ -1,46 +1,46 @@
-# Mapa de Fronteiras dos Agentes da Fabrica e Personas do Produto
+# Mapa de Fronteiras dos Agentes da Fábrica e Personas do Produto
 
-Fonte canonica desta doutrina, [specifications/SPEC-024-mapa-fronteiras-agentes.md](../specifications/SPEC-024-mapa-fronteiras-agentes.md). Todo `agent.md` da Fabrica e todo `SKILL.md` do Produto referencia este documento. Ver tambem [.agents/rules/fabrica-vs-produto.md](../.agents/rules/fabrica-vs-produto.md) pra doutrina de separacao entre as duas camadas.
+Fonte canônica desta doutrina, [specifications/SPEC-024-mapa-fronteiras-agentes.md](../specifications/SPEC-024-mapa-fronteiras-agentes.md). Todo `agent.md` da Fábrica e todo `SKILL.md` do Produto referencia este documento. Ver também [.agents/rules/fabrica-vs-produto.md](../.agents/rules/fabrica-vs-produto.md) pra doutrina de separação entre as duas camadas.
 
-Nota de implementacao, o texto original de SPEC-024 apontava as secoes Personas do Produto e Skills Orquestradoras para um `implementation_plan.md` que nao existe em lugar nenhum do repositorio, confirmado por busca completa. As duas tabelas abaixo foram escritas direto contra o conteudo real de `template/.claude/skills/` e `template/.claude/agents/`, nao contra esse documento inexistente.
+Nota de implementação, o texto original de SPEC-024 apontava as seções Personas do Produto e Skills Orquestradoras para um `implementation_plan.md` que não existe em lugar nenhum do repositório, confirmado por busca completa. As duas tabelas abaixo foram escritas direto contra o conteúdo real de `template/.claude/skills/` e `template/.claude/agents/`, não contra esse documento inexistente.
 
-## Agentes da Fabrica
+## Agentes da Fábrica
 
 | Agente | Pode ler | Pode escrever | Pode executar | Proibido |
 |---|---|---|---|---|
 | squad-triagem | Mensagem do humano | Nada | Nada | Editar arquivo. Executar comando. Assumir persona. |
-| squad-entrevistador | prompts/nova-squad.md, resposta do humano | intake_form.tmp (temporario) | scripts/intake_parser.py | Gerar squad_config.json manualmente. Rodar pipeline. |
-| squad-montador | squad_run.json, pipeline_report.json | Nada (delega ao script) | scripts/squad_builder.py | Gerar cards. Fazer sync. Sugerir proximos passos. |
-| squad-cards | Squad instanciada, catalogos | Nada (delega ao script) | scripts/squad_cards_generator.py | Fazer sync. Instanciar squad. |
+| squad-entrevistador | prompts/nova-squad.md, resposta do humano | intake_form.tmp (temporário) | scripts/intake_parser.py | Gerar squad_config.json manualmente. Rodar pipeline. |
+| squad-montador | squad_run.json, pipeline_report.json | Nada (delega ao script) | scripts/squad_builder.py | Gerar cards. Fazer sync. Sugerir próximos passos. |
+| squad-cards | Squad instanciada, catálogos | Nada (delega ao script) | scripts/squad_cards_generator.py | Fazer sync. Instanciar squad. |
 | squad-reviewer-setup | reviewer_context.json, skills guardrails-backend-* | Nada (delega aos renderers) | Renderers de guardrail de review, via scripts/squad_reviewer_setup.py | Tocar ledger. Tocar board. Resolver conflito de advisor sozinho. |
 | squad-qa-setup | qa_context.json, skills guardrails-qa-* | Nada (delega aos renderers) | Renderers de guardrail QA, via scripts/squad_qa_setup.py | Tocar ledger. Tocar board. Ler src/ do alvo. |
 
 ## Personas do Produto
 
-| Persona | Papel | Ativacao | Dominio proprio | Proibido |
+| Persona | Papel | Ativação | Domínio próprio | Proibido |
 |---|---|---|---|---|
-| vic-biz | Analista de negocio, descoberta antes da feature existir, dono do BRD | `/vic-biz` ou mencao direta | `.squad/planning/discovery/` | Decompor User Story. Tocar ROADMAP.md ou Issue. Escrever brd.json/brd.md a mao, sempre via scripts/brd_parser.py. |
-| vic-pm | Staff Data Product Manager, dona do backlog, ROADMAP e Issues | `/vic-pm` ou mencao direta | Planejamento e priorizacao | Escrever codigo de producao. Ativar por inferencia de palavra-chave. |
-| vic-arch | Tech Lead e Arquiteto de Software, fiscal das Catracas de Fase | `/vic-arch` ou mencao direta | Decisao arquitetural | Implementar feature em `src/` no lugar de vic-dev. |
-| vic-dev | Engenheiro de software e de dados, implementa em `src/` com TDD | `/vic-dev` ou mencao direta | `src/`, `tests/` | Pular TDD. Aprovar a propria revisao. |
-| vic-reviewer | Lancadora, delega revisao de codigo ao agente isolado `agente-vic-reviewer` | `/vic-reviewer` ou mencao direta | Revisao de codigo, grava linha proposta no ledger | Escrever codigo de producao. Revisar sem lancar o agente isolado. |
-| vic-qa | Lancadora, delega validacao black-box ao agente isolado `agente-vic-qa` | `/vic-qa` ou mencao direta | QA, grava linha proposta no ledger | Ler `src/` da aplicacao. |
+| vic-biz | Analista de negócio, descoberta antes da feature existir, dono do BRD | `/vic-biz` ou menção direta | `.squad/planning/discovery/` | Decompor User Story. Tocar ROADMAP.md ou Issue. Escrever brd.json/brd.md a mão, sempre via scripts/brd_parser.py. |
+| vic-pm | Staff Data Product Manager, dona do backlog, ROADMAP e Issues | `/vic-pm` ou menção direta | Planejamento e priorização | Escrever código de produção. Ativar por inferência de palavra-chave. |
+| vic-arch | Tech Lead e Arquiteto de Software, fiscal das Catracas de Fase | `/vic-arch` ou menção direta | Decisão arquitetural | Implementar feature em `src/` no lugar de vic-dev. |
+| vic-dev | Engenheiro de software e de dados, implementa em `src/` com TDD | `/vic-dev` ou menção direta | `src/`, `tests/` | Pular TDD. Aprovar a própria revisão. |
+| vic-reviewer | Lançadora, delega revisão de código ao agente isolado `agente-vic-reviewer` | `/vic-reviewer` ou menção direta | Revisão de código, grava linha proposta no ledger | Escrever código de produção. Revisar sem lançar o agente isolado. |
+| vic-qa | Lançadora, delega validação black-box ao agente isolado `agente-vic-qa` | `/vic-qa` ou menção direta | QA, grava linha proposta no ledger | Ler `src/` da aplicação. |
 
-Todas as seis personas, mesma regra em comum, nunca ativam por inferencia de palavra-chave, sempre por invocacao explicita do humano.
+Todas as seis personas, mesma regra em comum, nunca ativam por inferência de palavra-chave, sempre por invocação explícita do humano.
 
 ## Skills Orquestradoras
 
-| Skill | Papel | Agente isolado que lanca | Nunca |
+| Skill | Papel | Agente isolado que lança | Nunca |
 |---|---|---|---|
-| guardrails-setup | Orquestra a construcao de guardrails de backend para o revisor | `agente-vic-reviewer-guardrails` | Adotar persona. Escrever guardrail de config a mao, sempre delega ao renderer da skill `guardrails-backend-*`. |
-| vic-reviewer (lancadora) | Orquestra a revisao de codigo delegada | `agente-vic-reviewer` | Revisar codigo direto sem lancar o agente isolado. |
-| vic-qa (lancadora) | Orquestra a validacao black-box delegada | `agente-vic-qa` | Ler `src/` da aplicacao, mesma proibicao absoluta que `squad-qa-setup` tem na Fabrica. |
+| guardrails-setup | Orquestra a construção de guardrails de backend para o revisor | `agente-vic-reviewer-guardrails` | Adotar persona. Escrever guardrail de config a mão, sempre delega ao renderer da skill `guardrails-backend-*`. |
+| vic-reviewer (lançadora) | Orquestra a revisão de código delegada | `agente-vic-reviewer` | Revisar código direto sem lançar o agente isolado. |
+| vic-qa (lançadora) | Orquestra a validação black-box delegada | `agente-vic-qa` | Ler `src/` da aplicação, mesma proibição absoluta que `squad-qa-setup` tem na Fábrica. |
 
 ## Invariantes Transversais
 
-1. Agente isolado nunca escreve no ledger. Ele propoe a linha no relatorio final, a skill lancadora grava.
-2. Nenhuma persona do produto roda na fabrica. Nenhum agente da fabrica assume persona do produto.
-3. Comunicacao entre agentes da fabrica e exclusivamente por arquivo JSON em disco, `squad_run.json`, `reviewer_context.json`, `qa_context.json`, `pipeline_report.json`, `cards_manifest.json`, `reviewer_report.json`, `qa_report.json`. Nunca por conversa direta entre agentes.
-4. Comunicacao entre personas do produto e exclusivamente por linhas no ledger, `LEDGER.jsonl`.
-5. Board sync e utilitario, `board_sync.py`, nunca agente nem persona, sempre chamado a parte apos aprovacao humana.
-6. Todo agente e toda persona declara no proprio `.md` a referencia a este documento.
+1. Agente isolado nunca escreve no ledger. Ele propõe a linha no relatório final, a skill lançadora grava.
+2. Nenhuma persona do produto roda na fábrica. Nenhum agente da fábrica assume persona do produto.
+3. Comunicação entre agentes da fábrica é exclusivamente por arquivo JSON em disco, `squad_run.json`, `reviewer_context.json`, `qa_context.json`, `pipeline_report.json`, `cards_manifest.json`, `reviewer_report.json`, `qa_report.json`. Nunca por conversa direta entre agentes.
+4. Comunicação entre personas do produto é exclusivamente por linhas no ledger, `LEDGER.jsonl`.
+5. Board sync é utilitário, `board_sync.py`, nunca agente nem persona, sempre chamado à parte após aprovação humana.
+6. Todo agente e toda persona declara no próprio `.md` a referência a este documento.

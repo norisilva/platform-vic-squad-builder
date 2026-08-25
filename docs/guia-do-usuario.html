@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guia do Usuario &mdash; squad-agentic-builder</title>
-<meta name="description" content="O porque de cada etapa, o que cada persona faz no dia a dia, cerimonias de planejamento e duvidas frequentes.">
+<title>Guia do Usuário &mdash; Vic Squad Builder</title>
+<meta name="description" content="O porquê de cada etapa, o que cada persona faz no dia a dia, cerimônias de planejamento e dúvidas frequentes.">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 </head>
 <body>
 
 <div class="topnav">
-  <a class="brand" href="index.html"><span class="dot"></span>squad-agentic-builder</a>
+  <a class="brand" href="index.html"><span class="dot"></span>Vic Squad Builder</a>
   <nav>
-    <a href="index.html">Inicio</a>
+    <a href="index.html">Início</a>
     <a href="comece-aqui.html">Comece Aqui</a>
-    <a href="instalacao.html">Instalacao</a>
-    <a href="guia-do-usuario.html" aria-current="page">Guia do Usuario</a>
+    <a href="instalacao.html">Instalação</a>
+    <a href="guia-do-usuario.html" aria-current="page">Guia do Usuário</a>
     <a href="arquitetura.html">Arquitetura</a>
     <a href="fronteiras.html">Fronteiras</a>
     <a href="catracas.html">Catracas</a>
@@ -26,12 +26,12 @@
 
 <header class="hero">
   <div class="hero-inner">
-    <span class="eyebrow">Guia do usuario</span>
-    <h1>Uma fabrica que constroi <em>squads</em> agenticas, nao um chat que da conselho.</h1>
-    <p class="lede">O squad-agentic-builder entrevista o seu time, monta cinco personas especializadas dentro do proprio repositorio e mantem boas praticas de engenharia como regra mecanica, TDD, revisao de codigo e teste automatizado, nunca como sugestao que alguem esquece de seguir.</p>
+    <span class="eyebrow">Guia do usuário</span>
+    <h1>Uma fábrica que constrói <em>squads</em> agênticas, não um chat que dá conselho.</h1>
+    <p class="lede">O Vic Squad Builder entrevista o seu time, monta cinco personas especializadas dentro do próprio repositório e mantém boas práticas de engenharia como regra mecânica, TDD, revisão de código e teste automatizado, nunca como sugestão que alguém esquece de seguir.</p>
     <div class="title-block">
-      <div><span class="k">Metodologia</span><span class="v">Agil, humano no loop</span></div>
-      <div><span class="k">Enforcement</span><span class="v">Guardrail deterministico</span></div>
+      <div><span class="k">Metodologia</span><span class="v">Ágil, humano no loop</span></div>
+      <div><span class="k">Enforcement</span><span class="v">Guardrail determinístico</span></div>
       <div><span class="k">Clientes suportados</span><span class="v">Claude Code, GitHub Copilot</span></div>
     </div>
   </div>
@@ -39,39 +39,39 @@
 
 <section class="page wide" id="entrega">
   <div class="section-head">
-    <span class="eyebrow">01 — Proposito</span>
+    <span class="eyebrow">01 — Propósito</span>
     <h2>O que o ecossistema entrega</h2>
-    <p>Voce responde uma entrevista curta. A Fabrica devolve uma squad completa, ja com fronteiras, ledger e validador rodando dentro do seu repositorio, pronta pra time nenhum reinventar processo do zero.</p>
+    <p>Você responde uma entrevista curta. A Fábrica devolve uma squad completa, já com fronteiras, ledger e validador rodando dentro do seu repositório, pronta pra time nenhum reinventar processo do zero.</p>
   </div>
   <div class="value-grid">
     <div class="value-card">
       <span class="num">01</span>
       <h3>Cinco personas dedicadas</h3>
-      <p>PM, Tech Lead, Dev, Revisor e QA, cada uma com dominio de pastas e proibicoes proprias, nunca um agente generico fazendo tudo.</p>
+      <p>PM, Tech Lead, Dev, Revisor e QA, cada uma com domínio de pastas e proibições próprias, nunca um agente genérico fazendo tudo.</p>
     </div>
     <div class="value-card">
       <span class="num">02</span>
       <h3>Humano sempre no loop</h3>
-      <p>Cards, sync de board e conflito de advisor param e esperam aprovacao. Nada de automacao silenciosa decidindo por voce.</p>
+      <p>Cards, sync de board e conflito de advisor param e esperam aprovação. Nada de automação silenciosa decidindo por você.</p>
     </div>
     <div class="value-card">
       <span class="num">03</span>
       <h3>Engenharia por guardrail</h3>
-      <p>TDD, revisao mecanica com Checkstyle, PMD, SpotBugs e ArchUnit, teste de carga automatizado com k6. Regra vira checagem, nunca paragrafo.</p>
+      <p>TDD, revisão mecânica com Checkstyle, PMD, SpotBugs e ArchUnit, teste de carga automatizado com k6. Regra vira checagem, nunca parágrafo.</p>
     </div>
     <div class="value-card">
       <span class="num">04</span>
-      <h3>Ledger como fonte unica</h3>
-      <p>Todo handoff entre personas vira linha auditavel em <code>LEDGER.jsonl</code>, append-only, verificado no commit.</p>
+      <h3>Ledger como fonte única</h3>
+      <p>Todo handoff entre personas vira linha auditável em <code>LEDGER.jsonl</code>, append-only, verificado no commit.</p>
     </div>
     <div class="value-card">
       <span class="num">05</span>
-      <h3>So git e python</h3>
+      <h3>Só git e python</h3>
       <p>Hooks nativos, sem pacote externo. Roda em ambiente corporativo restrito sem instalar ferramenta nova.</p>
     </div>
     <div class="value-card">
       <span class="num">06</span>
-      <h3>Compativel com o que voce ja usa</h3>
+      <h3>Compatível com o que você já usa</h3>
       <p>Claude Code e GitHub Copilot nativamente, GitHub Issues ou Jira pro board.</p>
     </div>
   </div>
@@ -84,34 +84,34 @@
       <div class="rail"></div>
       <div class="mark">01</div>
       <h4>Triagem</h4>
-      <p>Voce diz o que quer. O dispatcher identifica e roteia.</p>
+      <p>Você diz o que quer. O dispatcher identifica e roteia.</p>
       <span class="who">squad-triagem</span>
     </div>
     <div class="station">
       <div class="rail"></div>
       <div class="mark">02</div>
       <h4>Entrevista</h4>
-      <p>Cinco blocos de pergunta, so o que muda o artefato gerado.</p>
+      <p>Cinco blocos de pergunta, só o que muda o artefato gerado.</p>
       <span class="who">squad-entrevistador</span>
     </div>
     <div class="station">
       <div class="rail"></div>
       <div class="mark">03</div>
       <h4>Montagem</h4>
-      <p>Valida, instancia o template, instala hook de git.</p>
+      <p>Valida, instância o template, instala hook de git.</p>
       <span class="who">squad-montador</span>
     </div>
     <div class="station">
       <div class="rail"></div>
       <div class="mark">04</div>
       <h4>Cards</h4>
-      <p>Extrai guardrails do catalogo, gera cards pra aprovacao.</p>
+      <p>Extrai guardrails do catálogo, gera cards pra aprovação.</p>
       <span class="who">squad-cards</span>
     </div>
     <div class="station">
       <div class="mark">05</div>
       <h4>Guardrails</h4>
-      <p>Opcional, equipa revisao e QA sob demanda.</p>
+      <p>Opcional, equipa revisão e QA sob demanda.</p>
       <span class="who">squad-reviewer/qa-setup</span>
     </div>
   </div>
@@ -119,9 +119,9 @@
 
 <section class="page wide" id="dia-a-dia">
   <div class="section-head">
-    <span class="eyebrow">02 — Operacao</span>
+    <span class="eyebrow">02 — Operação</span>
     <h2>Como funciona no dia a dia, por papel</h2>
-    <p>Depois de montada, a squad roda como cinco personas dentro da mesma sessao de chat. Cada uma so age no proprio dominio.</p>
+    <p>Depois de montada, a squad roda como cinco personas dentro da mesma sessão de chat. Cada uma só age no próprio domínio.</p>
   </div>
 
   <input type="radio" name="role" id="r1" checked>
@@ -142,51 +142,51 @@
     <div class="role-panel" id="p1">
       <span class="tag">/vic-pm</span>
       <h3>Staff Product Manager</h3>
-      <p>Dona do backlog, do ROADMAP.md e das Issues. Alinha negocio, recorta escopo, decide o que entra na fase.</p>
+      <p>Dona do backlog, do ROADMAP.md e das Issues. Alinha negócio, recorta escopo, decide o que entra na fase.</p>
       <dl>
-        <dt>Invocacao</dt><dd>Sempre explicita, <code>/vic-pm</code> ou mencao direta ao nome. Nunca por inferencia de palavra-chave.</dd>
-        <dt>Dominio</dt><dd><code>.squad/planning/</code>, regras de negocio e recorte de escopo.</dd>
-        <dt>Nunca faz</dt><dd>Escrever codigo de producao.</dd>
+        <dt>Invocação</dt><dd>Sempre explícita, <code>/vic-pm</code> ou menção direta ao nome. Nunca por inferência de palavra-chave.</dd>
+        <dt>Domínio</dt><dd><code>.squad/planning/</code>, regras de negócio e recorte de escopo.</dd>
+        <dt>Nunca faz</dt><dd>Escrever código de produção.</dd>
       </dl>
     </div>
     <div class="role-panel" id="p2">
       <span class="tag">/vic-arch</span>
       <h3>Tech Lead e Arquiteto</h3>
-      <p>Fiscal das catracas de fase, dono da decisao arquitetural. Garante que nenhuma fase avanca sem os criterios da anterior fechados.</p>
+      <p>Fiscal das catracas de fase, dono da decisão arquitetural. Garante que nenhuma fase avança sem os critérios da anterior fechados.</p>
       <dl>
-        <dt>Invocacao</dt><dd><code>/vic-arch</code> ou mencao direta.</dd>
-        <dt>Dominio</dt><dd><code>.squad/management/</code>, estado da squad, catracas, barragens.</dd>
+        <dt>Invocação</dt><dd><code>/vic-arch</code> ou menção direta.</dd>
+        <dt>Domínio</dt><dd><code>.squad/management/</code>, estado da squad, catracas, barragens.</dd>
         <dt>Nunca faz</dt><dd>Implementar feature em <code>src/</code> no lugar do dev.</dd>
       </dl>
     </div>
     <div class="role-panel" id="p3">
       <span class="tag">/vic-dev</span>
       <h3>Engenheiro de Software e Dados</h3>
-      <p>Implementa em <code>src/</code> com TDD. Vermelho antes de verde, sempre. Testes unitarios ficam junto do codigo, nunca em pasta separada.</p>
+      <p>Implementa em <code>src/</code> com TDD. Vermelho antes de verde, sempre. Testes unitários ficam junto do código, nunca em pasta separada.</p>
       <dl>
-        <dt>Invocacao</dt><dd><code>/vic-dev</code> ou mencao direta.</dd>
-        <dt>Dominio</dt><dd><code>src/</code> e <code>tests/</code>, codigo de producao e testes.</dd>
-        <dt>Nunca faz</dt><dd>Pular TDD, aprovar a propria revisao.</dd>
+        <dt>Invocação</dt><dd><code>/vic-dev</code> ou menção direta.</dd>
+        <dt>Domínio</dt><dd><code>src/</code> e <code>tests/</code>, código de produção e testes.</dd>
+        <dt>Nunca faz</dt><dd>Pular TDD, aprovar a própria revisão.</dd>
       </dl>
     </div>
     <div class="role-panel" id="p4">
       <span class="tag">/vic-reviewer</span>
       <h3>Revisor e Auditor de Qualidade</h3>
-      <p>Skill lancadora, delega a revisao de verdade a um agente isolado que nao pode ler o resto da conversa, so o que precisa auditar. Grava a linha proposta no ledger.</p>
+      <p>Skill lançadora, delega a revisão de verdade a um agente isolado que não pode ler o resto da conversa, só o que precisa auditar. Grava a linha proposta no ledger.</p>
       <dl>
-        <dt>Invocacao</dt><dd><code>/vic-reviewer</code> ou mencao direta.</dd>
-        <dt>Guardrails reais</dt><dd>Checkstyle, PMD, SpotBugs, ArchUnit, convencao de nome e de comentario, instalados por <code>squad-reviewer-setup</code>.</dd>
-        <dt>Nunca faz</dt><dd>Escrever codigo de producao, revisar sem lancar o agente isolado.</dd>
+        <dt>Invocação</dt><dd><code>/vic-reviewer</code> ou menção direta.</dd>
+        <dt>Guardrails reais</dt><dd>Checkstyle, PMD, SpotBugs, ArchUnit, convenção de nome e de comentário, instalados por <code>squad-reviewer-setup</code>.</dd>
+        <dt>Nunca faz</dt><dd>Escrever código de produção, revisar sem lançar o agente isolado.</dd>
       </dl>
     </div>
     <div class="role-panel" id="p5">
       <span class="tag">/vic-qa</span>
       <h3>SDET e Engenheiro do Caos</h3>
-      <p>Valida comportamento observavel contra o contrato, caixa preta, nunca le a implementacao. Delega ao agente isolado, registra o report em <code>.squad/qa/report/</code>.</p>
+      <p>Valida comportamento observável contra o contrato, caixa preta, nunca lê a implementação. Delega ao agente isolado, registra o report em <code>.squad/qa/report/</code>.</p>
       <dl>
-        <dt>Invocacao</dt><dd><code>/vic-qa</code> ou mencao direta.</dd>
+        <dt>Invocação</dt><dd><code>/vic-qa</code> ou menção direta.</dd>
         <dt>Guardrails reais</dt><dd>Teste de carga k6, instalado por <code>squad-qa-setup</code>. Mais ferramentas a caminho.</dd>
-        <dt>Nunca faz</dt><dd>Ler codigo fonte da aplicacao, mesmo pra debug.</dd>
+        <dt>Nunca faz</dt><dd>Ler código fonte da aplicação, mesmo pra debug.</dd>
       </dl>
     </div>
   </div>
@@ -194,100 +194,100 @@
 
 <section class="page" id="cerimonias">
   <div class="section-head">
-    <span class="eyebrow">03 — Governanca</span>
-    <h2>Planejamento e cerimonias</h2>
-    <p>Nao ha reuniao sincrona obrigatoria. O ritual vira artefato versionado, cada evento tem um lugar fixo pra morar.</p>
+    <span class="eyebrow">03 — Governança</span>
+    <h2>Planejamento e cerimônias</h2>
+    <p>Não há reunião síncrona obrigatória. O ritual vira artefato versionado, cada evento tem um lugar fixo pra morar.</p>
   </div>
 
   <div class="ceremony">
     <span class="when">Por fase</span>
     <div>
       <h4>Catracas de fase, DoR/DoD</h4>
-      <p>Cada fase tem criterio de saida explicito em <code>QUALITY_GATES.md</code>. vic-arch fiscaliza, nada avanca sem os criterios batidos, nunca por confianca em prosa.</p>
+      <p>Cada fase tem critério de saída explícito em <code>QUALITY_GATES.md</code>. vic-arch fiscaliza, nada avança sem os critérios batidos, nunca por confiança em prosa.</p>
     </div>
   </div>
   <div class="ceremony">
     <span class="when">Por handoff</span>
     <div>
       <h4>Linha de ledger</h4>
-      <p>Toda passagem de trabalho entre personas, dev pra reviewer por exemplo, e uma linha nova em <code>LEDGER.jsonl</code>, nunca mensagem direta nem arquivo de fila solto. E o unico transito valido.</p>
+      <p>Toda passagem de trabalho entre personas, dev pra reviewer por exemplo, é uma linha nova em <code>LEDGER.jsonl</code>, nunca mensagem direta nem arquivo de fila solto. É o único trânsito válido.</p>
     </div>
   </div>
   <div class="ceremony">
-    <span class="when">Continuo</span>
+    <span class="when">Contínuo</span>
     <div>
       <h4>Backlog e Roadmap</h4>
-      <p>vic-pm e a unica dona de <code>ROADMAP.md</code> e das Issues. Board sincroniza com GitHub ou Jira sob aprovacao humana, nunca automatico.</p>
+      <p>vic-pm é a única dona de <code>ROADMAP.md</code> e das Issues. Board sincroniza com GitHub ou Jira sob aprovação humana, nunca automático.</p>
     </div>
   </div>
   <div class="ceremony">
     <span class="when">Por entrega</span>
     <div>
       <h4>Prova de ciclo completo</h4>
-      <p>A squad so esta comprovada quando um ciclo real roda sob a mecanica inteira, handoff pelo ledger, commit pela guarda, validador verde. Desenho no papel nao conta como prova.</p>
+      <p>A squad só está comprovada quando um ciclo real roda sob a mecânica inteira, handoff pelo ledger, commit pela guarda, validador verde. Desenho no papel não conta como prova.</p>
     </div>
   </div>
   <div class="ceremony">
     <span class="when">Sob demanda</span>
     <div>
-      <h4>Sessao paralela</h4>
-      <p>Dois agentes trabalhando ao mesmo tempo usam <code>git worktree</code> num diretorio irmao, nunca a mesma arvore. O ledger aceita append paralelo porque cada linha nova e uma entrada JSONL propria, sem editar linha existente, o que git ja mescla sem conflito por padrao. Id colidido, quando duas pessoas escolhem o mesmo proximo numero, e pego por <code>ledger_validator.py</code> na resolucao, nunca silencioso. Pra duas personas trabalhando ao mesmo tempo na mesma maquina, o protocolo de worktree cobre isso, secao Cerimonias acima.</p>
+      <h4>Sessão paralela</h4>
+      <p>Dois agentes trabalhando ao mesmo tempo usam <code>git worktree</code> num diretório irmão, nunca a mesma árvore. O ledger aceita append paralelo porque cada linha nova é uma entrada JSONL própria, sem editar linha existente, o que git já mescla sem conflito por padrão. Id colidido, quando duas pessoas escolhem o mesmo próximo número, é pego por <code>ledger_validator.py</code> na resolução, nunca silencioso. Pra duas personas trabalhando ao mesmo tempo na mesma máquina, o protocolo de worktree cobre isso, seção Cerimônias acima.</p>
     </div>
   </div>
 </section>
 
 <section class="page" id="faq">
   <div class="section-head">
-    <span class="eyebrow">04 — Duvidas frequentes</span>
+    <span class="eyebrow">04 — Dúvidas frequentes</span>
     <h2>Perguntas de quem vai rodar isso de verdade</h2>
-    <p>Respostas contra o que o sistema faz hoje, nao contra o que seria bom fazer um dia.</p>
+    <p>Respostas contra o que o sistema faz hoje, não contra o que seria bom fazer um dia.</p>
   </div>
 
   <details class="faq-item" open>
     <summary>E se eu uso Jira em vez de GitHub Issues?<span class="q-mark">+</span></summary>
     <div class="a">
-      <p>Funciona, com uma diferenca importante de confianca. Pra GitHub, <code>board_sync.py --provider github</code> chama o <code>gh</code> CLI direto, a sua propria sessao autenticada da maquina, nunca um token embutido em codigo.</p>
-      <p>Pra Jira, o sistema nunca chama a API do Jira sozinho. Ele gera um script <code>jira_sync.sh</code> pronto, que voce roda por conta propria com <code>JIRA_API_TOKEN</code>, <code>JIRA_URL</code> e <code>JIRA_USER</code> exportados no seu proprio ambiente. Sua credencial nunca entra na sessao de IA.</p>
+      <p>Funciona, com uma diferença importante de confiança. Pra GitHub, <code>board_sync.py --provider github</code> chama o <code>gh</code> CLI direto, a sua própria sessão autenticada da máquina, nunca um token embutido em código.</p>
+      <p>Pra Jira, o sistema nunca chama a API do Jira sozinho. Ele gera um script <code>jira_sync.sh</code> pronto, que você roda por conta própria com <code>JIRA_API_TOKEN</code>, <code>JIRA_URL</code> e <code>JIRA_USER</code> exportados no seu próprio ambiente. Sua credencial nunca entra na sessão de IA.</p>
     </div>
   </details>
 
   <details class="faq-item">
-    <summary>Meu ambiente corporativo nao me deixa logar direto com API key de LLM. Funciona assim mesmo?<span class="q-mark">+</span></summary>
+    <summary>Meu ambiente corporativo não me deixa logar direto com API key de LLM. Funciona assim mesmo?<span class="q-mark">+</span></summary>
     <div class="a">
-      <p>Esse e o caso que o modelo foi desenhado pra cobrir primeiro, nao uma excecao. Nao existe agente residente nem chamada programatica de modelo em lugar nenhum do fluxo, tudo roda como sessao de chat dentro do Claude Code ou do GitHub Copilot que voce ja tem instalado e autenticado do jeito que sua empresa permite.</p>
-      <p>O unico requisito de ferramenta e git e python, nada de pacote externo pra hook nativo, nada de servico rodando em segundo plano.</p>
+      <p>Esse é o caso que o modelo foi desenhado pra cobrir primeiro, não uma exceção. Não existe agente residente nem chamada programática de modelo em lugar nenhum do fluxo, tudo roda como sessão de chat dentro do Claude Code ou do GitHub Copilot que você já tem instalado e autenticado do jeito que sua empresa permite.</p>
+      <p>O único requisito de ferramenta é git e python, nada de pacote externo pra hook nativo, nada de serviço rodando em segundo plano.</p>
     </div>
   </details>
 
   <details class="faq-item">
-    <summary>Trabalho em equipe, varias pessoas em maquinas diferentes. Como isso coordena?<span class="q-mark">+</span></summary>
+    <summary>Trabalho em equipe, várias pessoas em máquinas diferentes. Como isso coordena?<span class="q-mark">+</span></summary>
     <div class="a">
-      <p>Pela mesma ferramenta que ja coordena o resto do time, git. Todo o estado da squad, <code>DOMINIOS.yaml</code>, <code>LEDGER.jsonl</code>, catracas, vive em arquivo versionado dentro do repositorio, entao push, pull e merge normais ja propagam a squad entre maquinas e pessoas.</p>
-      <p>O ledger e um arquivo JSONL, uma linha por entrada, formato que o merge padrao do git ja combina sem conflito na maioria dos casos, porque cada lado normalmente so adiciona linha nova, nunca edita linha existente. Id colidido, quando duas pessoas escolhem o mesmo proximo numero em paralelo, e acusado por <code>ledger_validator.py</code>, nunca silencioso. Pra duas personas trabalhando ao mesmo tempo na mesma maquina, o protocolo de worktree cobre isso, secao Cerimonias acima.</p>
+      <p>Pela mesma ferramenta que já coordena o resto do time, git. Todo o estado da squad, <code>DOMINIOS.yaml</code>, <code>LEDGER.jsonl</code>, catracas, vive em arquivo versionado dentro do repositório, então push, pull e merge normais já propagam a squad entre máquinas e pessoas.</p>
+      <p>O ledger é um arquivo JSONL, uma linha por entrada, formato que o merge padrão do git já combina sem conflito na maioria dos casos, porque cada lado normalmente só adiciona linha nova, nunca edita linha existente. Id colidido, quando duas pessoas escolhem o mesmo próximo número em paralelo, é acusado por <code>ledger_validator.py</code>, nunca silencioso. Pra duas personas trabalhando ao mesmo tempo na mesma máquina, o protocolo de worktree cobre isso, seção Cerimônias acima.</p>
     </div>
   </details>
 
   <details class="faq-item">
-    <summary>Da pra manter a parte que organiza a squad num repositorio separado dos repositorios de aplicacao?<span class="q-mark">+</span></summary>
+    <summary>Dá pra manter a parte que organiza a squad num repositório separado dos repositórios de aplicação?<span class="q-mark">+</span></summary>
     <div class="a">
-      <p>Hoje, nao integralmente, e melhor ser direto sobre isso do que prometer algo que o instalador nao faz. O motor da Fabrica, <code>.squad-consultor/</code>, e copiado pra dentro de cada repositorio alvo no modo projeto, <code>instalar.py --destino .</code>, junto com os agentes e as skills. E o modo que a montagem de squad nova exige.</p>
-      <p>Existe tambem o modo global, <code>instalar.py --global-install</code>, que injeta os agentes no perfil do seu usuario, <code>~/.claude</code> ou <code>~/.copilot</code>, disponivel em qualquer projeto que voce abrir. Mas esse modo so cobre as skills de auditoria e diagnostico, auto-contidas, sem depender de motor local. Montar squad nova a partir dele exige instalar o motor por projeto do mesmo jeito.</p>
-      <p>Um modelo novo, squad cobrindo produto em microservicos, varios repositorios git, esta em discovery ativo, <code>specifications/</code> Fase 6, SPEC-032 em diante, ainda sem implementacao autorizada. Ate isso fechar, o jeito de manter uma fonte unica pro time inteiro continua sendo manter este repositorio, ou um fork dele, como origem, e cada repositorio de aplicacao rodar <code>instalar.py --destino .</code> contra ele, com <code>--update --repo-url</code> pra puxar atualizacao depois.</p>
+      <p>Hoje, não integralmente, é melhor ser direto sobre isso do que prometer algo que o instalador não faz. O motor da Fábrica, <code>.squad-consultor/</code>, é copiado pra dentro de cada repositório alvo no modo projeto, <code>instalar.py --destino .</code>, junto com os agentes e as skills. É o modo que a montagem de squad nova exige.</p>
+      <p>Existe também o modo global, <code>instalar.py --global-install</code>, que injeta os agentes no perfil do seu usuário, <code>~/.claude</code> ou <code>~/.copilot</code>, disponível em qualquer projeto que você abrir. Mas esse modo só cobre as skills de auditoria e diagnóstico, auto-contidas, sem depender de motor local. Montar squad nova a partir dele exige instalar o motor por projeto do mesmo jeito.</p>
+      <p>Um modelo novo, squad cobrindo produto em microsserviços, vários repositórios git, está em discovery ativo, <code>specifications/</code> Fase 6, SPEC-032 em diante, ainda sem implementação autorizada. Até isso fechar, o jeito de manter uma fonte única pro time inteiro continua sendo manter este repositório, ou um fork dele, como origem, e cada repositório de aplicação rodar <code>instalar.py --destino .</code> contra ele, com <code>--update --repo-url</code> pra puxar atualização depois.</p>
     </div>
   </details>
 
   <details class="faq-item">
-    <summary>Preciso equipar revisao de codigo e QA logo de cara?<span class="q-mark">+</span></summary>
+    <summary>Preciso equipar revisão de código e QA logo de cara?<span class="q-mark">+</span></summary>
     <div class="a">
-      <p>Nao. <code>squad-montador</code> so constroi a estrutura, ledger, dominios, hooks. Guardrails de revisao e de QA sao um passo a parte, deliberadamente, <code>squad-reviewer-setup</code> e <code>squad-qa-setup</code>, chamados quando o time decidir que quer aquele guardrail especifico ativo.</p>
-      <p>O catalogo de guardrail de review ja cobre Checkstyle, PMD, SpotBugs e ArchUnit pra Java. QA hoje tem k6 pra teste de carga, o resto do catalogo, Playwright por exemplo, esta desenhado mas ainda nao tem skill construida.</p>
+      <p>Não. <code>squad-montador</code> só constrói a estrutura, ledger, domínios, hooks. Guardrails de revisão e de QA são um passo a parte, deliberadamente, <code>squad-reviewer-setup</code> e <code>squad-qa-setup</code>, chamados quando o time decidir que quer aquele guardrail específico ativo.</p>
+      <p>O catálogo de guardrail de review já cobre Checkstyle, PMD, SpotBugs e ArchUnit pra Java. QA hoje tem k6 pra teste de carga, o resto do catálogo, Playwright por exemplo, está desenhado mas ainda não tem skill construída.</p>
     </div>
   </details>
 
   <details class="faq-item">
-    <summary>Ja tenho uma squad montada. Da pra auditar se ela ainda esta saudavel?<span class="q-mark">+</span></summary>
+    <summary>Já tenho uma squad montada. Dá pra auditar se ela ainda está saudável?<span class="q-mark">+</span></summary>
     <div class="a">
-      <p>Sim, e sem precisar do motor de montagem completo. A skill <code>squad-validation</code> roda oito checagens mecanicas contra uma squad ja instanciada e aplica o gabarito manual dos seis invariantes de convivencia, produzindo um relatorio com cada desvio encontrado, a consequencia pratica e a correcao sugerida.</p>
+      <p>Sim, e sem precisar do motor de montagem completo. A skill <code>squad-validation</code> roda oito checagens mecânicas contra uma squad já instanciada e aplica o gabarito manual dos seis invariantes de convivência, produzindo um relatório com cada desvio encontrado, a consequência prática e a correção sugerida.</p>
     </div>
   </details>
 </section>
@@ -295,26 +295,27 @@
 <section class="page wide" id="docs">
   <div class="section-head">
     <span class="eyebrow">05 — Onde cavar mais fundo</span>
-    <h2>Documentacao tecnica</h2>
-    <p>Este guia e a porta de entrada. Pra decisao de arquitetura, contrato de agente e criterio de fase, a fonte fica nos documentos tecnicos do repositorio.</p>
+    <h2>Documentação técnica</h2>
+    <p>Este guia é a porta de entrada. Pra decisão de arquitetura, contrato de agente e critério de fase, a fonte fica nos documentos técnicos do repositório.</p>
   </div>
   <table class="doclinks">
-    <tr><td><a href="arquitetura.html">Arquitetura</a></td><td>Topologia completa da Fabrica, diagrama, tabela de entrada/saida/script por agente.</td></tr>
+    <tr><td><a href="arquitetura.html">Arquitetura</a></td><td>Topologia completa da Fábrica, diagrama, tabela de entrada/saída/script por agente.</td></tr>
     <tr><td><a href="fronteiras.html">Fronteiras</a></td><td>Pode ler, pode escrever, pode executar, proibido, linha a linha, por agente e por persona.</td></tr>
-    <tr><td><a href="catracas.html">Catracas de Fase</a></td><td>Criterio de saida de cada fase do proprio roadmap da Fabrica, com validador automatico.</td></tr>
-    <tr><td><a href="instalacao.html">Instalacao</a></td><td>Passo a passo de instalacao, GUI e linha de comando, global e por projeto.</td></tr>
-    <tr><td><a href="https://github.com/norisilva/squad-consultor/blob/main/specifications/README.md" target="_blank" rel="noopener">specifications/README.md</a></td><td>Indice de toda especificacao, cada correcao e cada entrega, com evidencia de teste.</td></tr>
+    <tr><td><a href="catracas.html">Catracas de Fase</a></td><td>Critério de saída de cada fase do próprio roadmap da Fábrica, com validador automático.</td></tr>
+    <tr><td><a href="instalacao.html">Instalação</a></td><td>Passo a passo de instalação, GUI e linha de comando, global e por projeto.</td></tr>
+    <tr><td><a href="https://github.com/norisilva/squad-consultor/blob/main/specifications/README.md" target="_blank" rel="noopener">specifications/README.md</a></td><td>Índice de toda especificação, cada correção e cada entrega, com evidência de teste.</td></tr>
   </table>
 </section>
 
 <footer>
-  <p>squad-agentic-builder, ecossistema de agentes que constroem squads agenticas</p>
+  <p>Vic Squad Builder, ecossistema de agentes que constroem squads agênticas</p>
   <div class="links">
-    <a href="index.html">Inicio</a>
+    <a href="index.html">Início</a>
     <a href="comece-aqui.html">Comece Aqui</a>
-    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">Repositorio no GitHub</a>
+    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">Repositório no GitHub</a>
   </div>
 </footer>
 
+<script src="assets/site.js" defer></script>
 </body>
 </html>
