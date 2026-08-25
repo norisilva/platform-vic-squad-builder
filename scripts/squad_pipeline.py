@@ -105,28 +105,25 @@ def main():
             print("[ERRO] github_repo_slug ausente no DOMINIOS.yaml.", file=sys.stderr)
             sys.exit(6)
 
-        cmd_sync_rev = [
+        # BUG-005. cards_manifest.json e o unico arquivo que carrega os 9
+        # cards, review, qa e o deck fundacional de negocio/arquitetura/PM,
+        # gravado dentro do proprio alvo por run_cards_generator logo acima.
+        # Sincronizar cards_reviewer.json e cards_qa.json em separado, como
+        # este estagio fazia antes, nunca incluia o deck fundacional no
+        # board de verdade, so no dry_run_cards em memoria do relatorio.
+        cmd_sync_cards = [
             sys.executable, ".squad/management/tools/board_sync.py",
             "--provider", args.board,
-            "--input", ".squad/management/tools/cards_reviewer.json"
-        ]
-
-        cmd_sync_qa = [
-            sys.executable, ".squad/management/tools/board_sync.py",
-            "--provider", args.board,
-            "--input", ".squad/management/tools/cards_qa.json"
+            "--input", ".squad/management/tools/cards_manifest.json"
         ]
 
         if args.board == "github":
-            cmd_sync_rev.extend(["--repo", slug])
-            cmd_sync_qa.extend(["--repo", slug])
+            cmd_sync_cards.extend(["--repo", slug])
 
         if args.sync == "dry":
-            cmd_sync_rev.append("--dry-run")
-            cmd_sync_qa.append("--dry-run")
+            cmd_sync_cards.append("--dry-run")
 
-        run_stage(report_data, target_dir, "sync_reviewer", cmd_sync_rev, target_dir, 6)
-        run_stage(report_data, target_dir, "sync_qa", cmd_sync_qa, target_dir, 6)
+        run_stage(report_data, target_dir, "sync_cards", cmd_sync_cards, target_dir, 6)
 
     # 7. verify_final
     run_stage(report_data, target_dir, "verify_final", cmd_verify, target_dir, 8)

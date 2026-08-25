@@ -13,9 +13,8 @@ Sua missao e acionar o script de sincronizacao de board, submetendo os arquivos 
 
 1. **Pre-requisitos:** Garanta que o comando `gh` esta disponivel e autenticado. Rode `gh auth status`.
    - Se falhar, informe o usuario educadamente sobre como fazer o login (`gh auth login`) e pare.
-2. **Execucao Segura:** Execute o script `board_sync.py` para cada arquivo gerado (Reviewer e QA):
-   - `python .squad/management/tools/board_sync.py --provider github --input .squad/management/tools/cards_reviewer.json`
-   - `python .squad/management/tools/board_sync.py --provider github --input .squad/management/tools/cards_qa.json`
+2. **Execucao Segura:** Execute o script `board_sync.py` uma unica vez contra o manifesto unificado, `cards_manifest.json`, gerado por `squad_cards_generator.py` dentro do proprio alvo. Ele ja traz os 9 cards, review, qa e o deck fundacional de negocio, arquitetura e PM, mesclados. Nunca sincronize `cards_reviewer.json` ou `cards_qa.json` isolados, BUG-005, o deck fundacional nunca chegava ao board de verdade por esse caminho.
+   - `python .squad/management/tools/board_sync.py --provider github --input .squad/management/tools/cards_manifest.json`
 3. O script cuida da idempotencia (nao duplicar) e usa `subprocess` para evitar vulnerabilidades de injecao de shell. Nao rode `gh issue create` manualmente.
 4. Repasse a saida do console para o usuario.
 

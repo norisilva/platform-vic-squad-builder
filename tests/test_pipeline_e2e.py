@@ -59,11 +59,16 @@ def test_pipeline_golden():
         report_path = target_dir / ".squad" / "management" / "pipeline_report.json"
         assert report_path.exists()
         report = json.loads(report_path.read_text(encoding="utf-8"))
-        assert len(report) >= 8 # validate, instantiate, verify, extract_rev, extract_qa, sync_rev, sync_qa, dry_run_cards, verify_final
+        assert len(report) >= 8 # validate, instantiate, verify, extract_rev, extract_qa, cards, sync_cards, verify_final
         
         # O ultimo estagio e verify_final, o penultimo (indice 6 ou iteracao do report) e o sync onde inserimos os cards
         tem_cards = any("dry_run_cards" in stage for stage in report)
         assert tem_cards, "O array dry_run_cards deve existir no report"
+
+        # BUG-005, um unico estagio de sync contra o manifesto mesclado,
+        # nunca mais sync_reviewer/sync_qa separados contra os parciais.
+        estagio_sync = next(e for e in report if e["stage"] == "sync_cards")
+        assert estagio_sync["status"] == "ok"
         
         lock_path = target_dir / ".squad" / "management" / "squad_config.lock.json"
         assert lock_path.exists(), "O arquivo de lock deve ser gerado apos o dry-run"
@@ -77,6 +82,14 @@ def test_pipeline_golden():
         # Assert cards exists
         assert (target_dir / ".squad" / "management" / "tools" / "cards_reviewer.json").exists()
         assert (target_dir / ".squad" / "management" / "tools" / "cards_qa.json").exists()
+        # BUG-005, cards_manifest.json e o unico arquivo que o estagio
+        # sync_cards de fato le, precisa ter os 9 cards, review, qa e o
+        # deck fundacional de negocio/arquitetura/PM, todos mesclados.
+        manifesto_path = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
+        assert manifesto_path.exists()
+        manifesto = json.loads(manifesto_path.read_text(encoding="utf-8"))
+        dominios_manifesto = {card["dominio"] for card in manifesto}
+        assert {"business/discovery", "architecture/solution", "agile/governance", "architecture/code"} <= dominios_manifesto
         
         # Assert no orphan tokens
         for root, _, files in os.walk(target_dir):

@@ -87,11 +87,16 @@ def test_cards_generator_golden_via_target():
             assert card["dominio"] in DOMINIOS_VALIDOS
 
         # cards_reviewer.json e cards_qa.json continuam sendo gravados dentro
-        # do alvo, mesmo artefato que squad_pipeline.py sempre produziu, o
-        # board_sync.py chamado a parte depois da aprovacao humana depende
-        # deles existirem exatamente nesses caminhos.
+        # do alvo, mesmo artefato que squad_pipeline.py sempre produziu.
+        # BUG-005, cards_manifest.json, o unico com os 9 cards mesclados,
+        # agora tambem e gravado dentro do alvo, ao lado dos dois parciais,
+        # e e dele que o board_sync.py chamado a parte depois da aprovacao
+        # humana depende de verdade.
         assert (target_dir / ".squad" / "management" / "tools" / "cards_reviewer.json").exists()
         assert (target_dir / ".squad" / "management" / "tools" / "cards_qa.json").exists()
+        manifesto_no_alvo = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
+        assert manifesto_no_alvo.exists()
+        assert json.loads(manifesto_no_alvo.read_text(encoding="utf-8")) == manifest
 
 
 def test_cards_generator_via_run_file():

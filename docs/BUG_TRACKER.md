@@ -75,6 +75,42 @@ Validacao deslocada para o inicio do fluxo, na entrevista em vez do parser. prom
 
 Arquivos alterados: prompts/nova-squad.md, agent/squad-entrevistador.agent.md.
 
+## BUG-005
+
+- Data: 2026-08-25
+- Roteiro de Origem: Fluxo de sincronizacao de board (agente e pipeline legado)
+- Severidade: Alta (Falha de Cultura Agil e Agnostica de Board)
+- Descricao: board_sync.py, ou o fluxo do agente que o invoca, omite os cards fundacionais de negocio, arquitetura e PM na sincronizacao real com o board, mesmo eles ja existindo no cards_manifest.json.
+- Status: Resolvido
+
+### Causa raiz
+
+scripts/squad_cards_generator.py ja mesclava os 9 cards, review, qa e o deck fundacional de negocio/arquitetura/PM, num unico cards_manifest.json desde o BUG-003, mas esse arquivo so era gravado na raiz da Fabrica, nunca dentro do proprio alvo. O estagio de sync de fato, tanto em scripts/squad_pipeline.py (pipeline legada, ainda coberta por teste) quanto nas skills squad-github-sync e squad-jira-sync (fallback de uso manual), nunca leu esse manifesto. Os dois lugares chamavam board_sync.py duas vezes, uma vez contra cards_reviewer.json e outra contra cards_qa.json, os dois arquivos parciais que os extractors gravam dentro do alvo, e nenhum dos dois carrega o deck fundacional. A instrucao dada ao humano pelo agent/squad-montador.agent.md tambem nunca especificava qual arquivo usar no --input do board_sync.py, deixando a lacuna aberta pra quem fosse compor o comando repetir o mesmo padrao incompleto.
+
+### Correcao
+
+scripts/squad_cards_generator.py agora grava cards_manifest.json tambem dentro do proprio alvo, em .squad/management/tools/, ao lado de cards_reviewer.json e cards_qa.json que ja existiam la. scripts/squad_pipeline.py trocou os dois estagios sync_reviewer e sync_qa por um unico estagio sync_cards, que chama board_sync.py uma vez contra esse cards_manifest.json do alvo. As skills squad-github-sync e squad-jira-sync foram atualizadas pra instruir o mesmo comando unico. agent/squad-montador.agent.md ganhou instrucao explicita no passo 10 pra sempre usar --input .squad/management/tools/cards_manifest.json, fechando a ambiguidade que existia. Os 9 cards agora chegam de fato ao board, nunca so os de code_review e qa.
+
+Arquivos alterados: scripts/squad_cards_generator.py, scripts/squad_pipeline.py, skills/squad-github-sync/SKILL.md, skills/squad-jira-sync/SKILL.md, agent/squad-montador.agent.md, tests/test_squad_cards_generator.py, tests/test_pipeline_e2e.py.
+
+## BUG-006
+
+- Data: 2026-08-25
+- Roteiro de Origem: Deck fundacional de QA (catalogo de guardrail)
+- Severidade: Media (Acoplamento Prematuro de Stack Tecnico)
+- Descricao: Cards fundacionais de QA ejetam ferramenta especifica (REST Assured, k6) direto no titulo do card, antes da fase de Discovery e Desenho de Solucao decidir se o servico e API REST, gRPC ou mensageria assincrona.
+- Status: Resolvido
+
+### Causa raiz
+
+template/.squad/qa/CATALOGO_GUARDRAILS.yaml, o catalogo que guardrails_extractor.py le pra gerar os cards de QA de cada tipo de projeto, cravava o nome da ferramenta de teste direto no titulo do card, "Suite E2E REST Assured" pra java_backend e "Testes de Carga com k6" pra java_backend e python_backend. Esse titulo nasce e vai pro board antes de qualquer descoberta de negocio ou desenho de solucao acontecer, entao a squad ja empurra escolha de stack, REST especificamente, num momento em que o servico ainda pode virar gRPC ou um consumer/producer assincrono via Kafka.
+
+### Correcao
+
+Os dois titulos trocados por versoes agnosticas de protocolo, "Suite E2E REST Assured" virou "Estruturar base de testes E2E e Integracao (Sinc/Assinc)", e "Testes de Carga com k6", nas duas ocorrencias do catalogo, java_backend e python_backend, virou "Estruturar pipeline de testes de performance/carga". Descricao de cada guardrail continua mencionando a ferramenta de referencia do tipo de projeto, so o titulo do card, o que aparece primeiro pro humano no board, deixou de embutir a escolha de stack antes da hora.
+
+Arquivos alterados: template/.squad/qa/CATALOGO_GUARDRAILS.yaml.
+
 ## BUG-007
 
 - Data: 2026-08-25

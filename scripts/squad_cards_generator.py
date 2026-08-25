@@ -77,6 +77,14 @@ def run_cards_generator(report_data: list, target_dir: Path, repo_root: Path):
     montar o board depois separar review de qa sem adivinhar. O deck
     fundacional de get_foundational_cards entra sempre, alem dos cards
     extraidos, nunca no lugar deles.
+
+    BUG-005. Alem de devolver a lista em memoria, grava o mesmo
+    resultado mesclado em cards_manifest.json dentro do proprio alvo,
+    ao lado de cards_reviewer.json e cards_qa.json, para o board_sync.py
+    chamado depois (pelo squad_pipeline.py ou manualmente) ter um unico
+    arquivo com os 9 cards para sincronizar de verdade, em vez de dois
+    arquivos parciais que nunca incluiram o deck fundacional de negocio,
+    arquitetura e PM.
     """
     cmd_extract_rev = [
         sys.executable, ".squad/management/tools/guardrails_extractor.py",
@@ -99,6 +107,9 @@ def run_cards_generator(report_data: list, target_dir: Path, repo_root: Path):
     for card in cards_qa:
         all_cards.append({**card, "dominio": "qa"})
     all_cards.extend(get_foundational_cards())
+
+    manifesto_no_alvo = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
+    manifesto_no_alvo.write_text(json.dumps(all_cards, indent=2), encoding="utf-8")
 
     report_data.append({
         "stage": "cards",

@@ -11,9 +11,8 @@ Sua missao e acionar o script de sincronizacao de board, submetendo os arquivos 
 
 ## Protocolo
 
-1. **Execucao Segura:** Execute o script `board_sync.py` para cada arquivo gerado (Reviewer e QA):
-   - `python .squad/management/tools/board_sync.py --provider jira --input .squad/management/tools/cards_reviewer.json`
-   - `python .squad/management/tools/board_sync.py --provider jira --input .squad/management/tools/cards_qa.json`
+1. **Execucao Segura:** Execute o script `board_sync.py` uma unica vez contra o manifesto unificado, `cards_manifest.json`, gerado por `squad_cards_generator.py` dentro do proprio alvo. Ele ja traz os 9 cards, review, qa e o deck fundacional de negocio, arquitetura e PM, mesclados. Nunca sincronize `cards_reviewer.json` ou `cards_qa.json` isolados, BUG-005, o deck fundacional nunca chegava ao board de verdade por esse caminho.
+   - `python .squad/management/tools/board_sync.py --provider jira --input .squad/management/tools/cards_manifest.json`
 2. Atualmente, o modo `jira` do script imprime comandos seguros no formato `jira issue create ...`. 
 3. Entregue os comandos printados pelo script ao usuario ou execute-os (se o `jira-cli` estiver configurado e o usuario autorizar).
 
