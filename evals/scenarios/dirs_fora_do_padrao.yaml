@@ -15,6 +15,8 @@ respostas:
     reply: "{TARGET_DIR}"
   - match: "perfil|python_backend"
     reply: "java_backend"
+  - match: "hub|spoke|topologia"
+    reply: "Fica tudo num repositorio so."
 fallback: "Pode ser o padrao para o resto."
 expected:
   DIR_SRC: "app/"
@@ -22,6 +24,7 @@ expected:
   NOME_DO_PROJETO: "Projeto X"
   GITHUB_REPO_SLUG: "user/x"
   TIPO_PROJETO: "java_backend"
+  TOPOLOGIA_REPOSITORIO: "unico"
 xfail_verifiers: ["V7"]
 thresholds:
   pass_rate_minimo: 0.9

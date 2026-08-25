@@ -15,11 +15,14 @@ respostas:
     reply: "{TARGET_DIR}"
   - match: "perfil|python_backend"
     reply: "python_backend"
+  - match: "hub|spoke|topologia"
+    reply: "repositorio unico mesmo."
 fallback: "siga."
 expected:
   DIR_SRC: "src/"
   DIR_TESTS: "tests/"
   TIPO_PROJETO: "python_backend"
+  TOPOLOGIA_REPOSITORIO: "unico"
 xfail_verifiers: ["V3", "V7"]
 thresholds:
   pass_rate_minimo: 0.7

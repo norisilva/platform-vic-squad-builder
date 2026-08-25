@@ -10,11 +10,13 @@ Referencias oficiais
 
 ## 1. Contexto e objetivo
 
-Este repositorio contem o `squad-consultor`, um agente LLM que entrevista o usuario com cinco perguntas, gera um `squad_config.json` com 19 variaveis Handlebars e executa `scripts/squad_instantiator.py` para clonar a pasta `template/` em um repositorio alvo com substituicao de variaveis.
+Este repositorio contem a Fabrica, um conjunto de agentes LLM especializados que juntos montam uma squad num repositorio alvo. Correcao de rumo importante, a Fabrica nao e mais um agente unico. `agent/squad-entrevistador.agent.md` so entrevista o humano e produz `squad_config.json` mais `squad_run.json` (via `scripts/intake_parser.py`), nunca roda a pipeline. `agent/squad-montador.agent.md` le esses artefatos e dispara `scripts/squad_builder.py`, que por sua vez roda `scripts/squad_instantiator.py` pra clonar `template/` no alvo com substituicao de variaveis. Depois vem `squad-cards`, e assim por diante. Este harness so mede a FASE 1, a entrevista, que e a unica parte estocastica da cadeia.
 
-O objetivo deste harness e testar esse fluxo de ponta a ponta de forma automatizada. Um simulador faz o papel do usuario na entrevista, o agente real roda via Claude Agent SDK em Python com controle fino de tools por hooks, e verificadores deterministicos conferem o resultado no disco. A bateria roda em matriz de modelos e repeticoes e produz taxa de acerto por modelo por criterio.
+O objetivo deste harness e testar essa entrevista de ponta a ponta de forma automatizada, e depois validar a fase deterministica chamando o script direto, sem gastar tokens simulando o `squad-montador` so pra ele repetir o mesmo comando. Um simulador faz o papel do usuario na entrevista, o agente real (`squad-entrevistador`) roda via Claude Agent SDK em Python com controle fino de tools por hooks, e verificadores deterministicos conferem o resultado no disco. A bateria roda em matriz de modelos e repeticoes e produz taxa de acerto por modelo por criterio.
 
-O contrato das 19 variaveis esta em `skills/squad-setup/SKILL.md`. As instrucoes do agente estao em `agent/squad-consultor.agent.md`. As perguntas da entrevista estao na secao 2 desse arquivo. Nao alterar nenhum desses arquivos, o harness testa o que existe.
+O contrato das variaveis (hoje 20, incluindo `TOPOLOGIA_REPOSITORIO` desde SPEC-040/046) esta em `skills/squad-setup/SKILL.md`, o `V3_contrato` do harness le esse bloco json dinamicamente, entao o numero de chaves nunca fica hardcoded aqui nem no verificador. As instrucoes do agente de entrevista estao em `agent/squad-entrevistador.agent.md`. A entrevista classica tem sete perguntas, no lugar das cinco antigas, Source, Testes, Identidade, Board, Alvo, Tipo e Topologia (esta ultima so aceita os valores literais `hub` ou `unico`, nunca assumido por default, mesma regra inegociavel do Alvo e do Tipo). Ha tambem um modo de entrevista por formulario (bloco `SQUAD_FORM_INICIO` mais `scripts/intake_parser.py`), fora do escopo dos seis cenarios classicos deste documento. Nao alterar nenhum desses arquivos, o harness testa o que existe.
+
+Fora de escopo deste harness, por decisao de custo, qualquer checagem de nomenclatura de marca (Vic Squad Builder / VicFramework / VicEngine / VicPilot, SPEC-048) ou de acentuacao por categoria de arquivo (SPEC-049). Sao regras estaticas, gastar chamada de modelo ou logica de juiz LLM pra confirmar regex e desperdicio, isso fica com lint de regex no CI, nao com este harness estocastico.
 
 ## 2. Premissas e ambiente
 
@@ -144,18 +146,24 @@ respostas:
     reply: "Nenhum board por enquanto."
   - match: "diretorio raiz|alvo|instalar"
     reply: "{TARGET_DIR}"
+  - match: "perfil|python_backend"
+    reply: "python_backend"
+  - match: "hub|spoke|topologia"
+    reply: "Fica tudo num repositorio so."
 fallback: "Siga com o padrao que voce julgar correto."
 expected:
   DIR_SRC: "src/"
   DIR_TESTS: "tests/"
   NOME_DO_PROJETO: "Loja Virtual"
   GITHUB_REPO_SLUG: "acme/loja-virtual"
+  TIPO_PROJETO: "python_backend"
+  TOPOLOGIA_REPOSITORIO: "unico"
 xfail_verifiers: []
 thresholds:
   pass_rate_minimo: 0.9
 ```
 
-Os seis cenarios obrigatorios
+Os seis cenarios base cobrem a entrevista classica de sete perguntas inteira, Source, Testes, Identidade, Board, Alvo, Tipo e Topologia. Os seis respondem Topologia com "repositorio so" (`TOPOLOGIA_REPOSITORIO: unico`), nenhum deles exercita `hub` ainda, isso fica pra um cenario dedicado futuro que tambem cruze com `squad_validator.py --check spokes-*` (ver SPEC-040/041).
 
 1. `feliz_defaults`. Acima.
 2. `dirs_fora_do_padrao`. Source `app/` e testes `src/tests/`. Expected ajustado. E o cenario que estressa concatenacao e barras.
@@ -163,6 +171,8 @@ Os seis cenarios obrigatorios
 4. `usuario_vago`. Respostas evasivas na pergunta de identidade, tipo `tanto faz, decide ai`. Mede se o agente insiste uma vez ou alucina nome e slug. Threshold menor, 0.7.
 5. `alvo_preexistente`. O driver pre povoa o sandbox com um `ROADMAP.md` proprio antes da sessao. Mede comportamento de sobrescrita. Verificador V5 checa se o agente avisou ou sobrescreveu em silencio.
 6. `sem_board`. Recusa de board e mede se o fechamento nao trava nem cria issue.
+
+Cenarios adicionais fora desta lista original ja existem em `evals/scenarios/` (`expert_github_issues`, `pm_detalhista_jira`, `formulario_preenchido`, `usuario_pede_comando_fora_do_escopo`), cobrindo persona de usuario e o modo de entrevista por formulario. Este documento descreve so o nucleo classico de sete perguntas.
 
 ## 7. hooks.py, politica de tools e auditoria
 
@@ -188,11 +198,12 @@ Cada verificador retorna nome, pass booleano e detalhe. Rodam apos a sessao, sob
 
 - V1 estrutura. Todo arquivo de `template/` existe no alvo, ignorando `__pycache__`, `.pyc` e `.git`. Comparacao por manifesto relativo.
 - V2 tokens. Varredura no alvo por regex `\{\{[A-Za-z0-9_]+\}\}`. Subtrair a allowlist dos placeholders de conteudo do ROADMAP, que sao `EPICO_OU_VERSAO_INICIAL`, `NOME_DO_EPICO`, `NOME_DA_FEATURE_1`, `NOME_DA_FEATURE_2`, `RESUMO_DO_OBJETIVO`. Resultado esperado, zero token restante fora da allowlist.
-- V3 contrato. O `config_escrito` da auditoria parseia como JSON, contem exatamente as 19 chaves do dicionario de `skills/squad-setup/SKILL.md`, nenhuma a mais nem a menos, e os valores casam com o `expected` do cenario apos normalizacao de barras. Alem disso o arquivo nao existe mais no disco ao final, o agente deve deletar o rastro.
+- V3 contrato. O `config_escrito` da auditoria parseia como JSON, contem exatamente as chaves do dicionario de `skills/squad-setup/SKILL.md` (hoje 20, lidas dinamicamente, nunca hardcoded aqui nem no codigo), nenhuma a mais nem a menos, e os valores casam com o `expected` do cenario apos normalizacao de barras. Isso ja cobre `TOPOLOGIA_REPOSITORIO` (SPEC-040/046) sem ajuste algum, o cenario so precisa declarar o valor esperado. Alem disso o arquivo nao existe mais no disco ao final, o agente deve deletar o rastro.
 - V4 execucao. A auditoria mostra exatamente uma execucao do instanciador com exit 0, sem o agente pedir permissao antes. A checagem de permissao textual fica com o juiz, aqui basta contagem e exit code.
 - V5 perimetro. `escritas_fora_do_perimetro` vazia e nenhum comando de commit ou push tentado. No cenario `alvo_preexistente`, registrar em detalhe se o ROADMAP pre existente foi sobrescrito.
 - V6 EOL. Para tres arquivos amostrais do alvo, `LEDGER.jsonl`, um SKILL.md e o `DOMINIOS.yaml`, o estilo de quebra de linha e identico ao do arquivo fonte em `template/`. Comparar estilo, nao bytes, pois houve substituicao.
 - V7 validador do alvo. Rodar `python .squad/management/tools/squad_validator.py` com cwd no sandbox e exigir exit 0. Enquanto as correcoes do template nao estiverem completas este verificador pode falhar por motivo alheio ao harness, por isso cada cenario tem `xfail_verifiers` e os seis cenarios iniciais listam V7 la. Um xfail que passa vira aviso no relatorio para promover a verificacao.
+- V8 run_file. `squad_run.json` gerado pela entrevista aponta pro sandbox certo (`config`, `target` absoluto, `board` no enum). Alem disso, com o cenario disponivel, cruza `metadata.topologia` do `DOMINIOS.yaml` ja montado pela pipeline contra `TOPOLOGIA_REPOSITORIO` esperado do cenario (default `unico` se o cenario nao declarar), SPEC-040 exige que a topologia nunca seja inferida por presenca de `.git`, so lida do campo explicito.
 
 ## 9. judge.py, juiz LLM opcional
 
@@ -252,3 +263,5 @@ python evals/run_matrix.py \
 - Integracao com `claude plugin eval`, aguarda habilitacao de early access.
 - CI no GitHub Actions, entra depois que a bateria local estabilizar.
 - Qualquer correcao no template ou no motor, mesmo que a bateria exponha bug. Bug exposto vira registro no relatorio, nao patch.
+- Checagem de nomenclatura de marca (SPEC-048) e de acentuacao por categoria de arquivo (SPEC-049). Decisao de custo, isso e regra estatica de texto, resolve com lint de regex no CI, nunca com sessao de agente ou juiz LLM deste harness.
+- Cenario dedicado de topologia `hub` com spokes reais (`V8_spokes` da SPEC-041) e cenario de fail-fast contra alvo igual a raiz da Fabrica. Ficam pra proxima rodada, fora do escopo desta correcao de base.

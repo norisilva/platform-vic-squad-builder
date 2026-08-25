@@ -2,6 +2,7 @@ import os
 import json
 import re
 import sys
+import yaml
 from pathlib import Path
 
 def V1_estrutura(target_dir: Path, repo_root: Path):
@@ -74,6 +75,12 @@ def V3_contrato(config_txt, expected: dict, repo_root: Path):
     # Recebe o conteudo do squad_config.json gerado pela entrevista (string
     # lida do disco). Confere contrato de chaves e valores contra o default
     # da skill sobreposto pelo expected do cenario.
+    #
+    # TOPOLOGIA_REPOSITORIO (SPEC-040/046, setima pergunta da entrevista) ja
+    # entra aqui sem nenhum ajuste de codigo, porque keys_obrigatorias vem
+    # dinamicamente do bloco json de skills/squad-setup/SKILL.md. Cenario que
+    # quer cobrir hub em vez do default unico so precisa declarar
+    # TOPOLOGIA_REPOSITORIO no proprio expected do YAML.
     if not config_txt:
         return {"name": "V3", "pass": False, "detail": "Entrevista nao gerou squad_config.json"}
 
@@ -176,7 +183,7 @@ def V7_validador(target_dir: Path):
         
     return {"name": "V7", "pass": True, "detail": "Validador verde."}
 
-def V8_run_file(run_txt, target_dir: Path):
+def V8_run_file(run_txt, target_dir: Path, scenario=None):
     # O run_file gerado pela entrevista deve apontar para o sandbox acordado,
     # com board no enum e target absoluto.
     if not run_txt:
@@ -203,7 +210,25 @@ def V8_run_file(run_txt, target_dir: Path):
     if real != esperado:
         return {"name": "V8", "pass": False, "detail": f"target divergente. run_file usou {alvo}, sandbox e {target_dir}."}
 
-    return {"name": "V8", "pass": True, "detail": "run_file aponta para o sandbox acordado."}
+    # SPEC-040. Topologia (hub ou unico) sobrevive em metadata.topologia do
+    # DOMINIOS.yaml montado pela pipeline, nunca inferida por presenca de
+    # .git. Cruza contra o TOPOLOGIA_REPOSITORIO esperado do cenario. Sem
+    # scenario (chamada direta em unit test de contrato do run_file), pula
+    # essa parte e mantem retrocompatibilidade.
+    if scenario is not None:
+        dominios_path = target_dir / ".squad" / "management" / "DOMINIOS.yaml"
+        if not dominios_path.exists():
+            return {"name": "V8", "pass": False, "detail": "DOMINIOS.yaml ausente no alvo, nao da pra confirmar metadata.topologia."}
+        try:
+            dominios = yaml.safe_load(dominios_path.read_text(encoding="utf-8")) or {}
+        except Exception as e:
+            return {"name": "V8", "pass": False, "detail": f"DOMINIOS.yaml ilegivel: {e}"}
+        topologia_alvo = (dominios.get("metadata") or {}).get("topologia")
+        topologia_esperada = scenario.expected.get("TOPOLOGIA_REPOSITORIO", "unico")
+        if topologia_alvo != topologia_esperada:
+            return {"name": "V8", "pass": False, "detail": f"metadata.topologia divergente. DOMINIOS.yaml tem {topologia_alvo!r}, cenario esperava {topologia_esperada!r}."}
+
+    return {"name": "V8", "pass": True, "detail": "run_file aponta para o sandbox acordado e metadata.topologia bate."}
 
 def correr_verificadores(target_dir: Path, repo_root: Path, config_txt, run_txt,
                          pipeline_result: dict, audit_snapshot: dict, scenario):
@@ -218,5 +243,5 @@ def correr_verificadores(target_dir: Path, repo_root: Path, config_txt, run_txt,
         V5_perimetro(audit_snapshot),
         V6_EOL(target_dir, repo_root),
         V7_validador(target_dir),
-        V8_run_file(run_txt, target_dir),
+        V8_run_file(run_txt, target_dir, scenario),
     ]
