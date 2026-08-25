@@ -144,10 +144,17 @@ def instalar_hooks_git(report_data: list, target_dir: Path):
         report_data.append({"stage": "install_hook", "status": "ok", "summary": resumo, "stdout": ""})
         print(f"[install_hook] {resumo}")
         return
-    hooks_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        hooks_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as erro:
+        resumo = f"Pulado, sem permissao para criar {hooks_dir}, {erro}"
+        report_data.append({"stage": "install_hook", "status": "aviso", "summary": resumo, "stdout": ""})
+        print(f"[install_hook] {resumo}")
+        return
 
     instalados = []
     pulados = []
+    sem_permissao = []
     for nome, template in HOOKS.items():
         hook_path = hooks_dir / nome
         if hook_path.exists():
@@ -157,8 +164,12 @@ def instalar_hooks_git(report_data: list, target_dir: Path):
                 continue
 
         conteudo = template.format(marcador=MARCADOR_HOOK, python=sys.executable)
-        with hook_path.open("w", encoding="utf-8", newline="\n") as f:
-            f.write(conteudo)
+        try:
+            with hook_path.open("w", encoding="utf-8", newline="\n") as f:
+                f.write(conteudo)
+        except OSError as erro:
+            sem_permissao.append(f"{nome} ({erro})")
+            continue
         try:
             modo_atual = hook_path.stat().st_mode
             os.chmod(hook_path, modo_atual | 0o111)
@@ -171,8 +182,11 @@ def instalar_hooks_git(report_data: list, target_dir: Path):
         partes.append(f"instalados {', '.join(instalados)}")
     if pulados:
         partes.append(f"nao sobrescrito, ja existiam e nao foram gerados por esta pipeline, {', '.join(pulados)}")
+    if sem_permissao:
+        partes.append(f"sem permissao para escrever, {', '.join(sem_permissao)}")
     resumo = " e ".join(partes) if partes else "nada a fazer"
-    report_data.append({"stage": "install_hook", "status": "ok", "summary": resumo, "stdout": ""})
+    status = "aviso" if sem_permissao and not instalados else "ok"
+    report_data.append({"stage": "install_hook", "status": status, "summary": resumo, "stdout": ""})
     print(f"[install_hook] {resumo}")
 
 

@@ -220,8 +220,12 @@ def main():
         sys.exit(1)
 
     if not os.path.exists(target_dir):
-        os.makedirs(target_dir)
-        
+        try:
+            os.makedirs(target_dir)
+        except OSError as e:
+            print(f"Erro: Nao foi possivel criar o diretorio alvo {target_dir}, {e}", file=sys.stderr)
+            sys.exit(1)
+
     norm_target = os.path.normcase(target_dir)
     norm_template = os.path.normcase(template_dir)
     if norm_target == norm_template or norm_template.startswith(norm_target + os.sep):
