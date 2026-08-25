@@ -292,5 +292,10 @@ risco se materializa na pratica, nao desenhado a cegas agora.
   decisoes fechadas nesta rodada muda quem escreve o ledger, so como o
   hook acha o caminho e como ele resolve o nome do spoke.
 
-Todos os itens fechados. SPEC-036 muda de `em discovery` pra `planejado`,
-plano completo, implementacao ainda nao autorizada.
+Todos os itens fechados. SPEC-036 fechou como `planejado` e depois como
+`corrigido`, mecanismo implementado e validado. `staging_guard.py`
+resolve a raiz do hub subindo ate `NIVEIS_BUSCA_HUB = 3` pastas e imprime
+a mensagem `[FALHA]` exata especificada na "Decisao fechada 1" quando nao
+acha, e `spoke_registrador.py` instala o hook `commit-msg` no spoke
+apontando pro `staging_guard.py` do hub, ver
+`tests/test_staging_guard.py` e `tests/test_spoke_registrador.py`.

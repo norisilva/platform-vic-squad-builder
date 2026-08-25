@@ -206,10 +206,12 @@ plano completo, implementacao ainda nao autorizada.
 
 Implementacao do mecanismo central e do guardrail generico autorizada
 pelo usuario e concluida em 2026-08-23, mesmo precedente do Fluxo 1 de
-SPEC-038, status deste arquivo permanece `planejado`, nunca `corrigido`,
-porque os workflows por stack, `guardrail-java_backend.yml` e
-equivalentes, continuam sem nenhuma linha de codigo, decisao explicita
-do dono do repositorio, ver abaixo.
+SPEC-038. Revisao de housekeeping em 2026-08-24 fechou este arquivo como
+`corrigido`, o mecanismo central roda de ponta a ponta e esta coberto
+por suite propria e verde, os workflows por stack seguem fora desta
+SPEC por decisao explicita do dono do repositorio, tratados como escopo
+residual, ver "Escopo residual, follow-up" abaixo, nunca como pendencia
+que trava o fechamento.
 
 **O que foi codado.** `template/.github/workflows/guardrail-generico.yml`,
 workflow reutilizavel do hub, `on, workflow_call`, sem suposicao de
@@ -238,13 +240,16 @@ o resto do fluxo normalmente, nunca aborta por causa disso. `checar_spokes_ci`
 segue a mesma condicao, so cobra o arquivo quando o hub tem slug,
 simetria entre quem gera e quem valida.
 
-**O que ficou fora desta rodada, decisao explicita do usuario.** Os
-workflows por stack, `guardrail-java_backend.yml` e os quatro irmaos de
-`CATALOGO_GUARDRAILS.yaml`, ficam pra uma rodada seguinte, o conteudo
+## Escopo residual, follow-up
+
+Os workflows por stack, `guardrail-java_backend.yml` e os quatro irmaos
+de `CATALOGO_GUARDRAILS.yaml`, ficam pra uma rodada futura, o conteudo
 real deles depende dos renderers `guardrails-backend-*`, que esta SPEC
 continua proibindo tocar, ver secao Limites. `tipo_projeto` ja fica
 gravado por spoke desde ja, preparando o terreno, mas nenhum `ci.yml`
-gerado nesta rodada chama workflow por stack nenhum, so o generico.
+gerado ate agora chama workflow por stack nenhum, so o generico. Item
+registrado de forma transparente como follow-up, nao bloqueia o
+fechamento `corrigido` deste arquivo.
 
 **Testes.** `tests/test_spoke_registrador.py` e
 `tests/test_squad_validator_hub_checks.py` ganharam casos novos cobrindo

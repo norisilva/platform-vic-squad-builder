@@ -208,22 +208,30 @@ usa, nenhum campo novo.
 {"id":"SQ-010","tipo":"handoff","status":"fechado","de":"vic-dev","para":"vic-qa","data":"2026-08-23","titulo":"Endpoint de reembolso implementado","caminhos":["servico-pagamento/src/reembolso.py"],"ref":"","detalhe":"TDD verde, endpoint POST /reembolsos pronto pra QA."}
 ```
 
-## Teste descrito, nao implementado, prefixo mais longo com servico envolvido
+## Teste implementado e validado, prefixo mais longo com servico envolvido
 
 Contra `staging_guard.py`, nunca contra `squad_validator.py`, conforme a
-correcao de rumo ja registrada. `tests/test_staging_guard.py` ganha um
-`DOMINIOS.yaml` de fixture com pelo menos estas tres regras, `dono:
-vic-dev` pro prefixo `servico-pagamento/`, `dono: vic-qa` pro prefixo mais
-longo `servico-pagamento/tests/`, e `dono: vic-arch` pro prefixo
-`.squad/management/`, sem prefixo de servico. Tres casos, chamando
-`donos_do_caminho` direto, sem precisar de commit real. Primeiro, staged
-`servico-pagamento/tests/test_reembolso.py` devolve `{vic-qa}`, prefixo
-mais longo e mais especifico vence mesmo com servico envolvido. Segundo,
-staged `servico-pagamento/src/reembolso.py` devolve `{vic-dev}`, prefixo
-mais curto do mesmo servico, sem entrada de `tests/` competindo. Terceiro,
-staged `.squad/management/DOMINIOS.yaml`, sem prefixo de servico nenhum,
-continua devolvendo `{vic-arch}`, provando que entrada sem servico
-convive sem regressao com entrada de spoke, retrocompatibilidade
+correcao de rumo ja registrada. `tests/test_staging_guard.py` tem a
+fixture `DOMINIOS_HUB_SPOKE` com exatamente estas tres regras, `dono:
+vic-dev` pro prefixo `servico-pagamento/src/`, `dono: vic-qa` pro prefixo
+mais longo `servico-pagamento/tests/`, e `dono: vic-arch` pro prefixo
+`.squad/management/`, sem prefixo de servico. Tres cenarios reais
+cobertos, cada um por commit de verdade dentro de um spoke, nao so
+chamada direta de `donos_do_caminho`. Primeiro,
+`test_hub_e_spoke_commit_cruzando_dominio_sem_marcador_bloqueia`, staged
+`servico-pagamento/src/Pagamento.java` e
+`servico-pagamento/tests/PagamentoTest.java` juntos, os dois prefixos mais
+longos e mais especificos resolvem donos diferentes, vic-dev e vic-qa,
+commit cruzando dominio exige marcador de handoff, e
+`test_hub_e_spoke_commit_com_marcador_libera` confirma que o mesmo commit
+passa com o marcador certo. Segundo,
+`test_hub_e_spoke_dominio_unico_passa_sem_marcador`, staged so
+`servico-pagamento/src/Pagamento.java`, prefixo mais curto do mesmo
+servico, sem `tests/` competindo, dono unico, sem exigir marcador.
+Terceiro, `test_hub_sozinho_sem_spoke_continua_funcionando_pos_spec_036`,
+staged `.squad/management/outro.txt`, sem prefixo de servico nenhum,
+continua resolvendo dono unico, vic-arch, provando que entrada sem
+servico convive sem regressao com entrada de spoke, retrocompatibilidade
 confirmada por teste, nao so por alegacao.
 
 ## Limites
@@ -246,12 +254,13 @@ confirmada por teste, nao so por alegacao.
   revisado pessoalmente pelo usuario.
 - Exemplo completo de linha de `LEDGER.jsonl` tocando um spoke escrito,
   feito, mesma ressalva de autoridade delegada acima.
-- Teste descrito, nao implementado, cobrindo a regra de prefixo mais
-  longo vence com servico envolvido, contra `staging_guard.py`, nao
-  contra `squad_validator.py`, feito, ver secao propria acima.
+- Teste cobrindo a regra de prefixo mais longo vence com servico
+  envolvido, contra `staging_guard.py`, nao contra `squad_validator.py`,
+  implementado e verde, ver secao propria acima.
 
-Todos os itens fechados. SPEC-035 muda de `em discovery` pra `planejado`,
-plano completo, implementacao ainda nao autorizada. Destrava o formato
-exato do campo `servico` que SPEC-036 e SPEC-037 dependem, e a
-dependencia que SPEC-039 registrou explicitamente contra esta SPEC no
-Contrato do campo `servico`.
+Todos os itens fechados. SPEC-035 fechou como `planejado` e depois como
+`corrigido`, formato do campo `servico` implementado e validado contra
+`staging_guard.py`, ver secao acima. Destravou o formato exato do campo
+`servico` que SPEC-036 e SPEC-037 usaram, e a dependencia que SPEC-039
+registrou explicitamente contra esta SPEC no Contrato do campo
+`servico`.

@@ -20,10 +20,10 @@ arquivos_afetados:
   - Dezoito pontos de prosa em doze arquivos de persona e skill de ferramenta, envolvidos em {{#if_hub}}, nunca amputados, ver secao de correcao de rumo pra lista completa, feito
   - fixtures/loja-virtual/squad_config.source.json e projects/loja-virtual/ (regenerado, SPEC-045, feito)
   - skills/squad-setup/SKILL.md (dicionario de defaults sincronizado com contract.json, feito)
-  - Fluxo 2, ainda nao implementado, itens abaixo continuam como estavam
-  - template/.claude/skills/vic-arch/SKILL.md (referencia nova ao Fluxo 2, quando fechado, nao tocado nesta rodada)
-  - template/.claude/skills/registrar-spoke/SKILL.md (novo, Fluxo 2, quando fechado)
-  - template/.squad/management/tools/spoke_registrador.py (novo, Fluxo 2, script delegado, quando fechado)
+  - Fluxo 2, implementado e validado numa rodada seguinte, ver "Fechamento, Fluxo 2 implementado e validado" abaixo, feito
+  - template/.claude/skills/vic-arch/SKILL.md (referencia ao Fluxo 2, feito)
+  - template/.claude/skills/registrar-spoke/SKILL.md (novo, Fluxo 2, feito)
+  - template/.squad/management/tools/spoke_registrador.py (novo, Fluxo 2, script delegado, feito)
 ---
 
 ## Objetivo

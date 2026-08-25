@@ -260,10 +260,9 @@ hub` na setima pergunta que SPEC-038 especifica, produz hub real via
 Fluxo 1. Estagio 2, gap real de implementacao, harness hoje nao tem
 suporte pronto pra rodar sessao contra `cwd` diferente de `REPO_ROOT` nem
 contra skill fora de `agent/`. `template/.claude/skills/registrar-spoke/SKILL.md`
-nao existe em lugar nenhum do disco hoje, confirmado por busca no
-repositorio inteiro, artefato planejado por SPEC-038, `status: planejado`,
-implementacao ainda nao autorizada, moraria sob `template/`, nao sob
-`agent/`, caminho diferente do que `montar_system_prompt` resolve hoje.
+ja existe hoje, SPEC-038 fechou o Fluxo 2 numa rodada posterior a esta,
+mas mora sob `template/`, nao sob `agent/`, caminho diferente do que
+`montar_system_prompt` resolve hoje, o gap de harness continua real.
 Implementacao futura precisa
 estender `rodar_sessao` ou funcao irma pra aceitar `cwd` parametrizado
 igual ao hub recem gerado pelo Estagio 1 e agente carregado a partir de
@@ -295,11 +294,14 @@ sintetico.
 ## Criterio de Saida
 
 - As duas perguntas acima respondidas, feito.
+- Esqueleto do hub, os tres spokes locais, o script gerador e o teste de
+  guarda, autorizados e produzidos nesta rodada, feito, ver
+  `fixtures/hub-simulado/` e `tests/test_hub_simulado_atualizado.py`.
 - Risco residual do Copilot com git aninhado validado com resultado
   registrado nesta propria SPEC. Nao feito, procedimento especificado em
   detalhe suficiente, execucao real depende de implementacao autorizada,
-  ver "Procedimento de validacao" acima, mesma semantica de "planejado,
-  nao corrigido" que o resto deste catalogo ja usa.
+  ver "Procedimento de validacao" acima, registrado como escopo residual
+  abaixo.
 - Fixture roda os dois clientes de IDE, Claude Code e Copilot, e o
   resultado de cada um documentado lado a lado. Nao feito pelo mesmo
   motivo acima, procedimento pronto, execucao pendente.
@@ -309,8 +311,17 @@ sintetico.
   propria acima, gap real de harness registrado explicitamente,
   implementacao ainda nao autorizada.
 
-Design completo, `status: planejado`, mesma semantica que o resto deste
-catalogo, plano fechado, execucao e implementacao aguardando autorizacao.
-Ultima SPEC de desenho do nucleo da Fase 6 a fechar, exatamente como a
-propria SPEC ja se declarava, dependia de todas as anteriores com desenho
-fechado, condicao satisfeita nesta sessao.
+## Escopo residual, follow-up
+
+Revisao de housekeeping em 2026-08-24 fechou este arquivo como
+`corrigido`, o esqueleto do fixture, o gerador reproduzivel e o guarda de
+desvio estao implementados, testados e verdes. Dois itens que esta SPEC
+so especificou continuam de fora, registrados aqui de forma transparente
+como follow-up, nao bloqueiam o fechamento, a validacao do risco residual
+do Copilot com git aninhado, e o cenario eval `V8_spokes`, que depende de
+estender `evals/runner/driver.py` pra aceitar `cwd` parametrizado e
+carregar skill fora de `agent/`, gap de harness ainda real, ver
+"Cenario eval novo" acima. Ultima SPEC de desenho do nucleo da Fase 6 a
+fechar, exatamente como a propria SPEC ja se declarava, dependia de
+todas as anteriores com desenho fechado, condicao satisfeita nesta
+sessao.

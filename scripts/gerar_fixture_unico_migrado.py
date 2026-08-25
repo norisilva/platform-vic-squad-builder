@@ -181,6 +181,30 @@ def _remover_apenas_leitura(func, caminho, _exc_info):
     func(caminho)
 
 
+def limpar_estado_anterior() -> None:
+    """Idempotencia. Uma execucao anterior que morreu no meio do caminho
+    pode deixar resto no disco, `.git` do hub sem descartar,
+    `servico-produto/` do spoke, ou `nota-fixture.md` ja escrito com o
+    mesmo conteudo que semear_historico_git() vai tentar commitar de
+    novo. Sobra assim faz o commit correspondente falhar com nada a
+    submeter porque squad_builder.py em montar_esqueleto_unico() nunca
+    apaga o alvo, so sobrepoe. Limpa tudo que este gerador proprio
+    recria do zero antes de comecar, pra rodar de novo sempre bater
+    limpo em cima de qualquer resto."""
+    if (ALVO / ".git").exists():
+        shutil.rmtree(ALVO / ".git", onerror=_remover_apenas_leitura)
+    spoke_dir = ALVO / NOME_SPOKE
+    if spoke_dir.exists():
+        shutil.rmtree(spoke_dir, onerror=_remover_apenas_leitura)
+    for rel in ("src", "tests"):
+        caminho = ALVO / rel
+        if caminho.exists():
+            shutil.rmtree(caminho, onerror=_remover_apenas_leitura)
+    nota = ALVO / ".squad" / "management" / "general-rules" / "nota-fixture.md"
+    if nota.exists():
+        nota.unlink()
+
+
 def descartar_git_do_hub() -> None:
     """fixtures/unico-migrado/ em si nunca vira repositorio git de
     verdade no squad-consultor, mesmo espirito de fixtures/hub-simulado
@@ -194,6 +218,7 @@ def descartar_git_do_hub() -> None:
 
 
 def main() -> None:
+    limpar_estado_anterior()
     montar_esqueleto_unico()
     semear_historico_git()
     modulo = _carregar_squad_migrator()

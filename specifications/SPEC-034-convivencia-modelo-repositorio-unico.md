@@ -7,7 +7,7 @@ descoberto_em: 2026-08-20
 fase: 6
 arquivos_afetados:
   - specifications/SPEC-034-convivencia-modelo-repositorio-unico.md (este arquivo)
-  - agent/squad-entrevistador.agent.md (a estender, quando fechado, ver SPEC-038)
+  - agent/squad-entrevistador.agent.md (estendido por SPEC-038, Fluxo 1, setima pergunta Topologia, feito)
   - projects/loja-virtual/ (referencia de retrocompatibilidade, nao tocado)
 ---
 
@@ -36,16 +36,15 @@ padrao, repositorio unico e o caso especial.
 
 ## Decisao
 
-Hub e spokes vai passar a ser o caminho assumido pelo
-`squad-entrevistador`, quando essa mudanca for implementada, ainda nao
-autorizada por esta SPEC, ver Limites abaixo. A politica decidida agora,
-a entrevista deixa de tratar isso como pergunta neutra entre duas opcoes
+Hub e spokes passou a ser o caminho assumido pelo `squad-entrevistador`,
+implementado por SPEC-038, Fluxo 1. A politica decidida aqui, a
+entrevista deixa de tratar isso como pergunta neutra entre duas opcoes
 igualmente provaveis, passa a assumir que o sistema tem mais de um
 repositorio de codigo, e oferece repositorio unico como caminho
 alternativo explicito, pra quem realmente tem um produto que cabe inteiro
 num repositorio so. O agente real, `agent/squad-entrevistador.agent.md`,
-continua sem nenhuma mencao a hub, spoke ou repositorio unico ate essa
-implementacao acontecer.
+ja traz a setima pergunta, Topologia, confirmado contra o arquivo real,
+linha 32.
 
 Quem tem produto de repositorio unico continua tendo o fluxo de hoje
 disponivel, sem nenhuma funcionalidade removida, mas precisa declarar isso
@@ -78,9 +77,10 @@ Especificado em detalhe em
 
 ## Limites
 
-- Esta SPEC nao autoriza nenhuma edicao em `squad-entrevistador` nem em
-  `squad-montador`, o desenho exato do fluxo, os outros quatro itens
-  ainda em aberto de SPEC-038, continua pendente naquele arquivo.
+- Esta SPEC nao autorizava edicao em `squad-entrevistador` nem em
+  `squad-montador` no momento em que fechou, o desenho exato do fluxo
+  ficou pra SPEC-038 especificar e depois implementar. SPEC-038 ja
+  fechou `corrigido`, os tres fluxos implementados e verificados.
 - Nao especifica migracao de squad existente pra hub em detalhe, isso e
   SPEC-043.
 
@@ -93,6 +93,6 @@ Especificado em detalhe em
   ver "Mecanica da pergunta de default, corrigida pra agente conversacional" naquele arquivo.
 
 Todos os itens desta SPEC fechados. A politica de convivencia entre os
-dois modelos esta completa. Isso nao fecha SPEC-038 inteira, que ainda
-tem quatro itens proprios em aberto, so a fatia que esta SPEC dependia
-dela.
+dois modelos esta completa. Isso nao fechou SPEC-038 inteira sozinho, so
+a fatia que esta SPEC dependia dela, SPEC-038 fechou os itens proprios
+dela depois, `corrigido`, ver aquele arquivo.

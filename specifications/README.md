@@ -83,7 +83,7 @@ cada fechamento, revisao ceptica e correcao de rumo em
 | [SPEC-036](SPEC-036-hook-guarda-spoke-para-hub.md) | Mecanismo do hook de guarda, ledger do hub alcancado a partir de um spoke | corrigido |
 | [SPEC-037](SPEC-037-guardrail-compartilhado-ci-spokes.md) | Distribuicao de guardrail compartilhado pra CI de cada spoke | corrigido |
 | [SPEC-038](SPEC-038-fluxo-montagem-hub-e-spoke.md) | Fluxo de montagem, montar hub e registrar spoke | corrigido |
-| [SPEC-039](SPEC-039-board-multi-repositorio-github-jira.md) | Board multi repositorio, GitHub Projects e extensao do gerador Jira | planejado |
+| [SPEC-039](SPEC-039-board-multi-repositorio-github-jira.md) | Board multi repositorio, GitHub Projects e extensao do gerador Jira | corrigido |
 | [SPEC-040](SPEC-040-validador-squad-hub-e-spokes.md) | Validador de squad hub e spokes | corrigido |
 | [SPEC-041](SPEC-041-fixture-simulacao-hub-e-spokes.md) | Fixture de simulacao, hub com spokes de mentira pra validar o desenho | corrigido |
 | [SPEC-042](SPEC-042-extensao-vscode-companheira.md) | Extensao de VS Code companheira, camada deterministica pro modelo hub e spokes | em discovery |
@@ -97,10 +97,11 @@ implementacao real dentro deste repositorio, vocabulario da SPEC-033,
 convivencia com o modelo de repositorio unico da SPEC-034, schema de
 DOMINIOS.yaml e LEDGER.jsonl com dimensao de servico da SPEC-035, hook de
 guarda entre spoke e hub da SPEC-036, guardrail compartilhado de CI da
-SPEC-037, os tres fluxos de montagem da SPEC-038, validador de squad hub
-e spokes da SPEC-040 e migracao de repositorio unico pra hub da
-SPEC-043, todos cobertos por suite de teste propria e verde, `pytest
-tests/ -q`, 357 testes nesta sessao.
+SPEC-037, os tres fluxos de montagem da SPEC-038, board multi
+repositorio da SPEC-039, validador de squad hub e spokes da SPEC-040 e
+migracao de repositorio unico pra hub da SPEC-043, todos cobertos por
+suite de teste propria e verde, `pytest tests/ -q`, 357 testes nesta
+sessao.
 
 SPEC-038 fecha os tres fluxos, montar hub, registrar spoke e montar
 squad de repositorio unico. Fluxo 2, registrar spoke, foi a ultima peca
@@ -125,9 +126,11 @@ SPEC-043 e o item de implementacao mais avancado da fase,
 segue fora de escopo e nao autorizada por essa SPEC. Extensao de VS Code
 companheira da SPEC-042 continua `em discovery`, desenho ainda nao
 fechado. Board multi repositorio entre GitHub e Jira da SPEC-039 tem
-desenho fechado, implementacao contra fixture ainda por comecar.
+implementacao real e testada contra fixture, `board_sync.py` roteando
+card pro repositorio certo, servico opcional em `cards_manifest.json`, e
+aplicando `gh project item-add`, status `corrigido`.
 
-SPEC-040, validador de squad hub e spokes, e SPEC-044 sao as duas com
+SPEC-040, validador de squad hub e spokes, e SPEC-044 tem
 implementacao real ja feita e verde, status `corrigido`,
 `squad_validator.py` ganhou deteccao de topologia e tres checagens
 novas de spoke, `pytest tests/test_squad_validator_topologia.py
