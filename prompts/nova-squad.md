@@ -14,7 +14,7 @@ SQUAD_FORM_INICIO
 source_dir:            # ex src/
 tests_dir:             # ex tests/
 nome_do_projeto:       # ex Loja Virtual
-github_repo_slug:      # ex acme/loja-virtual
+github_repo_slug:      # OBRIGATORIO owner/repo com a barra, ex acme/loja-virtual
 board:                 # github, jira ou none
 alvo_absoluto:         # caminho absoluto onde a squad sera instalada
 tipo_projeto:          # python_backend, java_backend, typescript_backend, typescript_frontend, go_backend ou outro
@@ -24,6 +24,7 @@ SQUAD_FORM_FIM
 
 Regras rapidas de preenchimento
 
+- `github_repo_slug` precisa ter a barra separando owner de repositorio, formato owner/repo. Nao envie so o nome do repositorio nem o nome do projeto.
 - `alvo_absoluto` precisa ser caminho absoluto, nunca relativo.
 - `alvo_absoluto` nao pode ser o mesmo diretorio raiz da Fabrica, onde este arquivo mora. Escolha uma subpasta ou um diretorio totalmente externo.
 - `tipo_projeto` aceita somente um dos valores literais listados no comentario.

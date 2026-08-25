@@ -56,3 +56,21 @@ scripts/squad_cards_generator.py so conhecia dois extratores, extract_reviewer e
 Persona vic-solution-arch criada, Arquiteta de Solucoes, dona do desenho macro de sistemas, arquitetura corporativa, C4 Model e integracoes externas, codona de .squad/planning/discovery/ junto com vic-pm. vic-arch formalmente reconhecida como Tech Lead e Arquiteto de Software, foco em base de codigo e DoR/DoD tecnico, sem mudanca de dominio em DOMINIOS.yaml. squad_cards_generator.py ganhou deck fundacional de quatro cards sempre presentes, Discovery & BPMN (vic-biz, business/discovery), Desenho de Solucao & Integracoes (vic-solution-arch, architecture/solution), Workflow, Roadmap & DoD/DoR de Produto (vic-pm, agile/governance) e DoR/DoD Tecnico & Padroes base (vic-arch, architecture/code), estritamente aditivo aos cards de code_review e qa que ja existiam. SPEC-031 recebeu secao Correcao de Rumo explicando a reversao da decisao original sem apagar o historico. Detalhe completo em [SPEC-053](../specifications/SPEC-053-persona-solution-arch.md).
 
 Arquivos alterados: template/.claude/skills/vic-solution-arch/SKILL.md (novo), template/.claude/skills/vic-arch/SKILL.md, template/.squad/management/DOMINIOS.yaml, docs/AGENT_BOUNDARIES.md, scripts/squad_cards_generator.py, tests/test_squad_cards_generator.py, specifications/SPEC-053-persona-solution-arch.md (novo), specifications/SPEC-031-arquitetura-solucao-enxuta.md, fixtures/hub-simulado/, projects/loja-virtual/, fixtures/unico-migrado/.
+
+## BUG-004
+
+- Data: 2026-08-25
+- Roteiro de Origem: Roteiro de Entrevista (Modo Formulario)
+- Severidade: Media (Friccao de UX)
+- Descricao: Agente entrevistador nao faz validacao previa da sintaxe owner/repo no formulario, delegando o erro tardiamente para o parser Python.
+- Status: Resolvido
+
+### Causa raiz
+
+O bloco SQUAD_FORM_INICIO em prompts/nova-squad.md nao deixava obvio que github_repo_slug exige a barra separando owner de repositorio, e agent/squad-entrevistador.agent.md nao continha nenhuma regra que checasse esse formato antes de gravar o arquivo temporario e invocar scripts/intake_parser.py. O proprio intake_parser.py so confere presenca, board, caminho absoluto do alvo e os enums de tipo e topologia nos campos mecanicos, sem nunca olhar a sintaxe de github_repo_slug. Esse campo so era validado de fato por scripts/squad_config_validator.py, chamado depois, contra a regex owner/repo. Um slug sem o owner ou misturado com o nome do projeto atravessava toda a entrevista sem aviso e so estourava no validador, tarde demais pro usuario entender o motivo.
+
+### Correcao
+
+Validacao deslocada para o inicio do fluxo, na entrevista em vez do parser. prompts/nova-squad.md ganhou comentario obrigatorio no campo github_repo_slug do formulario e uma regra rapida explicita pedindo o formato owner/repo. agent/squad-entrevistador.agent.md ganhou a secao Validacao Obrigatoria do Slug do Repositorio, nos mesmos moldes da secao Validacao Obrigatoria do Alvo ja existente, valendo para os dois modos de entrevista. O agente agora verifica ativamente se o valor tem uma barra antes de gravar o arquivo temporario ou rodar o parser, tanto no modo formulario quanto no fechamento da entrevista classica, e recusa o valor pedindo o owner ao usuario na hora em vez de deixar o erro estourar no parser.
+
+Arquivos alterados: prompts/nova-squad.md, agent/squad-entrevistador.agent.md.
