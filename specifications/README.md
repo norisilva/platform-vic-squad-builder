@@ -244,3 +244,24 @@ toda verde. Narrativa completa em
 [DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](historico/DISCOVERY_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md),
 na raiz do repositorio, revisao ceptica independente em
 [REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md](historico/REVISAO_SESSAO_DRIFT_PERSONAS_TEMPLATE_HANDOFF.md).
+
+## Fase 9: Implementacao do VicPilot v1
+
+| id | titulo curto | status |
+|---|---|---|
+| [SPEC-052](SPEC-052-implementacao-vicpilot-v1.md) | Scaffolding da extensao de VS Code VicPilot v1 | planejado |
+
+Scaffolding do projeto TypeScript da extensao VicPilot, decisao de nome
+e escopo v1 ja fechados em SPEC-042 e SPEC-048. Pasta vic-pilot/ nova na
+raiz do repositorio, projeto independente de installer-ui/, cinco
+modulos em src/, extension.ts, rootGuard.ts, dominiosTreeProvider.ts,
+ledgerTreeProvider.ts e types.ts, todos com corpo vazio nesta rodada,
+mais package.json, tsconfig.json, eslint.config.mjs em flat config,
+.vscodeignore e .gitignore. npm install e npm run compile rodados e
+limpos, npx eslint src achou e corrigiu um erro real de parametro nao
+usado na mesma rodada. Escopo desta SPEC e estritamente o scaffolding
+compilando, nenhuma logica real de leitura de DOMINIOS.yaml ou
+LEDGER.jsonl ainda, isso fica para SPEC de implementacao subsequente.
+Status planejado mantido por decisao do usuario, scaffolding criado e
+compilando nesta rodada, mas a funcionalidade completa de v1 descrita
+em SPEC-042 ainda nao esta implementada.

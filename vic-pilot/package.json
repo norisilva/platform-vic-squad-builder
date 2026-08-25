@@ -1,0 +1,48 @@
+{
+  "name": "vic-pilot",
+  "displayName": "VicPilot",
+  "description": "Camada deterministica de observabilidade estatica do ecossistema VicEngine, leitura direta de DOMINIOS.yaml e LEDGER.jsonl na Activity Bar do VS Code.",
+  "version": "0.1.0",
+  "publisher": "nori-silva",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vicpilot",
+          "title": "VicPilot",
+          "icon": "media/vicpilot-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "vicpilot": [
+        { "id": "vicpilot.dominios", "name": "Dominios" },
+        { "id": "vicpilot.ledger", "name": "Ledger" }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "yaml": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.90.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "eslint": "^9.0.0",
+    "@eslint/js": "^9.0.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}
