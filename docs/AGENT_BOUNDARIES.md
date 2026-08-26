@@ -45,3 +45,5 @@ Todas as sete personas, mesma regra em comum, nunca ativam por inferência de pa
 4. Comunicação entre personas do produto é exclusivamente por linhas no ledger, `LEDGER.jsonl`.
 5. Board sync é utilitário, `board_sync.py`, nunca agente nem persona, sempre chamado à parte após aprovação humana.
 6. Todo agente e toda persona declara no próprio `.md` a referência a este documento.
+
+Justificativa do Invariante 5, registrada apos discovery completo e revisao adversarial de um desenho de automacao mais amplo terem rodado e sido descartados (ver [RADAR-IDEIAS-FUTURAS.md](../specifications/RADAR-IDEIAS-FUTURAS.md), Item 4). A regra nao existe so por garantia de humano na malha de decisao, existe tambem para evitar falhas de transicao em ecossistemas de board altamente customizados, Jira, GitHub Projects, Trello e afins variam livremente em coluna, campo obrigatorio e workflow proprio por cliente, e para garantir que apenas o humano gerencie o fluxo de valor de ponta a ponta.

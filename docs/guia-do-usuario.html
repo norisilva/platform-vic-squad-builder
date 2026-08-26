@@ -252,6 +252,14 @@
   </details>
 
   <details class="faq-item">
+    <summary>Dá pra automatizar a movimentação dos cards no board conforme o trabalho avança?<span class="q-mark">+</span></summary>
+    <div class="a">
+      <p>Não de forma autônoma, por decisão deliberada. Um desenho completo de automação chegou a ser especificado e revisado a fundo, mas o board de cada empresa varia demais, nome de coluna, campo obrigatório, workflow restrito, pra uma IA mover card sozinha sem risco real de falhar em silêncio ou corromper o quadro. <code>docs/AGENT_BOUNDARIES.md</code>, Invariante Transversal 5, mantém board sync como utilitário chamado à parte, sempre com aprovação humana.</p>
+      <p>O modelo real é assistido sob demanda. Chame <code>/vic-pm</code> depois de concluir tarefas que gerem handoff novo em <code>LEDGER.jsonl</code>, e ela propõe a movimentação certa pra você aplicar. Pra ela propor com precisão contra o seu board específico, descreva o nome exato das suas colunas e as regras de transição num arquivo de contexto que seu cliente de IA já lê sozinho, <code>CLAUDE.md</code> na raiz do repositório pro Claude Code, <code>.github/copilot-instructions.md</code> pro GitHub Copilot, esse já vem no template pronto pra completar. Sem essa nota, vic-pm segue o modelo genérico de hoje e orienta em cima dele, sem travar a sincronização.</p>
+    </div>
+  </details>
+
+  <details class="faq-item">
     <summary>Meu ambiente corporativo não me deixa logar direto com API key de LLM. Funciona assim mesmo?<span class="q-mark">+</span></summary>
     <div class="a">
       <p>Esse é o caso que o modelo foi desenhado pra cobrir primeiro, não uma exceção. Não existe agente residente nem chamada programática de modelo em lugar nenhum do fluxo, tudo roda como sessão de chat dentro do Claude Code ou do GitHub Copilot que você já tem instalado e autenticado do jeito que sua empresa permite.</p>

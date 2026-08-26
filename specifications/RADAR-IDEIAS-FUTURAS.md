@@ -304,3 +304,89 @@ Nao especificar nada disso agora. Proximo passo, quando o dono do
 repositorio pedir pra tocar este item, discovery de verdade, causa
 raiz real por tras de cada pergunta em aberto antes de desenhar
 solucao.
+
+## Item 4, transicao de board automatizada e restrita
+
+Capturado em 2026-08-26. Ideia crua descartada como SPEC ativa depois
+de discovery completo e revisao adversarial rodarem sessao inteira,
+fica registrada aqui pelo desenho real que produziu, nao por falta de
+valor.
+
+Nasceu de pedido pra criar um agente ou skill que leria `LEDGER.jsonl`
+e moveria card no board sozinho a cada handoff. Discovery real achou
+que `board_sync.py` hoje so cria issue, nunca le `LEDGER.jsonl`, nunca
+transiciona nem fecha card existente, e que `docs/AGENT_BOUNDARIES.md`,
+Invariante Transversal 5, ja fecha doutrina contra board sync virar
+agente ou persona. Desenho evoluiu pra um rascunho de SPEC completo,
+modelo de seis estagios com RBAC por persona, transicao de meio de
+fluxo automatizada condicionada a veredito ja gravado por
+[SPEC-047](SPEC-047-handoff-por-veredito-reviewer-qa.md), criacao de
+card e Done/Cancelled preservados como exclusividade humana ou de
+vic-pm.
+
+Causa raiz do abandono, declarada pelo dono do repositorio depois de
+ver o desenho completo. Acoplamento contra o ecossistema real de
+board, Jira, GitHub Projects, Trello, cada um com customizacao propria
+de coluna, campo obrigatorio e workflow restrito. Automacao autonoma de
+transicao, mesmo com RBAC bem desenhado, arrisca falhar em silencio ou
+corromper o quadro na maioria das instalacoes reais de cliente por
+variacao que o produto nao controla. O Invariante 5 original, board
+sync so roda apos aprovacao humana, protege tambem contra esse caos de
+configuracao externa, nao so contra falta de supervisao de IA.
+
+### Referencias reais ja levantadas, pra nao redescobrir na hora do proximo discovery
+
+- `board_sync.py` hoje, `template/.squad/management/tools/board_sync.py`,
+  305 linhas, so `--provider {github,jira}`, `--input`, `--repo`,
+  `--dry-run`, nunca le ledger nem `metadata.board`, so cria issue via
+  `gh issue create` ou gera `jira_sync.sh` pro humano rodar.
+- SPEC-047 ja fecha os quatro ramos de veredito entre vic-dev,
+  vic-reviewer, vic-qa e vic-pm, sinal deterministico que qualquer
+  desenho futuro de transicao de board deveria reusar em vez de
+  inventar checador novo.
+- `ref`, campo opcional do ledger, ja e o candidato natural pra
+  correlacionar handoff com card sem exigir mudanca de schema, mas
+  `ledger_validator.py` so confere que e string, nenhuma verificacao de
+  formato nem de identidade contra a issue real.
+- vic-reviewer e vic-qa sao lancadoras, o agente isolado delas e
+  proibido por contrato de escrever em `.squad/management/`, qualquer
+  desenho futuro que preveja disparo automatizado por essas duas
+  precisa colocar a instrucao no `SKILL.md` da lancadora, nunca no
+  `METODO.md` que o agente isolado le.
+- Red team rodado contra o desenho RBAC completo achou quatro classes
+  de risco real, todas com correcao desenhada mas nunca implementada,
+  falsificacao de flag de aprovacao humana quando a mesma sessao de IA
+  monta e executa o comando inteiro, mitigavel checando terminal
+  interativo real em vez de flag, estado fantasma quando a chamada
+  externa falha entre decidir o label e aplicar, mitigavel exigindo
+  sucesso confirmado antes de avancar qualquer checkpoint, transicao
+  concorrente sobrescrevendo estado mais novo por nao checar o label
+  atual antes de escrever, e checkpoint compartilhado sem escrita
+  atomica nem dono declarado.
+
+### Condicao que precisa existir antes de reabrir isso
+
+Dono do repositorio registrou explicitamente, retomar automacao de
+transicao de board so faz sentido se o produto limitar suporte a
+modelos Kanban estritos, colunas predeterminadas e travas reais no
+Jira ou no GitHub, em vez de aceitar qualquer configuracao de cliente
+como hoje. Sem essa restricao de escopo declarada primeiro, o mesmo
+risco de acoplamento contra customizacao arbitraria volta a valer.
+
+### Perguntas em aberto, nenhuma decidida ainda
+
+- Suporte a Kanban estrito seria opcional por squad, campo novo em
+  `metadata`, ou vira o unico modo suportado pra quem quiser automacao
+  de transicao.
+- `board_sync.py` precisaria descobrir a forma real do board do
+  cliente antes de agir, `gh project field-list` ou equivalente Jira,
+  ou o cliente declara a forma manualmente numa configuracao nova.
+- O desenho RBAC do rascunho descartado, seis estagios, tabela de
+  permissao por persona, correlacao por `ref`, continua valido como
+  ponto de partida se essa restricao de escopo for aceita, ou precisa
+  ser refeito do zero contra o modelo de Kanban estrito.
+
+Nao especificar nada disso agora. Proximo passo, quando o dono do
+repositorio pedir pra tocar este item, discovery de verdade, causa
+raiz real por tras de cada pergunta em aberto antes de desenhar
+solucao.
