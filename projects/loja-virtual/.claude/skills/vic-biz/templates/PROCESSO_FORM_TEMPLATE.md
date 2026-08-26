@@ -11,6 +11,7 @@ quantas vezes precisar ou omita por completo.
 
 ```
 PROCESSO_FORM_INICIO
+tipo_fluxo: 
 ATOR_INICIO
 nome: 
 raia: 
@@ -43,6 +44,7 @@ PROCESSO_FORM_FIM
 
 ## Guia de preenchimento
 
+- `tipo_fluxo`, campo obrigatorio, um destes dois valores exatos, `as-is` ou `to-be`. `as-is` quando o fluxo mapeado e o processo atual, tal como observado hoje, com os problemas e gargalos reais. `to-be` quando o fluxo mapeado e o processo futuro, ja desenhado com a solucao proposta. Nunca deixe implicito, essa classificacao existe pra eliminar ambiguidade de escopo logo na origem, antes que vaze pras etapas seguintes.
 - `nome` do ator, nome legivel que vira o rotulo visivel da raia no fluxograma.
 - `raia`, identificador curto da raia, so letra, numero, hifen e underscore, sem espaco, vira o id do subgraph no Mermaid.
 - `id` do passo, curto, sem espaco, unico dentro do formulario inteiro.

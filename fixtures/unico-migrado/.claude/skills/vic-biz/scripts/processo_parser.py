@@ -52,9 +52,11 @@ from formulario_parser_common import (  # noqa: E402
     extrair_bloco_unico,
     extrair_todos_blocos,
     parse_chave_valor,
+    remover_blocos,
 )
 
 TIPOS_VALIDOS = ["inicio", "acao", "decisao", "fim"]
+TIPOS_FLUXO_VALIDOS = ["as-is", "to-be"]
 CAMPOS_CONHECIDOS_PASSO = {"id", "tipo", "ator", "descricao", "proximo", "proximo_se_sim", "proximo_se_nao"}
 RE_RAIA_VALIDA = re.compile(r"^[a-zA-Z0-9_-]+$")
 RE_ID_VALIDO = re.compile(r"^[a-zA-Z0-9_-]+$")
@@ -76,7 +78,13 @@ def parse_form(texto: str) -> dict:
     blocos_passo = extrair_todos_blocos(corpo, "PASSO_INICIO", "PASSO_FIM")
     blocos_regra = extrair_todos_blocos(corpo, "REGRA_INICIO", "REGRA_FIM")
 
+    corpo_escalar = remover_blocos(corpo, "ATOR_INICIO", "ATOR_FIM")
+    corpo_escalar = remover_blocos(corpo_escalar, "PASSO_INICIO", "PASSO_FIM")
+    corpo_escalar = remover_blocos(corpo_escalar, "REGRA_INICIO", "REGRA_FIM")
+    dados_planos = parse_chave_valor(corpo_escalar)
+
     dados = {
+        "tipo_fluxo": dados_planos.get("tipo_fluxo", "").strip(),
         "atores": [parse_chave_valor(bloco) for bloco in blocos_ator],
         "passos": [parse_chave_valor(bloco) for bloco in blocos_passo],
         "regras": [parse_chave_valor(bloco) for bloco in blocos_regra],
@@ -96,6 +104,10 @@ def validar(dados: dict) -> list:
         return [f"PENDENTE: formulario ({dados['_erro_estrutural']})"]
 
     pendencias = []
+
+    tipo_fluxo = dados.get("tipo_fluxo", "").strip()
+    if tipo_fluxo not in TIPOS_FLUXO_VALIDOS:
+        pendencias.append(f"PENDENTE: tipo_fluxo ({tipo_fluxo!r}, use um de {TIPOS_FLUXO_VALIDOS})")
 
     atores = dados.get("atores", [])
     if not atores:
@@ -206,6 +218,7 @@ def normalizar(dados: dict) -> dict:
         passos_normalizados.append(passo)
 
     return {
+        "tipo_fluxo": dados["tipo_fluxo"].strip(),
         "atores": [
             {"nome": a["nome"].strip(), "raia": a["raia"].strip()}
             for a in dados["atores"]
@@ -233,7 +246,7 @@ def renderizar_markdown(dados: dict) -> str:
     markdown. processo.md vira o jeito universal de ver o desenho,
     processo.mmd continua servindo quem consome o Mermaid puro.
     """
-    linhas = ["# Processo", "", "## Atores", "", "| nome | raia |", "|---|---|"]
+    linhas = ["# Processo", "", f"**Tipo de fluxo:** {dados['tipo_fluxo']}", "", "## Atores", "", "| nome | raia |", "|---|---|"]
     linhas.extend(f"| {_escapar_markdown(a['nome'])} | {_escapar_markdown(a['raia'])} |" for a in dados["atores"])
     linhas.append("")
 
