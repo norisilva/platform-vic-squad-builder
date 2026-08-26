@@ -11,6 +11,10 @@ squad-cards foi invocado. Nao instancia squad, nao faz sync de board,
 isso fica para squad_builder.py e para o board_sync.py chamado a parte
 pelo humano depois da aprovacao.
 
+BUG-020, tambem abre no ledger do alvo, `.squad/management/LEDGER.jsonl`,
+um handoff aberto pra vic-biz espelhando o card fundacional Discovery &
+BPMN, unica escrita de ledger que este script faz, sempre idempotente.
+
 Uso:
     python scripts/squad_cards_generator.py --run-file squad_run.json
     python scripts/squad_cards_generator.py --target /caminho/absoluto
@@ -21,11 +25,15 @@ Exit codes:
 """
 
 import argparse
+import re
 import sys
 import json
+from datetime import date
 from pathlib import Path
 
 from pipeline_common import run_stage, get_cards_from_json, carregar_run_file
+
+RE_ID_LEDGER = re.compile(r"^SQ-(\d{3})$")
 
 
 def get_foundational_cards():
@@ -68,6 +76,81 @@ def get_foundational_cards():
             "dominio": "architecture/code",
         },
     ]
+
+
+def _proximo_id_ledger(caminho_ledger: Path) -> str:
+    """Mesma logica de `_proximo_id_livre` de squad_migrator.py, sem
+    importar entre a Fabrica e a squad instanciada, cada lado calcula a
+    propria sequencia sobre o mesmo formato SQ-NNN."""
+    maior = 0
+    if caminho_ledger.is_file():
+        for linha in caminho_ledger.read_text(encoding="utf-8").splitlines():
+            if not linha.strip():
+                continue
+            try:
+                item = json.loads(linha)
+            except json.JSONDecodeError:
+                continue
+            casamento = RE_ID_LEDGER.match(item.get("id", "")) if isinstance(item, dict) else None
+            if casamento:
+                maior = max(maior, int(casamento.group(1)))
+    return f"SQ-{maior + 1:03d}"
+
+
+def registrar_ledger_kickoff_vic_biz(target_dir: Path, report_data: list, hoje: str) -> None:
+    """BUG-020. Abre no ledger o handoff que kicka o Estagio 1 de vic-biz.
+
+    O card fundacional Discovery & BPMN sempre existiu no deck, BUG-003
+    e SPEC-053, mas so chegava ao board, nunca ao ledger. O passo 1 do
+    fluxo de vic-biz via ledger, "leia o ledger e filtre itens pra
+    vic-biz com status aberto", nunca achava nada, entao a persona
+    sempre comecava a entrevista do zero, sem sinal nenhum de que o
+    trabalho ja era esperado, cold-open que o BUG-017, o BUG-018 e o
+    BUG-019 so remediaram no tom e no custo de token, nunca na causa.
+
+    Idempotente, se uma linha `para vic-biz` com este titulo ja existe
+    no ledger do alvo, nao grava de novo, protege contra reinvocacao do
+    agente squad-cards sobre o mesmo alvo. Append only, LF, UTF-8, campos
+    na mesma ordem de SQ-001, mesma disciplina de escrita deterministica
+    de `gravar_linha_marco_ledger` em squad_migrator.py, ADR-003.
+    """
+    caminho_ledger = target_dir / ".squad" / "management" / "LEDGER.jsonl"
+    if not caminho_ledger.is_file():
+        return
+
+    card_vic_biz = next(c for c in get_foundational_cards() if c["persona"] == "vic-biz")
+
+    for linha in caminho_ledger.read_text(encoding="utf-8").splitlines():
+        if not linha.strip():
+            continue
+        try:
+            item = json.loads(linha)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(item, dict) and item.get("para") == "vic-biz" and item.get("titulo") == card_vic_biz["titulo"]:
+            report_data.append({"stage": "ledger_kickoff", "status": "skipped", "summary": f"{item.get('id')} ja aberto pra vic-biz"})
+            return
+
+    nova_linha = {
+        "id": _proximo_id_ledger(caminho_ledger),
+        "tipo": "handoff",
+        "status": "aberto",
+        "de": "vic-arch",
+        "para": "vic-biz",
+        "data": hoje,
+        "titulo": card_vic_biz["titulo"],
+        "caminhos": [".squad/planning/discovery/"],
+        "ref": "",
+        "detalhe": (
+            card_vic_biz["descricao"] + " Nenhum BRD existe ainda. Comece o "
+            "Estagio 1, e use prompts/descoberta-negocio.md como rascunho de "
+            "partida se o humano ja trouxer contexto de negocio na invocacao."
+        ),
+    }
+    with caminho_ledger.open("a", encoding="utf-8", newline="\n") as saida:
+        saida.write(json.dumps(nova_linha, ensure_ascii=True, separators=(",", ":")) + "\n")
+
+    report_data.append({"stage": "ledger_kickoff", "status": "ok", "summary": f"{nova_linha['id']} aberto pra vic-biz"})
 
 
 def run_cards_generator(report_data: list, target_dir: Path, repo_root: Path):
@@ -119,6 +202,8 @@ def run_cards_generator(report_data: list, target_dir: Path, repo_root: Path):
 
     manifesto_no_alvo = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
     manifesto_no_alvo.write_text(json.dumps(all_cards, indent=2), encoding="utf-8")
+
+    registrar_ledger_kickoff_vic_biz(target_dir, report_data, date.today().isoformat())
 
     report_data.append({
         "stage": "cards",

@@ -184,6 +184,41 @@ def test_cards_generator_ordem_cronologica_sdlc():
         )
 
 
+def test_cards_generator_abre_ledger_kickoff_vic_biz():
+    """BUG-020. O card fundacional Discovery & BPMN sempre existiu no
+    deck, mas so chegava ao board, nunca ao ledger, entao vic-biz nunca
+    achava trabalho esperando quando lia o ledger no proprio passo 1 do
+    fluxo dela. O gerador de cards agora tambem abre essa linha, uma vez
+    so, idempotente mesmo se o gerador rodar de novo sobre o mesmo alvo."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+        ledger_path = target_dir / ".squad" / "management" / "LEDGER.jsonl"
+        linhas_antes = ledger_path.read_text(encoding="utf-8").splitlines()
+        assert len(linhas_antes) == 1, "seed do template deveria trazer so SQ-001 antes do gerador rodar"
+
+        cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
+        cmd = [sys.executable, str(cards_script), "--target", str(target_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        linhas_depois = ledger_path.read_text(encoding="utf-8").splitlines()
+        assert len(linhas_depois) == 2, "gerador de cards deveria abrir exatamente uma linha nova no ledger"
+        nova = json.loads(linhas_depois[-1])
+        assert nova["id"] == "SQ-002"
+        assert nova["tipo"] == "handoff"
+        assert nova["status"] == "aberto"
+        assert nova["de"] == "vic-arch"
+        assert nova["para"] == "vic-biz"
+        assert nova["titulo"] == "Discovery & BPMN"
+
+        # Reinvocacao sobre o mesmo alvo, por exemplo humano repetindo o
+        # passo do agente squad-cards, nunca duplica a linha.
+        res_repetido = subprocess.run(cmd, capture_output=True, text=True)
+        assert res_repetido.returncode == 0, f"{res_repetido.stdout}\n{res_repetido.stderr}"
+        linhas_apos_repeticao = ledger_path.read_text(encoding="utf-8").splitlines()
+        assert len(linhas_apos_repeticao) == 2, "reinvocacao do gerador nao pode duplicar a linha de kickoff"
+
+
 def test_cards_generator_sem_squad_instanciada_retorna_2():
     with tempfile.TemporaryDirectory() as temp_dir:
         target_dir = Path(temp_dir) / "alvo_nunca_montado"
