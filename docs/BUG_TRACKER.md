@@ -146,3 +146,21 @@ run_cards_generator, em scripts/squad_cards_generator.py, montava all_cards come
 run_cards_generator agora comeca all_cards com list(get_foundational_cards()), ja na ordem de SDLC que a propria funcao declara, business/discovery (vic-biz), architecture/solution (vic-solution-arch), agile/governance (vic-pm) e architecture/code (vic-arch), e so depois acrescenta os cards de code_review e qa. tests/test_squad_cards_generator.py ganhou test_cards_generator_ordem_cronologica_sdlc, verificando que os dominios do deck fundacional aparecem, nessa ordem, antes de qualquer card de code_review ou qa no manifesto gerado.
 
 Arquivos alterados: scripts/squad_cards_generator.py, tests/test_squad_cards_generator.py, docs/BUG_TRACKER.md.
+
+## BUG-015
+
+- Data: 2026-08-25
+- Roteiro de Origem: Roteiro 1 (UX de Handoff)
+- Severidade: Baixa (Poluicao Visual / Friccao de UX)
+- Descricao: Agente montador faz discursos longos sobre limitacoes do sandbox no passo 8 em vez de delegar silenciosamente para o orquestrador.
+- Status: Resolvido
+
+### Causa raiz
+
+agent/squad-montador.agent.md declara `tools: ['execute', 'read']` no frontmatter, sem nenhuma ferramenta de invocacao direta de outro agente. O passo 8 do Protocolo de Montagem so instruia "invoque o agente squad-cards", sem nenhuma regra explicita sobre como se comportar na ausencia dessa ferramenta. Sem essa regra, o proprio modelo preenchia a lacuna comentando em prosa a limitacao do sandbox e pedindo desculpas antes de devolver o controle ao orquestrador, produzindo um bloco de texto longo e sem valor pro humano entre a confirmacao de montagem e o acionamento real do squad-cards.
+
+### Correcao
+
+Passo 8 do Protocolo de Montagem reescrito com a regra de delegacao explicita, Handoff sem Drama. O agente agora encerra o passo emitindo so o resumo de sucesso da montagem seguido da frase de gatilho fixa "Proximo passo: acionar o squad-cards para gerar os cards iniciais.", devolvendo o controle ao orquestrador de imediato. Fica proibido justificar, explicar ou pedir desculpas pela ausencia de ferramenta de invocacao de agentes, ou mencionar qualquer limite de escopo ou ferramenta indisponivel nesse momento da transicao.
+
+Arquivos alterados: agent/squad-montador.agent.md, docs/BUG_TRACKER.md.
