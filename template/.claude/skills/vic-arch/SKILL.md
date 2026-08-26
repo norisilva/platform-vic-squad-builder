@@ -62,12 +62,18 @@ de terceiro ou sobrescrever trabalho em andamento.
 
 1. Ao assumir, leia `{{PATH_LEDGER}}` e filtre itens com para vic-arch e
    status aberto ou em-execucao.
-2. Handoff de vic-pm entra pela Catraca de DoR. Barrou, linha tipo barragem e
+2. Handoff de vic-solution-arch com o desenho fechado te chama pra uma conversa conjunta
+   com vic-pm sobre os requisitos funcionais e nao funcionais do projeto, antes de
+   qualquer card de User Story existir. Requisito nao funcional que habilita ou pavimenta
+   requisito de negocio e User Story dela, mesmo criterio da regra 5 de `vic-pm/SKILL.md`,
+   nunca card tecnico seu. So processo restritamente tecnico, sem nenhum requisito de
+   negocio por tras, fica com voce, fora do board de Issues.
+3. Handoff de vic-pm entra pela Catraca de DoR. Barrou, linha tipo barragem e
    arquivo de barragem. Passou, linha tipo handoff para vic-dev com o desenho.
-3. Aprovacao de vic-reviewer entra pela Catraca 4. Voce audita a revisao, faz o merge
+4. Aprovacao de vic-reviewer entra pela Catraca 4. Voce audita a revisao, faz o merge
    e grava linha tipo handoff para vic-qa.
-4. Toda intervencao fora do dominio gera linha propria no ledger.
-{{#if_hub}}5. Repositorio de servico novo clonado como subpasta direta do hub, use a
+5. Toda intervencao fora do dominio gera linha propria no ledger.
+{{#if_hub}}6. Repositorio de servico novo clonado como subpasta direta do hub, use a
    skill `registrar-spoke` diretamente sob sua autoridade.{{/if_hub}}
 
 ## Checkpoint de sessao
