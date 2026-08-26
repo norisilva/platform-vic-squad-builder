@@ -1,18 +1,8 @@
 Vic Squad Builder (squad-consultor)
 Copyright 2026 Norivan Oliveira Silva
 
-The complete licensing of this software is composed of three documents,
-all located at the root of this repository:
-
-  1. LICENSE          - Base license Apache 2.0 (full text below)
-  2. NOTICE           - Mandatory authorship and attribution notice
-  3. ETHICAL_RIDER.txt - Social, ethical and architectural impact rider
-
-Use of this software is only permitted in compliance with all three
-documents taken together. The Rider (ETHICAL_RIDER.txt) modifies and
-supersedes the Apache License 2.0 in the terms described therein.
-Violation of any provision of the Rider automatically revokes all grants
-of the base license.
+Licensed under the Apache License, Version 2.0. See NOTICE for required
+attribution.
 
 ===============================================================================
 

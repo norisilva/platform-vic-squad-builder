@@ -98,12 +98,4 @@ python evals/run_matrix.py --models claude-haiku-4-5-20251001 --scenarios feliz_
 
 ## License
 
-Apache License 2.0 with a mandatory ethical and architectural rider. The complete licensing is composed of three documents at the root of this repository:
-
-| Document | Purpose |
-|---|---|
-| [LICENSE](LICENSE) | Base Apache 2.0 license |
-| [NOTICE](NOTICE) | Mandatory authorship and attribution notice |
-| [ETHICAL_RIDER.txt](ETHICAL_RIDER.txt) | Social, ethical and architectural impact rider |
-
-Artifacts generated inside the client's target repository are the property of the client. The generator engine VicEngine, the extension VicPilot and the base templates VicFramework remain the property of the author. Use of the system requires effective human oversight as described in the Rider.
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.
