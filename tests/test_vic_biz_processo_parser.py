@@ -89,6 +89,7 @@ BRD_FORM_FIM
 SLUG_BRD = "aprovacao-de-credito"
 
 FORM_PROCESSO_VALIDO = """PROCESSO_FORM_INICIO
+tipo_fluxo: as-is
 ATOR_INICIO
 nome: Cliente
 raia: cliente
@@ -194,11 +195,13 @@ def test_processo_parser_formulario_valido_gera_json_md_mmd_deterministicos():
 
         slug_dir = out_dir / SLUG_BRD
         processo_json = json.loads((slug_dir / "processo.json").read_text(encoding="utf-8"))
+        assert processo_json["tipo_fluxo"] == "as-is"
         assert len(processo_json["atores"]) == 2
         assert len(processo_json["passos"]) == 6
         assert len(processo_json["regras"]) == 1
 
         processo_md = (slug_dir / "processo.md").read_text(encoding="utf-8")
+        assert "**Tipo de fluxo:** as-is" in processo_md
         assert "Cliente" in processo_md
         assert "Score maior que 700" in processo_md
         # BUG-010, processo.md embute o fluxograma dentro de bloco cercado
@@ -300,6 +303,47 @@ def test_processo_parser_decisao_sem_proximo_se_nao_vira_pendente():
         res = subprocess.run(cmd, capture_output=True, text=True)
         assert res.returncode == 1
         assert "PENDENTE: passo 2 proximo_se_nao (vazio, obrigatorio pra tipo decisao)" in res.stdout
+
+
+def test_processo_parser_tipo_fluxo_invalido_vira_pendente():
+    """Hardening pos SPEC-030, tipo_fluxo mata a ambiguidade as-is/to-be na origem, valor fora do enum nunca gera processo.json."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+        out_dir = _gerar_brd(target_dir, Path(temp_dir))
+
+        form_tipo_fluxo_invalido = FORM_PROCESSO_VALIDO.replace("tipo_fluxo: as-is", "tipo_fluxo: rascunho")
+        form_path = Path(temp_dir) / "processo_form.tmp"
+        form_path.write_text(form_tipo_fluxo_invalido, encoding="utf-8")
+
+        cmd = [
+            sys.executable, str(_processo_parser_script(target_dir)), str(form_path),
+            "--slug", SLUG_BRD, "--out-dir", str(out_dir),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 1
+        assert "PENDENTE: tipo_fluxo ('rascunho', use um de ['as-is', 'to-be'])" in res.stdout
+        assert not (out_dir / SLUG_BRD / "processo.json").exists()
+
+
+def test_processo_parser_tipo_fluxo_to_be_e_aceito():
+    """to-be e valor valido tanto quanto as-is, schema aceita os dois, so o vazio ou fora do enum vira pendente."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = _build_squad(Path(temp_dir))
+        out_dir = _gerar_brd(target_dir, Path(temp_dir))
+
+        form_to_be = FORM_PROCESSO_VALIDO.replace("tipo_fluxo: as-is", "tipo_fluxo: to-be")
+        form_path = Path(temp_dir) / "processo_form.tmp"
+        form_path.write_text(form_to_be, encoding="utf-8")
+
+        cmd = [
+            sys.executable, str(_processo_parser_script(target_dir)), str(form_path),
+            "--slug", SLUG_BRD, "--out-dir", str(out_dir),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        processo_json = json.loads((out_dir / SLUG_BRD / "processo.json").read_text(encoding="utf-8"))
+        assert processo_json["tipo_fluxo"] == "to-be"
 
 
 def test_processo_parser_ciclo_no_grafo_e_aceito_nao_e_pendente():
