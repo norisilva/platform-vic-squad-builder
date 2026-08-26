@@ -224,9 +224,24 @@ def _escapar_markdown(texto: str) -> str:
 
 
 def renderizar_markdown(dados: dict) -> str:
-    """Gera processo.md deterministico a partir do dict normalizado."""
+    """Gera processo.md deterministico a partir do dict normalizado.
+
+    Fluxograma entra tambem aqui, dentro de um bloco cercado por
+    ```mermaid, alem de continuar saindo puro em processo.mmd. BUG-010,
+    .mmd solto nao renderiza nas extensoes de preview Mermaid mais
+    comuns do VSCode, que so ativam sobre bloco cercado dentro de
+    markdown. processo.md vira o jeito universal de ver o desenho,
+    processo.mmd continua servindo quem consome o Mermaid puro.
+    """
     linhas = ["# Processo", "", "## Atores", "", "| nome | raia |", "|---|---|"]
     linhas.extend(f"| {_escapar_markdown(a['nome'])} | {_escapar_markdown(a['raia'])} |" for a in dados["atores"])
+    linhas.append("")
+
+    linhas.append("## Fluxograma")
+    linhas.append("")
+    linhas.append("```mermaid")
+    linhas.append(renderizar_mermaid(dados).rstrip("\n"))
+    linhas.append("```")
     linhas.append("")
 
     linhas.append("## Passos")

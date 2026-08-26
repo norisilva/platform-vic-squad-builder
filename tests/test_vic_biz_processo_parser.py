@@ -201,6 +201,12 @@ def test_processo_parser_formulario_valido_gera_json_md_mmd_deterministicos():
         processo_md = (slug_dir / "processo.md").read_text(encoding="utf-8")
         assert "Cliente" in processo_md
         assert "Score maior que 700" in processo_md
+        # BUG-010, processo.md embute o fluxograma dentro de bloco cercado
+        # pra abrir direto no preview padrao do VSCode, sem depender de
+        # extensao dedicada a .mmd solto.
+        assert "```mermaid" in processo_md
+        assert "flowchart TD" in processo_md
+        assert 'subgraph cliente["Cliente"]' in processo_md
 
         processo_mmd = (slug_dir / "processo.mmd").read_text(encoding="utf-8")
         assert "flowchart TD" in processo_mmd
