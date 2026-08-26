@@ -110,10 +110,10 @@ TABELA_PATCHES: dict[str, list[tuple[str, str]]] = {
             "`.squad/qa/`, `docs/guides/` e `.squad/code_review/`",
         ),
         (
-            "4. Toda intervencao fora do dominio gera linha propria no ledger.\n\n\n"
+            "5. Toda intervencao fora do dominio gera linha propria no ledger.\n\n\n"
             "## Checkpoint de sessao",
-            "4. Toda intervencao fora do dominio gera linha propria no ledger.\n"
-            "5. Repositorio de servico novo clonado como subpasta direta do hub, use a\n"
+            "5. Toda intervencao fora do dominio gera linha propria no ledger.\n"
+            "6. Repositorio de servico novo clonado como subpasta direta do hub, use a\n"
             "   skill `registrar-spoke` diretamente sob sua autoridade.\n\n"
             "## Checkpoint de sessao",
         ),
