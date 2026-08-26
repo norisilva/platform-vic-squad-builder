@@ -27,7 +27,7 @@
 <header class="hero">
   <div class="hero-inner">
     <span class="eyebrow">Guia do usuário</span>
-    <h1>Uma fábrica que constrói <em>squads</em> agênticas, não um chat que dá conselho.</h1>
+    <h1 id="uma-fabrica-que-constroi-squads-agenticas-nao-um-chat-que-da-conselho">Uma fábrica que constrói <em>squads</em> agênticas, não um chat que dá conselho.</h1>
     <p class="lede">O Vic Squad Builder entrevista o seu time, monta cinco personas especializadas dentro do próprio repositório e mantém boas práticas de engenharia como regra mecânica, TDD, revisão de código e teste automatizado, nunca como sugestão que alguém esquece de seguir.</p>
     <div class="title-block">
       <div><span class="k">Metodologia</span><span class="v">Ágil, humano no loop</span></div>
@@ -40,38 +40,38 @@
 <section class="page wide" id="entrega">
   <div class="section-head">
     <span class="eyebrow">01 — Propósito</span>
-    <h2>O que o ecossistema entrega</h2>
+    <h2 id="o-que-o-ecossistema-entrega">O que o ecossistema entrega</h2>
     <p>Você responde uma entrevista curta. A Fábrica devolve uma squad completa, já com fronteiras, ledger e validador rodando dentro do seu repositório, pronta pra time nenhum reinventar processo do zero.</p>
   </div>
   <div class="value-grid">
     <div class="value-card">
       <span class="num">01</span>
-      <h3>Cinco personas dedicadas</h3>
+      <h3 id="cinco-personas-dedicadas">Cinco personas dedicadas</h3>
       <p>PM, Tech Lead, Dev, Revisor e QA, cada uma com domínio de pastas e proibições próprias, nunca um agente genérico fazendo tudo.</p>
     </div>
     <div class="value-card">
       <span class="num">02</span>
-      <h3>Humano sempre no loop</h3>
+      <h3 id="humano-sempre-no-loop">Humano sempre no loop</h3>
       <p>Cards, sync de board e conflito de advisor param e esperam aprovação. Nada de automação silenciosa decidindo por você.</p>
     </div>
     <div class="value-card">
       <span class="num">03</span>
-      <h3>Engenharia por guardrail</h3>
+      <h3 id="engenharia-por-guardrail">Engenharia por guardrail</h3>
       <p>TDD, revisão mecânica com Checkstyle, PMD, SpotBugs e ArchUnit, teste de carga automatizado com k6. Regra vira checagem, nunca parágrafo.</p>
     </div>
     <div class="value-card">
       <span class="num">04</span>
-      <h3>Ledger como fonte única</h3>
+      <h3 id="ledger-como-fonte-unica">Ledger como fonte única</h3>
       <p>Todo handoff entre personas vira linha auditável em <code>LEDGER.jsonl</code>, append-only, verificado no commit.</p>
     </div>
     <div class="value-card">
       <span class="num">05</span>
-      <h3>Só git e python</h3>
+      <h3 id="so-git-e-python">Só git e python</h3>
       <p>Hooks nativos, sem pacote externo. Roda em ambiente corporativo restrito sem instalar ferramenta nova.</p>
     </div>
     <div class="value-card">
       <span class="num">06</span>
-      <h3>Compatível com o que você já usa</h3>
+      <h3 id="compativel-com-o-que-voce-ja-usa">Compatível com o que você já usa</h3>
       <p>Claude Code e GitHub Copilot nativamente, GitHub Issues ou Jira pro board.</p>
     </div>
   </div>
@@ -120,7 +120,7 @@
 <section class="page wide" id="dia-a-dia">
   <div class="section-head">
     <span class="eyebrow">02 — Operação</span>
-    <h2>Como funciona no dia a dia, por papel</h2>
+    <h2 id="como-funciona-no-dia-a-dia-por-papel">Como funciona no dia a dia, por papel</h2>
     <p>Depois de montada, a squad roda como cinco personas dentro da mesma sessão de chat. Cada uma só age no próprio domínio.</p>
   </div>
 
@@ -141,7 +141,7 @@
   <div class="role-panels">
     <div class="role-panel" id="p1">
       <span class="tag">/vic-pm</span>
-      <h3>Staff Product Manager</h3>
+      <h3 id="staff-product-manager">Staff Product Manager</h3>
       <p>Dona do backlog, do ROADMAP.md e das Issues. Alinha negócio, recorta escopo, decide o que entra na fase.</p>
       <dl>
         <dt>Invocação</dt><dd>Sempre explícita, <code>/vic-pm</code> ou menção direta ao nome. Nunca por inferência de palavra-chave.</dd>
@@ -151,7 +151,7 @@
     </div>
     <div class="role-panel" id="p2">
       <span class="tag">/vic-arch</span>
-      <h3>Tech Lead e Arquiteto</h3>
+      <h3 id="tech-lead-e-arquiteto">Tech Lead e Arquiteto</h3>
       <p>Fiscal das catracas de fase, dono da decisão arquitetural. Garante que nenhuma fase avança sem os critérios da anterior fechados.</p>
       <dl>
         <dt>Invocação</dt><dd><code>/vic-arch</code> ou menção direta.</dd>
@@ -161,7 +161,7 @@
     </div>
     <div class="role-panel" id="p3">
       <span class="tag">/vic-dev</span>
-      <h3>Engenheiro de Software e Dados</h3>
+      <h3 id="engenheiro-de-software-e-dados">Engenheiro de Software e Dados</h3>
       <p>Implementa em <code>src/</code> com TDD. Vermelho antes de verde, sempre. Testes unitários ficam junto do código, nunca em pasta separada.</p>
       <dl>
         <dt>Invocação</dt><dd><code>/vic-dev</code> ou menção direta.</dd>
@@ -171,7 +171,7 @@
     </div>
     <div class="role-panel" id="p4">
       <span class="tag">/vic-reviewer</span>
-      <h3>Revisor e Auditor de Qualidade</h3>
+      <h3 id="revisor-e-auditor-de-qualidade">Revisor e Auditor de Qualidade</h3>
       <p>Skill lançadora, delega a revisão de verdade a um agente isolado que não pode ler o resto da conversa, só o que precisa auditar. Grava a linha proposta no ledger.</p>
       <dl>
         <dt>Invocação</dt><dd><code>/vic-reviewer</code> ou menção direta.</dd>
@@ -181,7 +181,7 @@
     </div>
     <div class="role-panel" id="p5">
       <span class="tag">/vic-qa</span>
-      <h3>SDET e Engenheiro do Caos</h3>
+      <h3 id="sdet-e-engenheiro-do-caos">SDET e Engenheiro do Caos</h3>
       <p>Valida comportamento observável contra o contrato, caixa preta, nunca lê a implementação. Delega ao agente isolado, registra o report em <code>.squad/qa/report/</code>.</p>
       <dl>
         <dt>Invocação</dt><dd><code>/vic-qa</code> ou menção direta.</dd>
@@ -195,7 +195,7 @@
 <section class="page" id="cerimonias">
   <div class="section-head">
     <span class="eyebrow">03 — Governança</span>
-    <h2>Planejamento e cerimônias</h2>
+    <h2 id="planejamento-e-cerimonias">Planejamento e cerimônias</h2>
     <p>Não há reunião síncrona obrigatória. O ritual vira artefato versionado, cada evento tem um lugar fixo pra morar.</p>
   </div>
 
@@ -239,7 +239,7 @@
 <section class="page" id="faq">
   <div class="section-head">
     <span class="eyebrow">04 — Dúvidas frequentes</span>
-    <h2>Perguntas de quem vai rodar isso de verdade</h2>
+    <h2 id="perguntas-de-quem-vai-rodar-isso-de-verdade">Perguntas de quem vai rodar isso de verdade</h2>
     <p>Respostas contra o que o sistema faz hoje, não contra o que seria bom fazer um dia.</p>
   </div>
 
@@ -303,7 +303,7 @@
 <section class="page wide" id="docs">
   <div class="section-head">
     <span class="eyebrow">05 — Onde cavar mais fundo</span>
-    <h2>Documentação técnica</h2>
+    <h2 id="documentacao-tecnica">Documentação técnica</h2>
     <p>Este guia é a porta de entrada. Pra decisão de arquitetura, contrato de agente e critério de fase, a fonte fica nos documentos técnicos do repositório.</p>
   </div>
   <table class="doclinks">
@@ -325,5 +325,8 @@
 </footer>
 
 <script src="assets/site.js" defer></script>
+<script src="assets/fuse.min.js" defer></script>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/search.js" defer></script>
 </body>
 </html>

@@ -27,7 +27,7 @@
 <header class="hero">
   <div class="hero-inner">
     <span class="eyebrow">Documentação técnica</span>
-    <h1>Arquitetura da Fábrica</h1>
+    <h1 id="arquitetura-da-fabrica">Arquitetura da Fábrica</h1>
     <p class="lede"><code>Vic Squad Builder</code> é um ecossistema de agentes que constrói squads agênticas especializadas, não um agente único dando conselho. A Fábrica é a camada que constrói. A squad que ela produz roda sob metodologia ágil com humano no loop e enforça práticas de engenharia por guardrail determinístico, TDD, revisão mecânica, teste automatizado, nunca por sugestão em prosa.</p>
   </div>
 </header>
@@ -40,7 +40,7 @@
 
   <div class="section-head" style="margin-top:2.5rem">
     <span class="eyebrow">Topologia</span>
-    <h2>Fábrica constrói, Produto opera</h2>
+    <h2 id="fabrica-constroi-produto-opera">Fábrica constrói, Produto opera</h2>
     <p>A Fábrica constrói squads, a Produto opera dentro de uma squad já construída. Nenhum agente da Fábrica roda dentro de uma squad instanciada, nenhuma persona do Produto roda no repositório Vic Squad Builder.</p>
   </div>
 
@@ -74,7 +74,7 @@ graph TD
 <section class="page wide">
   <div class="section-head">
     <span class="eyebrow">Agentes da Fábrica</span>
-    <h2>Entrada, saída e script delegado</h2>
+    <h2 id="entrada-saida-e-script-delegado">Entrada, saída e script delegado</h2>
   </div>
   <div class="table-wrap">
     <table class="data">
@@ -93,7 +93,7 @@ graph TD
 <section class="page wide">
   <div class="section-head">
     <span class="eyebrow">Personas do Produto</span>
-    <h2>Domínio e proibição central</h2>
+    <h2 id="dominio-e-proibicao-central">Domínio e proibição central</h2>
   </div>
   <div class="table-wrap">
     <table class="data">
@@ -112,7 +112,7 @@ graph TD
 <section class="page">
   <div class="section-head">
     <span class="eyebrow">Invariantes transversais</span>
-    <h2>Seis regras que nunca se quebram</h2>
+    <h2 id="seis-regras-que-nunca-se-quebram">Seis regras que nunca se quebram</h2>
   </div>
   <ol class="plain">
     <li>Agente isolado nunca escreve no ledger.</li>
@@ -127,7 +127,7 @@ graph TD
 <section class="page">
   <div class="section-head">
     <span class="eyebrow">Protocolo de comunicação</span>
-    <h2>Duas camadas, dois protocolos de trânsito</h2>
+    <h2 id="duas-camadas-dois-protocolos-de-transito">Duas camadas, dois protocolos de trânsito</h2>
     <p>Nunca misturados, invariantes 3 e 4 acima.</p>
   </div>
   <div class="ceremony">
@@ -163,6 +163,9 @@ graph TD
 </footer>
 
 <script src="assets/site.js" defer></script>
+<script src="assets/fuse.min.js" defer></script>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/search.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>
   mermaid.initialize({

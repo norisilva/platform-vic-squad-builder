@@ -27,7 +27,7 @@
 <header class="hero">
   <div class="hero-inner">
     <span class="eyebrow">Comece Aqui</span>
-    <h1>Do clone até os primeiros <em>cards</em> aprovados</h1>
+    <h1 id="do-clone-ate-os-primeiros-cards-aprovados">Do clone até os primeiros <em>cards</em> aprovados</h1>
     <p class="lede">Passos literais, o que fazer, na ordem. O porquê de cada etapa fica no <a href="guia-do-usuario.html">Guia do Usuário</a>, aqui é só a execução.</p>
     <p class="pitch">Mil anos atrás, sem satélite, sem mapa fixo, o navegador nórdico cruzava o Atlântico Norte guiado por estrela, corrente e instinto calibrado por travessia real. Hoje o oceano mudou de forma, dado distribuído no lugar de água aberta, arquitetura que muda sob os pés, prazo que não espera bonança. O Vic Squad Builder não promete piloto automático nem sorte. Promete instrumento de precisão, rota clara antes da partida, e uma tripulação especializada pronta antes da tempestade chegar.</p>
   </div>
@@ -37,7 +37,7 @@
   <div class="steps">
 
     <div class="step-item">
-      <h3>Instalar no projeto alvo</h3>
+      <h3 id="instalar-no-projeto-alvo">Instalar no projeto alvo</h3>
       <p class="step-frame">Antes de zarpar, o motor precisa de um porto onde atracar.</p>
       <p>Fique dentro do clone deste repositório, Vic Squad Builder, nunca dentro do projeto que vai virar a squad. Rode, com o caminho entre aspas se ele tiver espaço, comum em pasta de usuário do Windows,</p>
       <pre><code>python instalar.py --destino "caminho/para/o/seu/projeto"</code></pre>
@@ -50,7 +50,7 @@
     </div>
 
     <div class="step-item">
-      <h3>Começar a entrevista</h3>
+      <h3 id="comecar-a-entrevista">Começar a entrevista</h3>
       <p class="step-frame">Toda travessia começa com a tripulação alinhando o destino antes de içar a vela.</p>
       <p>Abra o Claude Code ou o GitHub Copilot dentro do projeto alvo, o mesmo caminho de projeto que você usou no passo 1, seja no <code>--destino</code> do terminal ou no campo de caminho da GUI. Na conversa, escreva algo como</p>
       <pre><code>quero montar uma squad nova, use o agente squad-triagem</code></pre>
@@ -58,7 +58,7 @@
     </div>
 
     <div class="step-item">
-      <h3>Responder, montar e aprovar os cards</h3>
+      <h3 id="responder-montar-e-aprovar-os-cards">Responder, montar e aprovar os cards</h3>
       <p class="step-frame">Rota traçada, hora de içar as velas e conferir o convés antes de partir.</p>
       <p>squad-entrevistador conduz até seis perguntas curtas, origem do código, origem dos testes, nome do projeto e slug do repositório, board, caminho absoluto de destino e tipo de projeto, ou menos se você usou o formulário. No final ele te dá a frase pronta pra chamar squad-montador, que instância a estrutura de verdade no disco. Ao terminar, squad-montador mesmo indica o próximo passo, chamar squad-cards, que extrai os guardrails do catálogo e gera os cards iniciais pra você aprovar. Do zero até os cards aprovados, conte de dez a vinte minutos na primeira vez.</p>
       <p>Guardrails de revisão de código e de QA são um passo a parte, deliberadamente, squad-reviewer-setup e squad-qa-setup, chamados quando o time decidir que quer aquele guardrail específico ativo. Não são parte destes passos.</p>
@@ -81,7 +81,7 @@
 <section class="page wide" id="quickstart">
   <div class="section-head">
     <span class="eyebrow">Depois de instalar</span>
-    <h2>Primeira Rota, o Quick Starter</h2>
+    <h2 id="primeira-rota-o-quick-starter">Primeira Rota, o Quick Starter</h2>
     <p>Os arquivos chegaram ao porto, a travessia de verdade só começa dentro do editor. Mesmo checklist que a tela final do instalador gráfico mostra, aqui pra quem instalou por terminal ou pulou aquela tela.</p>
   </div>
 
@@ -126,7 +126,7 @@
 <section class="page" id="se-travar">
   <div class="section-head">
     <span class="eyebrow">Se travar</span>
-    <h2>Pra onde ir</h2>
+    <h2 id="pra-onde-ir">Pra onde ir</h2>
   </div>
   <table class="doclinks">
     <tr><td><a href="guia-do-usuario.html#faq">Dúvidas frequentes</a></td><td>Jira, ambiente corporativo restrito ou time em várias máquinas.</td></tr>
@@ -145,5 +145,8 @@
 </footer>
 
 <script src="assets/site.js" defer></script>
+<script src="assets/fuse.min.js" defer></script>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/search.js" defer></script>
 </body>
 </html>

@@ -27,7 +27,7 @@
 <header class="hero">
   <div class="hero-inner">
     <span class="eyebrow">Instalação</span>
-    <h1>Instalar o <em>Vic Squad Builder</em></h1>
+    <h1 id="instalar-o-vic-squad-builder">Instalar o <em>Vic Squad Builder</em></h1>
     <p class="lede">Este repositório é a fonte de verdade do produto. A doutrina oficial e todas as evoluções de agente e skill acontecem só aqui, nas pastas <code>skills/</code> e <code>agent/</code>. Suporte nativo pra Claude Code e GitHub Copilot, o instalador gera os artefatos certos pro seu ambiente.</p>
   </div>
 </header>
@@ -35,17 +35,17 @@
 <section class="page wide" id="modos">
   <div class="section-head">
     <span class="eyebrow">Dois paradigmas</span>
-    <h2>Modo Global versus modo Projeto</h2>
+    <h2 id="modo-global-versus-modo-projeto">Modo Global versus modo Projeto</h2>
   </div>
   <div class="value-grid">
     <div class="value-card">
       <span class="num">Projeto</span>
-      <h3>Recomendado, monta squad nova</h3>
+      <h3 id="recomendado-monta-squad-nova">Recomendado, monta squad nova</h3>
       <p>O agente é injetado na pasta oculta da IDE dentro do repositório alvo, <code>.github/</code> ou <code>.claude/</code>. É o único modo que instala o motor da pipeline, <code>.squad-consultor/</code>. Qualquer pessoa do time já recebe o agente ao clonar o repositório.</p>
     </div>
     <div class="value-card">
       <span class="num">Global</span>
-      <h3>Só auditoria e diagnóstico</h3>
+      <h3 id="so-auditoria-e-diagnostico">Só auditoria e diagnóstico</h3>
       <p>O agente é injetado direto no perfil do seu usuário, <code>~/.claude</code> ou <code>~/.copilot</code>. Fica disponível em qualquer projeto que você abrir na IDE, mas o motor da pipeline não é provisionado nesse escopo, não monta squad nova.</p>
     </div>
   </div>
@@ -55,7 +55,7 @@
 <section class="page" id="gui">
   <div class="section-head">
     <span class="eyebrow">Caminho visual, Windows</span>
-    <h2>Interface gráfica</h2>
+    <h2 id="interface-grafica">Interface gráfica</h2>
     <p>Recomendado pra PMs e executivos, ou pra quem não tem Python configurado.</p>
   </div>
   <p>Dê duplo clique em <code>iniciar_gui.bat</code>, na raiz deste repositório. O script:</p>
@@ -74,7 +74,7 @@
 <section class="page" id="cli">
   <div class="section-head">
     <span class="eyebrow">Caminho de terminal</span>
-    <h2>Linha de comando</h2>
+    <h2 id="linha-de-comando">Linha de comando</h2>
     <p>Rode sempre de dentro do clone deste repositório, nunca de dentro do projeto alvo, o script não existe lá.</p>
   </div>
   <pre><code>python instalar.py</code></pre>
@@ -101,7 +101,7 @@ python instalar.py --destino "C:/caminho/para/seu/projeto"</code></pre>
 <section class="page" id="atualizar">
   <div class="section-head">
     <span class="eyebrow">Manutenção</span>
-    <h2>Atualizar e desinstalar</h2>
+    <h2 id="atualizar-e-desinstalar">Atualizar e desinstalar</h2>
   </div>
   <p>Pra atualizar as fontes a partir do repositório remoto, usando o controle de versão <code>.version</code>, rode de dentro do clone,</p>
   <pre><code>python instalar.py --update</code></pre>
@@ -131,5 +131,8 @@ python instalar.py --destino "C:/caminho/para/seu/projeto"</code></pre>
 </footer>
 
 <script src="assets/site.js" defer></script>
+<script src="assets/fuse.min.js" defer></script>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/search.js" defer></script>
 </body>
 </html>
