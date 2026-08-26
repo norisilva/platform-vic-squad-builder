@@ -164,3 +164,21 @@ agent/squad-montador.agent.md declara `tools: ['execute', 'read']` no frontmatte
 Passo 8 do Protocolo de Montagem reescrito com a regra de delegacao explicita, Handoff sem Drama. O agente agora encerra o passo emitindo so o resumo de sucesso da montagem seguido da frase de gatilho fixa "Proximo passo: acionar o squad-cards para gerar os cards iniciais.", devolvendo o controle ao orquestrador de imediato. Fica proibido justificar, explicar ou pedir desculpas pela ausencia de ferramenta de invocacao de agentes, ou mencionar qualquer limite de escopo ou ferramenta indisponivel nesse momento da transicao.
 
 Arquivos alterados: agent/squad-montador.agent.md, docs/BUG_TRACKER.md.
+
+## BUG-016
+
+- Data: 2026-08-25
+- Roteiro de Origem: Roteiro 1 (UX de Encerramento da Montagem)
+- Severidade: Media (Friccao de UX)
+- Descricao: squad-montador encerra a montagem sem abrir o workspace no editor nem instruir como abri-lo, humano precisa navegar manualmente ate a pasta recem montada pra continuar trabalhando.
+- Status: Resolvido
+
+### Causa raiz
+
+O passo final do Protocolo de Montagem so cobria a orientacao de proximo passo de negocio, BUG-011, nenhum passo cuidava de deixar o ambiente pronto pra o humano continuar trabalhando visualmente na pasta assim que a montagem termina. VicPilot, a extensao companheira registrada em SPEC-042, nao cobre essa lacuna, v1 e leitura estatica direta de arquivo, nenhuma execucao de comando externo em nenhuma hipotese, entao abrir o editor nunca seria trabalho dela.
+
+### Correcao
+
+agent/squad-montador.agent.md ganhou o novo passo 11, entre o comando de sync e a orientacao final que virou passo 12. O agente tenta abrir o VS Code direto na pasta recem montada rodando `code "<target>"` pela ferramenta de execucao, usando o caminho absoluto ja lido de `squad_run.json` no passo 1. Mesmo principio Handoff sem Drama do BUG-015, se o comando falhar, por exemplo `code` fora do PATH, o agente nao justifica nem pede desculpas pela limitacao do ambiente, so informa o caminho absoluto da pasta e repassa o mesmo comando pro humano rodar manualmente.
+
+Arquivos alterados: agent/squad-montador.agent.md, docs/BUG_TRACKER.md.
