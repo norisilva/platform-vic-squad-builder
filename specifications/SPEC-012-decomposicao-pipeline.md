@@ -88,9 +88,11 @@ Pre-condicao checada explicitamente, `.squad/code_review/CATALOGO_GUARDRAILS.yam
 precisa existir no alvo, senao sai com codigo 2 e mensagem apontando
 para rodar o `squad-montador` primeiro, EAFP contra squad nunca montada
 em vez de estourar exception de arquivo ausente dentro do
-`guardrails_extractor.py`. Produz `cards_manifest.json` na raiz da
-Fabrica, isto e, no diretorio de trabalho de quem invocou o script,
-configuravel via `--manifest-out` para facilitar teste. Cada card ganha
+`guardrails_extractor.py`. Produz `cards_manifest.json` exclusivamente
+dentro do proprio alvo, em `.squad/management/tools/cards_manifest.json`,
+ao lado de `cards_reviewer.json` e `cards_qa.json`, BUG-008, nunca mais
+uma segunda copia solta na raiz da Fabrica ou no diretorio de quem
+invocou o script. Cada card ganha
 o campo `dominio`, `code_review` ou `qa`, que a lista mesclada de
 `titulo`/`persona`/`prioridade`/`descricao` sozinha nao carregava, util
 para quem for separar por persona no board depois.

@@ -129,6 +129,24 @@ agent/squad-montador.agent.md ganhou a secao Aprovacao Educacional dos Cards. O 
 
 Arquivos alterados: agent/squad-montador.agent.md, docs/BUG_TRACKER.md.
 
+## BUG-008
+
+- Data: 2026-08-26
+- Roteiro de Origem: Roteiro 1 (Caminho Feliz do Hub), orquestrador confuso com arquivo solto na raiz da Fabrica apos a montagem
+- Severidade: Media (Vazamento de Estado, Friccao de UX)
+- Descricao: squad_cards_generator.py gravava uma segunda copia de cards_manifest.json no diretorio de onde o script foi invocado, alem da copia correta dentro do alvo. Quando o agente squad-cards roda `python scripts/squad_cards_generator.py --run-file squad_run.json` a partir da raiz da Fabrica, essa segunda copia ficava solta ali, e o orquestrador passava a encontrar dois manifestos, um deles lixo, gerando mensagens de confusao desnecessarias pro humano sobre qual arquivo era o de verdade.
+- Status: Resolvido
+
+### Causa raiz
+
+O design original de SPEC-012 previa cards_manifest.json como saida na raiz da Fabrica, configuravel via `--manifest-out`. BUG-005 corrigiu o contrato real, o manifesto mesclado com os 9 cards passou a ser gravado tambem dentro do proprio alvo, em `.squad/management/tools/cards_manifest.json`, unica fonte que board_sync.py de fato consome. Mas `main()` nunca removeu a escrita antiga de `--manifest-out`, entao o script seguia gravando duas copias, a correta dentro do alvo e uma copia legada solta no diretorio de invocacao, sem que nada nem ninguem mais lesse essa segunda copia.
+
+### Correcao
+
+`main()`, em scripts/squad_cards_generator.py, nao grava mais em `--manifest-out`, a flag foi removida do parser, e a unica escrita do manifesto passou a ser a que `run_cards_generator` ja fazia dentro do alvo. O docstring do modulo e a doutrina de SPEC-012 foram corrigidos pra descrever esse contrato unico. `agent/squad-cards.agent.md` e o passo 9 de `agent/squad-montador.agent.md` pararam de instruir os agentes a procurar o manifesto na raiz da Fabrica, apontando direto pro caminho dentro do alvo. `tests/test_squad_cards_generator.py` ganhou uma asserção de regressao checando que nenhum `cards_manifest.json` aparece no diretorio de onde o script foi invocado.
+
+Arquivos alterados: scripts/squad_cards_generator.py, tests/test_squad_cards_generator.py, agent/squad-cards.agent.md, agent/squad-montador.agent.md, specifications/SPEC-012-decomposicao-pipeline.md, docs/BUG_TRACKER.md.
+
 ## BUG-009
 
 - Data: 2026-08-25

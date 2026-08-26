@@ -72,15 +72,22 @@ def test_cards_generator_golden_via_target():
     with tempfile.TemporaryDirectory() as temp_dir:
         target_dir = _build_squad(Path(temp_dir))
 
+        cwd_antes = Path.cwd()
         cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
-        manifest_path = Path(temp_dir) / "cards_manifest.json"
-        cmd = [sys.executable, str(cards_script), "--target", str(target_dir), "--manifest-out", str(manifest_path)]
+        cmd = [sys.executable, str(cards_script), "--target", str(target_dir)]
         res = subprocess.run(cmd, capture_output=True, text=True)
         assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
         assert "[PIPELINE OK]" in res.stdout
 
-        assert manifest_path.exists()
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        # BUG-008, o gerador nunca pode gravar uma segunda copia solta do
+        # manifesto no diretorio de onde o script foi invocado.
+        assert not (cwd_antes / "cards_manifest.json").exists(), (
+            "gerador vazou copia do manifesto no diretorio de invocacao"
+        )
+
+        manifesto_no_alvo = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
+        assert manifesto_no_alvo.exists()
+        manifest = json.loads(manifesto_no_alvo.read_text(encoding="utf-8"))
         assert len(manifest) > 0
         for card in manifest:
             assert set(card.keys()) >= {"titulo", "descricao", "persona", "prioridade", "dominio"}
@@ -89,14 +96,11 @@ def test_cards_generator_golden_via_target():
         # cards_reviewer.json e cards_qa.json continuam sendo gravados dentro
         # do alvo, mesmo artefato que squad_pipeline.py sempre produziu.
         # BUG-005, cards_manifest.json, o unico com os 9 cards mesclados,
-        # agora tambem e gravado dentro do alvo, ao lado dos dois parciais,
-        # e e dele que o board_sync.py chamado a parte depois da aprovacao
+        # tambem e gravado dentro do alvo, ao lado dos dois parciais, e e
+        # dele que o board_sync.py chamado a parte depois da aprovacao
         # humana depende de verdade.
         assert (target_dir / ".squad" / "management" / "tools" / "cards_reviewer.json").exists()
         assert (target_dir / ".squad" / "management" / "tools" / "cards_qa.json").exists()
-        manifesto_no_alvo = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
-        assert manifesto_no_alvo.exists()
-        assert json.loads(manifesto_no_alvo.read_text(encoding="utf-8")) == manifest
 
 
 def test_cards_generator_via_run_file():
@@ -111,11 +115,11 @@ def test_cards_generator_via_run_file():
         }), encoding="utf-8")
 
         cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
-        manifest_path = Path(temp_dir) / "cards_manifest.json"
-        cmd = [sys.executable, str(cards_script), "--run-file", str(run_file_path), "--manifest-out", str(manifest_path)]
+        cmd = [sys.executable, str(cards_script), "--run-file", str(run_file_path)]
         res = subprocess.run(cmd, capture_output=True, text=True)
         assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
-        assert manifest_path.exists()
+        manifesto_no_alvo = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
+        assert manifesto_no_alvo.exists()
 
 
 def test_cards_generator_inclui_deck_fundacional():
@@ -127,12 +131,12 @@ def test_cards_generator_inclui_deck_fundacional():
         target_dir = _build_squad(Path(temp_dir))
 
         cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
-        manifest_path = Path(temp_dir) / "cards_manifest.json"
-        cmd = [sys.executable, str(cards_script), "--target", str(target_dir), "--manifest-out", str(manifest_path)]
+        cmd = [sys.executable, str(cards_script), "--target", str(target_dir)]
         res = subprocess.run(cmd, capture_output=True, text=True)
         assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
 
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifesto_no_alvo = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
+        manifest = json.loads(manifesto_no_alvo.read_text(encoding="utf-8"))
         encontrados = {(c["titulo"], c["persona"], c["dominio"]) for c in manifest}
         faltando = CARDS_FUNDACIONAIS_ESPERADOS - encontrados
         assert not faltando, f"deck fundacional incompleto, faltando: {faltando}"
@@ -158,12 +162,12 @@ def test_cards_generator_ordem_cronologica_sdlc():
         target_dir = _build_squad(Path(temp_dir))
 
         cards_script = _repo_root() / "scripts" / "squad_cards_generator.py"
-        manifest_path = Path(temp_dir) / "cards_manifest.json"
-        cmd = [sys.executable, str(cards_script), "--target", str(target_dir), "--manifest-out", str(manifest_path)]
+        cmd = [sys.executable, str(cards_script), "--target", str(target_dir)]
         res = subprocess.run(cmd, capture_output=True, text=True)
         assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
 
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifesto_no_alvo = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
+        manifest = json.loads(manifesto_no_alvo.read_text(encoding="utf-8"))
         dominios_fundacionais = [d for _titulo, _persona, d in CARDS_FUNDACIONAIS_ESPERADOS]
         dominios_em_ordem = [c["dominio"] for c in manifest if c["dominio"] in dominios_fundacionais]
         assert dominios_em_ordem == ordem_fundacional_esperada

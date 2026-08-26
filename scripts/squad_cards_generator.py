@@ -3,11 +3,13 @@
 Cobre extract_reviewer -> extract_qa -> cards. Roda depois que
 squad_builder.py ja instanciou a squad no disco com sucesso, le os
 catalogos de guardrail ja materializados no alvo e produz
-cards_manifest.json na raiz da Fabrica, isto e, no diretorio de
-trabalho de onde o agente squad-cards foi invocado, nunca dentro do
-alvo. Nao instancia squad, nao faz sync de board, isso fica para
-squad_builder.py e para o board_sync.py chamado a parte pelo humano
-depois da aprovacao.
+cards_manifest.json exclusivamente dentro do proprio alvo, em
+.squad/management/tools/, ao lado de cards_reviewer.json e
+cards_qa.json. BUG-008, essa e a UNICA copia gravada, nunca mais uma
+segunda solta na raiz da Fabrica ou no diretorio de onde o agente
+squad-cards foi invocado. Nao instancia squad, nao faz sync de board,
+isso fica para squad_builder.py e para o board_sync.py chamado a parte
+pelo humano depois da aprovacao.
 
 Uso:
     python scripts/squad_cards_generator.py --run-file squad_run.json
@@ -132,7 +134,6 @@ def main():
     parser = argparse.ArgumentParser(description="Extrator de guardrails e gerador de cards, SPEC-012.")
     parser.add_argument("--target", help="Caminho do diretorio da squad ja instanciada")
     parser.add_argument("--run-file", help="Caminho do squad_run.json. Substitui --target.")
-    parser.add_argument("--manifest-out", default="cards_manifest.json", help="Caminho de saida do cards_manifest.json, raiz da Fabrica por padrao")
     args = parser.parse_args()
 
     if args.run_file:
@@ -156,9 +157,7 @@ def main():
 
     all_cards = run_cards_generator(report_data, target_dir, repo_root)
 
-    manifest_path = Path(args.manifest_out)
-    manifest_path.write_text(json.dumps(all_cards, indent=2), encoding="utf-8")
-
+    manifest_path = target_dir / ".squad" / "management" / "tools" / "cards_manifest.json"
     print(f"\n[PIPELINE OK] {len(all_cards)} cards gravados em {manifest_path}")
     sys.exit(0)
 
