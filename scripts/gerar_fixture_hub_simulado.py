@@ -20,6 +20,9 @@ script, ver SPEC-041, Decisao fechada 2.
 
 from __future__ import annotations
 
+import os
+import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -75,6 +78,34 @@ def _rodar(cmd: list[str], cwd: Path) -> None:
     if resultado.returncode != 0:
         print(f"[FALHA] comando retornou {resultado.returncode}, abortando geracao", file=sys.stderr)
         sys.exit(resultado.returncode)
+
+
+def _remover_apenas_leitura(func, caminho, _exc_info):
+    """onerror do shutil.rmtree. Objeto de git no Windows nasce so
+    leitura, rmtree sozinho estoura PermissionError e para no meio,
+    deixando .git/objects pra tras em silencio se ignore_errors=True
+    mascarar o erro. Destrava o atributo e tenta de novo."""
+    os.chmod(caminho, stat.S_IWRITE)
+    func(caminho)
+
+
+def limpar_estado_anterior() -> None:
+    """Idempotencia. Uma execucao anterior que morreu no meio do caminho
+    pode deixar os tres spokes fisicos no disco, cada um com `.git`
+    proprio, mesmo depois que squad_instantiator.py resetou
+    DOMINIOS.yaml, .gitignore e LEDGER.jsonl para o zero-spoke do
+    template puro. Sobra assim faz montar_esqueleto_do_hub() falhar na
+    checagem spokes-orfaos do proprio squad_builder.py, porque o disco
+    tem spoke que o DOMINIOS.yaml recem-copiado nao conhece. Mesmo
+    espirito do fix ja aplicado em gerar_fixture_unico_migrado.py, ver
+    memoria geradores-fixture-sao-destrutivos-em-cima-de-checkout-existente.
+    Limpa tudo que este gerador proprio recria do zero antes de
+    comecar, pra rodar de novo sempre bater limpo em cima de qualquer
+    resto."""
+    for nome, _github_repo_slug, _tipo_projeto in SPOKES:
+        spoke_dir = ALVO / nome
+        if spoke_dir.exists():
+            shutil.rmtree(spoke_dir, onerror=_remover_apenas_leitura)
 
 
 def montar_esqueleto_do_hub() -> None:
@@ -139,6 +170,7 @@ def verificar_fixture() -> None:
 
 
 def main() -> None:
+    limpar_estado_anterior()
     montar_esqueleto_do_hub()
     for nome, github_repo_slug, tipo_projeto in SPOKES:
         criar_spoke_no_disco(nome)
