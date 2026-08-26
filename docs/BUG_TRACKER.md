@@ -200,3 +200,21 @@ SKILL.md do vic-biz nunca proibia explicitamente a leitura preventiva de codigo 
 template/.claude/skills/vic-biz/SKILL.md ganhou a regra 6 em Regras da persona, execucao as cegas dos parsers e schemas. A regra proibe abrir `.py` de parser ou `.json` de schema de forma preventiva pra entender o sistema, exige preencher so o arquivo temporario baseado no template Markdown e rodar o comando de bash pedido, confiando na validacao deterministica do proprio parser Python, e so libera inspecionar o codigo do parser quando o proprio comando de bash devolver um erro explicito de validacao que precise de investigacao.
 
 Arquivos alterados: template/.claude/skills/vic-biz/SKILL.md, docs/BUG_TRACKER.md.
+
+## BUG-021
+
+- Data: 2026-08-25
+- Roteiro de Origem: Roteiro 1, Caminho Feliz do Hub, tentativa de acionar squad-reviewer-setup logo apos o fechamento da montagem que o passo 12 de agent/squad-montador.agent.md abriu no BUG-011
+- Severidade: Alta (Bloqueio de Esteira)
+- Descricao: squad-reviewer-setup falhou ao ser chamado porque reviewer_context.json nao existia na raiz da Fabrica, e nada no protocolo de squad-montador avisava o humano que esse arquivo precisa ser escrito a mao antes da chamada.
+- Status: Resolvido
+
+### Causa raiz
+
+O relato original supunha que a extracao automatica de guardrails, guardrails_extractor.py chamado por run_cards_generator em scripts/squad_cards_generator.py como extract_reviewer e extract_qa, devesse passar a gerar reviewer_context.json depois do sync de cards. Falso em dois pontos. Primeiro, esse estagio ja roda hoje, e ja roda antes do sync de cards, dentro do passo 5 de scripts/squad_pipeline.py, run_cards_generator na linha 79, sync_cards so depois na linha 126. Segundo, e mais importante, guardrails_extractor.py nunca gera reviewer_context.json em nenhuma hipotese, ele le template/.squad/code_review/CATALOGO_GUARDRAILS.yaml ou o catalogo equivalente de qa, e escreve cards_reviewer.json ou cards_qa.json, uma lista de cards de backlog com titulo em prosa como "Configurar Checkstyle" ou "Criar suite ArchUnit", destinada ao board via cards_manifest.json. reviewer_context.json e qa_context.json sao um contrato inteiramente diferente, SPEC-014 e SPEC-019, squad_root, tipo_projeto, guardrails_selecionados com os ids exatos que RENDERERS de scripts/squad_reviewer_setup.py aceita, spotbugs, checkstyle, archunit-java e os demais. SPEC-014 documenta essa escolha como deliberadamente manual, quem decide qual variante entra na lista e o humano ou o squad-triagem, justamente porque um titulo de catalogo como "Criar suite ArchUnit" nao desambigua sozinho entre archunit-geral, archunit-java e archunit-springboot. agent/squad-reviewer-setup.agent.md e agent/squad-qa-setup.agent.md ja documentam esse passo manual no proprio passo 1 do Protocolo Normal, herdado de SPEC-016, mas agent/squad-montador.agent.md nunca repassava esse aviso na hora de fechar a montagem, entao o humano so descobria a exigencia depois que o agente especialista ja tinha falhado.
+
+### Correcao
+
+agent/squad-montador.agent.md ganhou o passo 12 do Protocolo de Montagem, avisando que reviewer_context.json e qa_context.json nunca sao gerados automaticamente, nem pela montagem nem pelo sync de cards, e apontando o passo 1 do Protocolo Normal de agent/squad-reviewer-setup.agent.md ou agent/squad-qa-setup.agent.md conforme o caso, junto da frase de invocacao pronta em prompts/setup-reviewer.md, para o humano montar o arquivo certo antes de chamar o agente especialista. Nenhuma mudanca em SPEC-014 nem SPEC-016, as duas continuam vigentes exatamente como desenhadas, escolha de guardrails_selecionados continua exclusivamente do humano ou do squad-triagem.
+
+Arquivos alterados: agent/squad-montador.agent.md, docs/BUG_TRACKER.md.
