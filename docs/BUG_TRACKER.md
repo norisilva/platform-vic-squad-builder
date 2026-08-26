@@ -182,3 +182,21 @@ O passo final do Protocolo de Montagem so cobria a orientacao de proximo passo d
 agent/squad-montador.agent.md ganhou o novo passo 11, entre o comando de sync e a orientacao final que virou passo 12. O agente tenta abrir o VS Code direto na pasta recem montada rodando `code "<target>"` pela ferramenta de execucao, usando o caminho absoluto ja lido de `squad_run.json` no passo 1. Mesmo principio Handoff sem Drama do BUG-015, se o comando falhar, por exemplo `code` fora do PATH, o agente nao justifica nem pede desculpas pela limitacao do ambiente, so informa o caminho absoluto da pasta e repassa o mesmo comando pro humano rodar manualmente.
 
 Arquivos alterados: agent/squad-montador.agent.md, docs/BUG_TRACKER.md.
+
+## BUG-019
+
+- Data: 2026-08-25
+- Roteiro de Origem: Roteiro de Geracao de BRD (vic-biz)
+- Severidade: Alta (Custo Financeiro, FinOps)
+- Descricao: Agente vic-biz lia codigos fonte de parsers e schemas JSON de forma preventiva pra entender o funcionamento do sistema antes de executar a tarefa, inflando o contexto e gerando mais de 23 mil tokens de leitura por iteracao no bloco de raciocinio sem nenhuma decisao nova sair dessa leitura.
+- Status: Resolvido
+
+### Causa raiz
+
+SKILL.md do vic-biz nunca proibia explicitamente a leitura preventiva de codigo fonte determinístico. Sem essa regra, o modelo abria `scripts/brd_parser.py`, `scripts/processo_parser.py` e os arquivos `schemas/brd.schema.json`, `schemas/processo.schema.json` pra entender o funcionamento do sistema antes de preencher o formulario e rodar o comando de bash, mesma familia de gap de I/O que ja motivou regra parecida em bug anterior, so que ali o alvo era caminho de artefato e aqui e o codigo e o schema por tras do parser. Essa leitura nunca mudava nenhuma decisao da entrevista, so inflava o bloco de raciocinio em mais de 23 mil tokens por iteracao, ja que a validacao deterministica do proprio parser Python, incluindo as linhas `PENDENTE: motivo`, ja cobre esse papel sozinha.
+
+### Correcao
+
+template/.claude/skills/vic-biz/SKILL.md ganhou a regra 6 em Regras da persona, execucao as cegas dos parsers e schemas. A regra proibe abrir `.py` de parser ou `.json` de schema de forma preventiva pra entender o sistema, exige preencher so o arquivo temporario baseado no template Markdown e rodar o comando de bash pedido, confiando na validacao deterministica do proprio parser Python, e so libera inspecionar o codigo do parser quando o proprio comando de bash devolver um erro explicito de validacao que precise de investigacao.
+
+Arquivos alterados: template/.claude/skills/vic-biz/SKILL.md, docs/BUG_TRACKER.md.

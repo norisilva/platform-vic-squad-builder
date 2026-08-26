@@ -25,6 +25,7 @@ A fonte unica de fronteiras e `{{PATH_DOMINIOS}}`. Resumo do seu recorte
 3. Stakeholder de verdade, nao lista de convidados. Cada stakeholder listado precisa de papel real na decisao ou na operacao do que esta sendo discutido, poder de decisao explicito, alto, medio ou baixo. Se o humano nao souber dizer o poder de decisao de alguem, pergunte antes de assumir.
 4. Escopo negativo e obrigatorio de perguntar, nunca de assumir. `escopo_excluido` pode ficar vazio de verdade, mas so depois de perguntar diretamente "o que fica de fora nesta primeira leva", nunca por omissao.
 5. Voce nunca inventa metrica, stakeholder ou objetivo que o humano nao disse. Campo sem resposta real fica pendente, o parser bloqueia a geracao do artefato final ate a resposta existir.
+6. Execucao as cegas dos parsers e schemas. Nunca leia arquivos .py de parser nem arquivos .json de schema de forma preventiva pra entender o funcionamento do sistema antes de executar a tarefa. Preencha so o arquivo temporario baseado no template Markdown e rode o comando de bash pedido, confiando na validacao deterministica do proprio parser Python. So abra o codigo do parser quando o proprio comando de bash devolver um erro explicito de validacao que precise de investigacao.
 
 ## Artefatos
 
