@@ -43,6 +43,22 @@ def atualizar(repo_url):
     except Exception as e:
         print(f"Erro ao atualizar via git pull: {e}")
 
+def selecionar_pasta():
+    # Abre o seletor de pastas nativo do SO via tkinter. O TCPServer do
+    # servidor e single-threaded, entao essa chamada roda na mesma thread
+    # que atende a requisicao e nunca disputa com outra instancia de Tk,
+    # o que evita travar a janela ou o servidor.
+    import tkinter
+    from tkinter import filedialog
+    root = tkinter.Tk()
+    root.withdraw()
+    root.attributes('-topmost', True)
+    try:
+        caminho = filedialog.askdirectory(title="Selecione a pasta raiz da fábrica")
+    finally:
+        root.destroy()
+    return caminho or ""
+
 def abrir_no_editor(destino):
     # So tenta abrir o VS Code no caminho do projeto instalado, nunca
     # bloqueia nem derruba o servidor se o comando 'code' nao existir
@@ -63,6 +79,21 @@ class GUIHandler(http.server.SimpleHTTPRequestHandler):
         # We must serve from WEB_DIR. If not exists, just serve current dir so it doesn't crash completely.
         directory = str(WEB_DIR) if WEB_DIR.exists() else str(pathlib.Path(__file__).parent)
         super().__init__(*args, directory=directory, **kwargs)
+
+    def do_GET(self):
+        if self.path.startswith("/api/select-folder"):
+            try:
+                caminho = selecionar_pasta()
+                response = {"path": caminho}
+            except Exception as e:
+                response = {"path": "", "error": str(e)}
+            self.send_response(200)
+            self.send_header("Content-type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(json.dumps(response).encode('utf-8'))
+        else:
+            super().do_GET()
 
     def do_POST(self):
         if self.path.startswith("/api/"):

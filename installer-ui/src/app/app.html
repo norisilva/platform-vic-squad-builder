@@ -46,17 +46,16 @@
         </span>
         <h2>O Desafio</h2>
         <p class="pitch">
-          Mil anos atrás, sem satélite, sem mapa fixo, o navegador nórdico cruzava o Atlântico Norte
-          guiado por estrela, corrente e instinto calibrado por travessia real. Hoje o oceano mudou
-          de forma, dado distribuído no lugar de água aberta, arquitetura que muda sob os pés, prazo
-          que não espera bonança. O Vic Squad Builder não promete piloto automático nem sorte.
-          Promete instrumento de precisão, rota clara antes da partida, e uma tripulação
-          especializada pronta antes da tempestade chegar.
+          <span class="reveal-block">Mil anos atrás, sem satélite, sem mapa fixo, o navegador nórdico cruzava o Atlântico Norte guiado por estrela, corrente e instinto calibrado por travessia real.</span>
+          <span class="reveal-block">Hoje o oceano mudou de forma, dado distribuído no lugar de água aberta, arquitetura que muda sob os pés, prazo que não espera bonança.</span>
+          <span class="reveal-block">O Vic Squad Builder não promete piloto automático nem sorte.</span>
+          <span class="reveal-block">Promete instrumento de precisão, rota clara antes da partida, e uma tripulação especializada pronta antes da tempestade chegar.</span>
         </p>
       </div>
+      <audio #introSfxAudio [src]="introSfxSrc" preload="auto" style="display:none" aria-hidden="true"></audio>
       <div class="step-actions">
         <span></span>
-        <button class="btn primary" (click)="nextStep()">
+        <button class="btn primary" (click)="advanceFromIntro(introSfxAudio)">
           Avançar
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg>
         </button>
@@ -77,7 +76,7 @@
           </svg>
           <h2>Calado do Navio</h2>
         </div>
-        <p class="step-lede">Antes de zarpar, decida onde o motor da pipeline vai morar.</p>
+        <p class="step-lede">Antes de zarpar, decida onde o motor da pipeline vai morar, a raiz da fábrica que vai orquestrar os microsserviços da squad.</p>
         <div class="radio-group">
           <label>
             <input type="radio" name="targetType" value="project" [ngModel]="targetType()" (ngModelChange)="targetType.set($event)">
@@ -101,8 +100,38 @@
         </p>
 
         <div *ngIf="targetType() === 'project'" class="input-group">
-          <label>Caminho do Projeto:</label>
-          <input type="text" [ngModel]="targetProject()" (ngModelChange)="targetProject.set($event)" placeholder="ex: C:/projetos/meu-app">
+          <label>Caminho da Fábrica:</label>
+          <div class="path-input-row">
+            <input type="text" [ngModel]="targetProject()" (ngModelChange)="targetProject.set($event)" placeholder="ex: C:/projetos/fabrica-vendas/">
+            <button type="button" class="btn-icon" (click)="selectFolder()" [disabled]="isSelectingFolder()" aria-label="Selecionar pasta">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7.5a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="factory-tree" aria-hidden="true">
+            <div class="tree-row root">
+              <svg class="tree-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7.5a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z"/>
+              </svg>
+              <span class="tree-label">fabrica-vendas/ <em>(instale aqui)</em></span>
+            </div>
+            <div class="tree-row branch">
+              <span class="tree-glyph">├─</span>
+              <svg class="tree-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7.5a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z"/>
+              </svg>
+              <span class="tree-label">microservice-pagamentos/</span>
+            </div>
+            <div class="tree-row branch last">
+              <span class="tree-glyph">└─</span>
+              <svg class="tree-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7.5a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z"/>
+              </svg>
+              <span class="tree-label">microservice-carrinho/</span>
+            </div>
+          </div>
         </div>
       </div>
       <div class="step-actions">
@@ -192,8 +221,16 @@
     <section class="step-panel" *ngIf="currentStep() === 4">
 
       <div *ngIf="!showOnboarding()">
+        <p class="warning" *ngIf="missingProjectPath()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.5 L21.5 20 H2.5 Z"/>
+            <line x1="12" y1="9.5" x2="12" y2="14"/>
+            <circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>Falta escolher a pasta da fábrica na etapa Calado do Navio, sem ela a instalação não segue.</span>
+        </p>
         <div class="actions">
-          <button class="btn primary" (click)="install()" [disabled]="isLoading()">
+          <button class="btn primary" (click)="install()" [disabled]="isLoading() || missingProjectPath()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="5" r="2"/>
               <line x1="12" y1="7" x2="12" y2="21"/>
@@ -202,7 +239,7 @@
             </svg>
             Iniciar Instalação
           </button>
-          <button class="btn secondary" (click)="uninstall()" [disabled]="isLoading()">
+          <button class="btn secondary" (click)="uninstall()" [disabled]="isLoading() || missingProjectPath()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="4" y1="7" x2="20" y2="7"/>
               <path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/>
