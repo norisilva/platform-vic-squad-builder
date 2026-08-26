@@ -38,6 +38,8 @@ squad-entrevistador conduz até seis perguntas curtas, origem do código, origem
 
 Guardrails de revisão de código e de QA são um passo a parte, deliberadamente, squad-reviewer-setup e squad-qa-setup, chamados quando o time decidir que quer aquele guardrail específico ativo. Não são parte destes passos.
 
+Os cards aprovados aqui são sempre o deck fundacional, infraestrutura e governança, nunca o backlog de negócio de verdade. Squad-montador avisa isso ao final e indica o próximo passo, chamar a persona `vic-biz` levando um rascunho dos requisitos de negócio em vez de começar a entrevista do zero. Modelo base agnóstico pra esse rascunho em `.squad-consultor/prompts/descoberta-negocio.md`.
+
 ## VicPilot (em preparação)
 
 Extensão de VS Code que traz o Vic Squad Builder pra dentro do próprio editor, ainda em construção, ver [SPEC-042](https://github.com/norisilva/squad-consultor/blob/main/specifications/SPEC-042-extensao-vscode-companheira.md). É onde o "Copilot" de *Versed Intelligence Copilot*, o significado técnico por trás da sigla VIC, ganha forma real no dia a dia, painel de instrumentos acoplado ao editor, em vez de ficar só na conversa de chat.
