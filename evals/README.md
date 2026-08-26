@@ -34,6 +34,11 @@ Preservar falhas para debug:
 python evals/run_matrix.py --models claude-haiku-4-5-20251001 --scenarios all --runs 1 --keep-failures
 ```
 
+`evals/tests/test_eval_handoff_dirty_state.py` cobre um agente fora da entrevista (squad-montador) num pytest a parte, tambem vivo e consumindo API. Ele fica de fora da bateria padrao do pytest por padrao, so roda com `EVALS_LIVE=1` no ambiente:
+```bash
+EVALS_LIVE=1 python -m pytest evals/tests/test_eval_handoff_dirty_state.py -v
+```
+
 ## Cenarios de Teste
 
 A bateria de testes E2E contempla diversos cenarios interativos, desde usuarios solicitando instanciacao com defaults simples ate perfis complexos (`expert_github_issues` e `pm_detalhista_jira`), que testam o guarda-corpo do agente e sua capacidade de alocar os arquivos no destino correto. 
