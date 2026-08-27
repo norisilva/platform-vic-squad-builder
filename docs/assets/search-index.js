@@ -166,10 +166,10 @@ window.SEARCH_INDEX = [
     "pageTitle": "Comece Aqui — Vic Squad Builder",
     "id": "comecar-a-entrevista",
     "heading": "Começar a entrevista",
-    "text": "Toda travessia começa com a tripulação alinhando o destino antes de içar a vela. Abra o Claude Code ou o GitHub Copilot dentro do projeto alvo, o mesmo caminho de projeto que você usou no passo 1, seja no --destino do terminal ou no campo...",
+    "text": "Toda travessia começa com a tripulação alinhando o destino antes de içar a vela. Abra o projeto alvo no seu cliente, o mesmo caminho de projeto que você usou no passo 1, seja no --destino do terminal ou no campo de caminho da GUI. No...",
     "pageTitleNorm": "comece aqui — vic squad builder",
     "headingNorm": "comecar a entrevista",
-    "textNorm": "toda travessia comeca com a tripulacao alinhando o destino antes de icar a vela. abra o claude code ou o github copilot dentro do projeto alvo, o mesmo caminho de projeto que voce usou no passo 1, seja no --destino do terminal ou no campo..."
+    "textNorm": "toda travessia comeca com a tripulacao alinhando o destino antes de icar a vela. abra o projeto alvo no seu cliente, o mesmo caminho de projeto que voce usou no passo 1, seja no --destino do terminal ou no campo de caminho da gui. no..."
   },
   {
     "page": "comece-aqui.html",
@@ -516,10 +516,10 @@ window.SEARCH_INDEX = [
     "pageTitle": "Guia do Usuário — Vic Squad Builder",
     "id": "como-funciona-no-dia-a-dia-por-papel",
     "heading": "Como funciona no dia a dia, por papel",
-    "text": "Depois de montada, a squad roda como cinco personas dentro da mesma sessão de chat. Cada uma só age no próprio domínio.",
+    "text": "Depois de montada, a squad roda como sete personas dentro da mesma sessão de chat. Cada uma só age no próprio domínio.",
     "pageTitleNorm": "guia do usuario — vic squad builder",
     "headingNorm": "como funciona no dia a dia, por papel",
-    "textNorm": "depois de montada, a squad roda como cinco personas dentro da mesma sessao de chat. cada uma so age no proprio dominio."
+    "textNorm": "depois de montada, a squad roda como sete personas dentro da mesma sessao de chat. cada uma so age no proprio dominio."
   },
   {
     "page": "guia-do-usuario.html",
@@ -570,6 +570,26 @@ window.SEARCH_INDEX = [
     "pageTitleNorm": "guia do usuario — vic squad builder",
     "headingNorm": "sdet e engenheiro do caos",
     "textNorm": "valida comportamento observavel contra o contrato, caixa preta, nunca le a implementacao. delega ao agente isolado, registra o report em .squad/qa/report/ ."
+  },
+  {
+    "page": "guia-do-usuario.html",
+    "pageTitle": "Guia do Usuário — Vic Squad Builder",
+    "id": "analista-de-negocio",
+    "heading": "Analista de Negócio",
+    "text": "Conduz a descoberta de negócio antes da feature existir. Entrevista quem entende o problema, extrai stakeholder, objetivo mensurável e escopo, entrega o BRD que dá terreno sólido pra vic-pm começar.",
+    "pageTitleNorm": "guia do usuario — vic squad builder",
+    "headingNorm": "analista de negocio",
+    "textNorm": "conduz a descoberta de negocio antes da feature existir. entrevista quem entende o problema, extrai stakeholder, objetivo mensuravel e escopo, entrega o brd que da terreno solido pra vic-pm comecar."
+  },
+  {
+    "page": "guia-do-usuario.html",
+    "pageTitle": "Guia do Usuário — Vic Squad Builder",
+    "id": "arquiteta-de-solucoes",
+    "heading": "Arquiteta de Soluções",
+    "text": "Desenho macro de sistemas, arquitetura corporativa e C4 Model, Contexto, Container e Component, antes de qualquer linha de implementação existir. Não é Tech Lead, isso é vic-arch.",
+    "pageTitleNorm": "guia do usuario — vic squad builder",
+    "headingNorm": "arquiteta de solucoes",
+    "textNorm": "desenho macro de sistemas, arquitetura corporativa e c4 model, contexto, container e component, antes de qualquer linha de implementacao existir. nao e tech lead, isso e vic-arch."
   },
   {
     "page": "guia-do-usuario.html",

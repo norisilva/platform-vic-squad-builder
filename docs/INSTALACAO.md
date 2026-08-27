@@ -51,14 +51,15 @@ python instalar.py --global-install
 python instalar.py --destino "C:/caminho/para/seu/projeto"
 ```
 
-Use aspas no caminho se ele tiver espaço, comum em pasta de usuário do Windows. Mesmo com `--destino`, o script ainda pergunta no terminal se o formato é Claude, Copilot ou os dois, não há flag pra pular essa pergunta hoje, responda de acordo com a IDE que você usa.
+Use aspas no caminho se ele tiver espaço, comum em pasta de usuário do Windows. Mesmo com `--destino`, o script ainda pergunta no terminal o formato de instalação, não há flag pra pular essa pergunta hoje. O padrão é o **Formato Copilot** (opção 1, Enter vazio confirma). Formato Claude é a opção 2 e Ambos é a opção 3. Escolha pelo cliente que você realmente usa, cada cliente lê apenas o próprio formato, e instalar num formato pra usar no outro cliente pode até parecer funcionar, mas perde funções como a delegação automática de subagentes.
 
 O script irá:
 1. Criar a estrutura correta de destino (`agents/` e `skills/`).
 2. Adaptar dinamicamente o arquivo do agente (ajustando `tools` e a opção `infer` de acordo com a sintaxe exigida pelo Claude e Copilot).
 3. Copiar as skills especializadas pra pasta ou pastas do formato escolhido na pergunta anterior, só pra ambas se você escolher a opção 3.
+4. Fechar com os primeiros passos do caminho recomendado, no Copilot isso inclui selecionar o agente **squad-triagem** no seletor do chat antes de qualquer conversa.
 
-A partir desse momento, ao abrir a IDE, tanto o GitHub Copilot quanto o Claude Code reconhecerão o subagente e o carregarão de forma estável e confiável.
+A partir desse momento, ao abrir a IDE no formato que você instalou, o cliente reconhecerá os agentes e os carregará de forma estável e confiável.
 
 ## Atualizar e desinstalar
 

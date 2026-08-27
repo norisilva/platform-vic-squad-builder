@@ -41,7 +41,7 @@
       <p class="step-frame">Antes de zarpar, o motor precisa de um porto onde atracar.</p>
       <p>Fique dentro do clone deste repositório, Vic Squad Builder, nunca dentro do projeto que vai virar a squad. Rode, com o caminho entre aspas se ele tiver espaço, comum em pasta de usuário do Windows,</p>
       <pre><code>python instalar.py --destino "caminho/para/o/seu/projeto"</code></pre>
-      <p>apontando pro caminho raiz do projeto alvo, absoluto ou relativo. Se o seu projeto já mora dentro deste repositório em <code>projects/</code>, o caminho pode ser só <code>projects/nome-do-seu-projeto</code>. O script ainda pergunta, no terminal, se você quer o formato Claude, Copilot ou os dois, não há flag pra pular essa pergunta hoje, responda de acordo com a IDE que você usa.</p>
+      <p>apontando pro caminho raiz do projeto alvo, absoluto ou relativo. Se o seu projeto já mora dentro deste repositório em <code>projects/</code>, o caminho pode ser só <code>projects/nome-do-seu-projeto</code>. O script ainda pergunta, no terminal, o formato de instalação, não há flag pra pular essa pergunta hoje. O padrão é o <strong>Formato Copilot</strong>, Enter vazio confirma, Formato Claude é a opção 2 e Ambos é a opção 3. Escolha pelo cliente que você realmente usa, instalar num formato pra usar no outro cliente pode até parecer funcionar, mas perde funções como a delegação automática de subagentes.</p>
       <div class="callout">
         <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor" stroke="none"/></svg>Sem terminal</span>
         <p>No Windows, dê duplo clique em <code>iniciar_gui.bat</code>, na raiz deste repositório, e use o botão instalar na tela que abre no navegador. A tela já abre no modo Projeto Específico por padrão, mas o campo do caminho vem vazio, preencha com o caminho do seu projeto antes de instalar, deixar em branco instala dentro deste próprio repositório em vez do seu projeto. Modo Global fica disponível na mesma tela, mas não instala o motor que o passo 2 precisa.</p>
@@ -52,7 +52,10 @@
     <div class="step-item">
       <h3 id="comecar-a-entrevista">Começar a entrevista</h3>
       <p class="step-frame">Toda travessia começa com a tripulação alinhando o destino antes de içar a vela.</p>
-      <p>Abra o Claude Code ou o GitHub Copilot dentro do projeto alvo, o mesmo caminho de projeto que você usou no passo 1, seja no <code>--destino</code> do terminal ou no campo de caminho da GUI. Na conversa, escreva algo como</p>
+      <p>Abra o projeto alvo no seu cliente, o mesmo caminho de projeto que você usou no passo 1, seja no <code>--destino</code> do terminal ou no campo de caminho da GUI.</p>
+      <p>No GitHub Copilot, selecione o agente <strong>squad-triagem</strong> no seletor de agente do chat antes de qualquer conversa. Este passo não é opcional, falar com o agente padrão do Copilot pode até parecer funcionar, mas o fluxo perde as proteções da esteira no caminho. Com o agente selecionado, escreva</p>
+      <pre><code>quero montar uma squad nova do zero</code></pre>
+      <p>No Claude Code não há seletor, cite o agente no próprio pedido</p>
       <pre><code>quero montar uma squad nova, use o agente squad-triagem</code></pre>
       <p>Pra pular direto pra entrevista sem passar pelo roteador, chame o agente squad-entrevistador e cole o formulário de <code>.squad-consultor/prompts/nova-squad.md</code> preenchido numa única mensagem. Se todos os campos vierem completos e válidos, a entrevista pula direto pro encerramento sem nenhuma pergunta a mais, só os campos que faltarem ou vierem inválidos são perguntados de volta.</p>
     </div>
@@ -95,15 +98,15 @@
       </span>
       <span class="step-no">1</span>
       <h4>Abrir o editor</h4>
-      <p>Claude Code ou GitHub Copilot, dentro do projeto que você acabou de instalar. Se a IDE já estava aberta antes de instalar, feche e abra de novo pra ela reconhecer o agente novo.</p>
+      <p>Abra o projeto que você acabou de instalar no seu cliente. Se a IDE já estava aberta antes de instalar, feche e abra de novo pra ela reconhecer os agentes novos.</p>
     </div>
     <div class="quickstart-step">
       <span class="icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9.5L5 20v-4h-0.5A1.5 1.5 0 0 1 3 14.5v0Z"/></svg>
       </span>
       <span class="step-no">2</span>
-      <h4>Abrir a conversa</h4>
-      <p>Nova conversa de chat, dentro do mesmo projeto. Nenhum passo de configuração extra além do que o passo 1 desta página já fez.</p>
+      <h4>Selecionar o agente</h4>
+      <p>No GitHub Copilot, selecione o agente <strong>squad-triagem</strong> no seletor de agente do chat antes de qualquer coisa. Falar com o agente padrão pode até parecer funcionar, mas o fluxo perde as proteções da esteira. No Claude Code não há seletor, o próprio teste de fogo ao lado já cita o agente.</p>
     </div>
     <div class="quickstart-step">
       <span class="icon" aria-hidden="true">
@@ -111,7 +114,7 @@
       </span>
       <span class="step-no">3</span>
       <h4>Teste de fogo</h4>
-      <p>Cole o prompt abaixo na conversa e responda a entrevista que o squad-triagem conduz a partir daí.</p>
+      <p>Cole o prompt abaixo na conversa e responda a entrevista que começa a partir daí, o squad-triagem roteia pro squad-entrevistador.</p>
     </div>
   </div>
 

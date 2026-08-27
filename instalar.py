@@ -204,6 +204,7 @@ def instalar(clientes, is_global=False):
                 print(f"copilot-instructions.md copiado para {target_base}")
 
     print("\nInstalação concluída com sucesso!")
+    imprimir_primeiros_passos(clientes, is_global=is_global)
 
 def desinstalar(clientes, is_global=False):
     base_dir = pathlib.Path(__file__).parent.resolve()
@@ -313,21 +314,71 @@ class Colors:
 if os.name == 'nt':
     os.system("")
 
+def imprimir_primeiros_passos(clientes, is_global=False):
+    # Golden path pos-instalacao, SPEC-060. Ensina um unico caminho de
+    # inicio, um passo por vez, em vez de despejar o manual inteiro.
+    base_dir = pathlib.Path(__file__).parent.resolve()
+    docs_index = base_dir / "docs" / "index.html"
+    demo_roteiro = base_dir / "demo" / "prompts_respostas_fabrica.demo"
+    nomes = [c for c, _ in clientes]
+
+    if is_global:
+        print(f"\n{Colors.BOLD}Primeiros passos{Colors.RESET}")
+        print("O modo global habilita os agentes e as skills de auditoria e diagnóstico.")
+        print("Para montar uma squad nova, rode este instalador de novo apontando --destino pro repositório do projeto.")
+        print(f"\nPara entender o quadro inteiro, estude a documentação: {docs_index}")
+        return
+
+    if 'copilot' in nomes:
+        print(f"\n{Colors.BOLD}Primeiros passos no GitHub Copilot, o caminho recomendado{Colors.RESET}")
+        print("1. Abra a pasta do projeto no VS Code e abra o Copilot Chat.")
+        print(f"2. No seletor de agente do chat, selecione {Colors.GREEN}squad-triagem{Colors.RESET}.")
+        print(f"   {Colors.YELLOW}Este passo não é opcional.{Colors.RESET} Falar com o agente padrão do Copilot pode até")
+        print("   parecer que funciona, mas o fluxo perde as proteções da esteira no caminho.")
+        print("3. Envie o seu objetivo. Exemplo pronto pra colar:")
+        print(f"   {Colors.CYAN}quero montar uma squad nova do zero, java, github issues{Colors.RESET}")
+        print("4. Cada etapa termina com uma frase de gatilho, por exemplo")
+        print('   "Proximo passo: acionar o squad-entrevistador para iniciar a entrevista.".')
+        print("   Selecione no seletor o agente que a frase indicar e continue dali.")
+        print("   Se o Copilot encadear sozinho pro próximo agente, deixe seguir.")
+        if demo_roteiro.exists():
+            print("5. Roteiro completo de exemplo, com todas as respostas da entrevista:")
+            print(f"   {demo_roteiro}")
+
+    if 'claude' in nomes:
+        print(f"\n{Colors.BOLD}Primeiros passos no Claude Code{Colors.RESET}")
+        print(f"1. Abra a pasta do projeto e rode {Colors.CYAN}claude{Colors.RESET} no terminal, ou use a extensão no VS Code.")
+        print(f"2. Peça: {Colors.CYAN}quero montar uma squad nova, use o agente squad-triagem{Colors.RESET}")
+        print("   Cite o squad-triagem no pedido, é ele que roteia a montagem. A partir")
+        print("   daí a sessão costuma encadear sozinha pro próximo agente.")
+        print("3. Quando uma frase de gatilho aparecer sem encadeamento automático,")
+        print("   acione você mesmo o agente indicado e continue dali.")
+        if demo_roteiro.exists():
+            print(f"4. Roteiro completo de exemplo: {demo_roteiro}")
+
+    if len(nomes) > 1:
+        print(f"\n{Colors.YELLOW}Você instalou os dois formatos juntos. O chat do VS Code pode ler ambos ao mesmo tempo e gerar conflito. Em caso de comportamento estranho, desinstale o formato que você não usa.{Colors.RESET}")
+
+    print(f"\nPara entender o quadro inteiro, estude a documentação: {docs_index}")
+
 def obter_clientes(base_dir, is_global, escolha=None):
+    # Golden path, SPEC-060. Copilot e a opcao 1 e o padrao, cada cliente
+    # le apenas o proprio formato e o menu nunca recomenda formato cruzado.
     if escolha is None:
-        print(f"\n{Colors.RED}{Colors.BOLD}ATENÇÃO:{Colors.RESET} As IDEs (como o VS Code) estão avançadas e podem ler configurações tanto do Claude quanto do Copilot.")
-        print(f"Se você instalar nos dois formatos, o chat do VS Code pode ler ambos simultaneamente e gerar conflitos.")
-        print(f"\n{Colors.YELLOW}{Colors.BOLD}Recomendações:{Colors.RESET}")
-        print(f"- {Colors.CYAN}Se você usa Claude E Copilot no VS Code, a opção 1 (Formato Claude) funcionará para ambos.{Colors.RESET}")
-        print(f"- {Colors.CYAN}Se você usa apenas o Claude no VS Code, instale SOMENTE no Formato Claude (Opção 1).{Colors.RESET}")
-        print(f"- {Colors.CYAN}Se você usa apenas o Copilot, instale SOMENTE no Formato Copilot (Opção 2).{Colors.RESET}")
-        print(f"- {Colors.RED}Instale ambos apenas se tiver certeza do que está fazendo (Opção 3).{Colors.RESET}\n")
+        print(f"\n{Colors.RED}{Colors.BOLD}ATENÇÃO:{Colors.RESET} Cada cliente de IA lê apenas o seu próprio formato de instalação.")
+        print("Instalar num formato e usar no outro cliente pode até parecer funcionar,")
+        print("mas funções importantes se perdem no caminho, como a delegação automática")
+        print("de subagentes e o controle de quem pode invocar cada agente.")
+        print(f"\n{Colors.YELLOW}{Colors.BOLD}Escolha pelo cliente que você realmente usa:{Colors.RESET}")
+        print(f"- {Colors.CYAN}GitHub Copilot no VS Code, use o Formato Copilot (opção 1, padrão).{Colors.RESET}")
+        print(f"- {Colors.CYAN}Claude Code, use o Formato Claude (opção 2).{Colors.RESET}")
+        print(f"- {Colors.RED}Os dois clientes no mesmo repositório, Ambos (opção 3), ciente de que o chat pode ler os dois formatos ao mesmo tempo e gerar conflito.{Colors.RESET}\n")
 
         print(f"{Colors.BOLD}Para qual formato (IDE) você deseja instalar o Vic Squad Builder e suas skills?{Colors.RESET}")
-        print(f"{Colors.GREEN}1 - Formato Claude (Recomendado para quem usa Claude ou ambos){Colors.RESET}")
-        print(f"{Colors.GREEN}2 - Formato Copilot{Colors.RESET}")
+        print(f"{Colors.GREEN}1 - Formato Copilot (padrão){Colors.RESET}")
+        print(f"{Colors.GREEN}2 - Formato Claude{Colors.RESET}")
         print(f"{Colors.YELLOW}3 - Ambos{Colors.RESET}")
-        
+
         try:
             while True:
                 escolha = input("Escolha uma opção [1/2/3] (padrão: 1): ").strip()
@@ -339,19 +390,15 @@ def obter_clientes(base_dir, is_global, escolha=None):
         except (KeyboardInterrupt, EOFError):
             print("\nInstalação cancelada.")
             exit(1)
-            
+
     clientes = []
-    if is_global:
-        if escolha in ['1', '3']:
-            clientes.append(('claude', base_dir / ".claude"))
-        if escolha in ['2', '3']:
-            clientes.append(('copilot', base_dir / ".copilot"))
-    else:
-        if escolha in ['1', '3']:
-            clientes.append(('claude', base_dir / ".claude"))
-        if escolha in ['2', '3']:
-            clientes.append(('copilot', base_dir / ".github"))
-            
+    # Na opcao Ambos o Copilot instala primeiro, ordem coerente com o
+    # golden path.
+    if escolha in ['1', '3']:
+        clientes.append(('copilot', base_dir / (".copilot" if is_global else ".github")))
+    if escolha in ['2', '3']:
+        clientes.append(('claude', base_dir / ".claude"))
+
     return clientes
 
 if __name__ == "__main__":
