@@ -121,7 +121,7 @@
   <div class="section-head">
     <span class="eyebrow">02 — Operação</span>
     <h2 id="como-funciona-no-dia-a-dia-por-papel">Como funciona no dia a dia, por papel</h2>
-    <p>Depois de montada, a squad roda como cinco personas dentro da mesma sessão de chat. Cada uma só age no próprio domínio.</p>
+    <p>Depois de montada, a squad roda como sete personas dentro da mesma sessão de chat. Cada uma só age no próprio domínio.</p>
   </div>
 
   <input type="radio" name="role" id="r1" checked>
@@ -129,6 +129,8 @@
   <input type="radio" name="role" id="r3">
   <input type="radio" name="role" id="r4">
   <input type="radio" name="role" id="r5">
+  <input type="radio" name="role" id="r6">
+  <input type="radio" name="role" id="r7">
 
   <div class="roles-tabs">
     <label for="r1">vic-pm</label>
@@ -136,6 +138,8 @@
     <label for="r3">vic-dev</label>
     <label for="r4">vic-reviewer</label>
     <label for="r5">vic-qa</label>
+    <label for="r6">vic-biz</label>
+    <label for="r7">vic-solution-arch</label>
   </div>
 
   <div class="role-panels">
@@ -187,6 +191,26 @@
         <dt>Invocação</dt><dd><code>/vic-qa</code> ou menção direta.</dd>
         <dt>Guardrails reais</dt><dd>Teste de carga k6, instalado por <code>squad-qa-setup</code>. Mais ferramentas a caminho.</dd>
         <dt>Nunca faz</dt><dd>Ler código fonte da aplicação, mesmo pra debug.</dd>
+      </dl>
+    </div>
+    <div class="role-panel" id="p6">
+      <span class="tag">/vic-biz</span>
+      <h3 id="analista-de-negocio">Analista de Negócio</h3>
+      <p>Conduz a descoberta de negócio antes da feature existir. Entrevista quem entende o problema, extrai stakeholder, objetivo mensurável e escopo, entrega o BRD que dá terreno sólido pra vic-pm começar.</p>
+      <dl>
+        <dt>Invocação</dt><dd><code>/vic-biz</code> ou menção direta.</dd>
+        <dt>Domínio</dt><dd><code>.squad/planning/discovery/</code>, artefatos de descoberta de negócio e BRD.</dd>
+        <dt>Nunca faz</dt><dd>Escrever User Story, decompor backlog ou desenhar arquitetura.</dd>
+      </dl>
+    </div>
+    <div class="role-panel" id="p7">
+      <span class="tag">/vic-solution-arch</span>
+      <h3 id="arquiteta-de-solucoes">Arquiteta de Soluções</h3>
+      <p>Desenho macro de sistemas, arquitetura corporativa e C4 Model, Contexto, Container e Component, antes de qualquer linha de implementação existir. Não é Tech Lead, isso é vic-arch.</p>
+      <dl>
+        <dt>Invocação</dt><dd><code>/vic-solution-arch</code> ou menção direta.</dd>
+        <dt>Domínio</dt><dd><code>.squad/planning/discovery/</code>, desenho macro e integrações externas.</dd>
+        <dt>Nunca faz</dt><dd>Escrever código de produção ou fiscalizar catraca de fase.</dd>
       </dl>
     </div>
   </div>

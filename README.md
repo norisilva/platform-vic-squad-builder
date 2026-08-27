@@ -1,14 +1,50 @@
 # Vic Squad Builder
 
-O `Vic Squad Builder` é um ecossistema de agentes de IA dividido em dois ecossistemas menores. O ecossistema Fábrica entrevista o time e monta squads agênticas especializadas, agentes determinísticos com responsabilidade única cada. O ecossistema Produto é a squad já montada em operação, agentes e skills dedicados às personas de produto, arquitetura, desenvolvimento, revisão de código e QA, cumprindo o dia a dia de trabalho dentro do repositório alvo. As duas camadas seguem o mesmo modelo ágil com humano no loop, aprovação de cards, decisão de board e resolução de conflito de advisor sempre ficam com o time, nunca automatizadas. Boas práticas de engenharia entram por guardrail determinístico, não por sugestão em prosa, TDD na persona de desenvolvimento, revisão de código mecânica com Checkstyle, PMD, SpotBugs e ArchUnit, teste de carga automatizado com k6. Compatível nativamente com **Claude Code** e **GitHub Copilot**.
+**Uma fábrica que constrói squads agênticas, não um chat que dá conselho.**
 
-Este repositório é a **única fonte de verdade** da doutrina de squads agênticas. Todo o conhecimento, regras, invariantes e desvios moram exclusivamente aqui (em `skills/`, `agent/`, `scripts/` e `template/`). Não há outro local de definição. O script de instalação adapta esses artefatos dinamicamente para o formato específico de cada cliente suportado.
+> Mil anos atrás, sem satélite, sem mapa fixo, o navegador nórdico cruzava o Atlântico Norte guiado por estrela, corrente e instinto calibrado por travessia real. Hoje o oceano mudou de forma, dado distribuído no lugar de água aberta, arquitetura que muda sob os pés, prazo que não espera bonança. O Vic Squad Builder não promete piloto automático nem sorte. Promete instrumento de precisão, rota clara antes da partida, e uma tripulação especializada pronta antes da tempestade chegar.
 
-**Vai usar o Vic Squad Builder no dia a dia, sem entrar no código?** Comece pelo [Guia do Usuário](docs/guia-do-usuario.html), o que o ecossistema entrega, sequência de uso por papel, cerimônias de planejamento e dúvidas frequentes, Jira, ambiente corporativo restrito, time em várias máquinas. Documentação técnica, arquitetura, fronteiras de agente, catracas de fase, fica indexada em [docs/](docs/README.md).
+- **Zero ativação por palavra chave.** Toda persona só age por invocação explícita do humano.
+- **Handoff só pelo ledger.** Nunca conversa solta, nunca arquivo de fila improvisado.
+- **Catraca de fase com DoR/DoD.** Nada avança sem critério de saída batido de verdade.
+- **Guardrail determinístico.** Checkstyle, PMD, SpotBugs, ArchUnit e k6, não sugestão em prosa.
 
-## Arquitetura
+Compatível nativamente com **Claude Code** e **GitHub Copilot**.
 
-O sistema segue o princípio **LLM nas bordas, código determinístico no meio**, nas duas camadas que compõem o ecossistema. Diagrama completo da topologia e tabelas de fronteiras em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/AGENT_BOUNDARIES.md](docs/AGENT_BOUNDARIES.md).
+[Comece Aqui](https://norisilva.github.io/squad-consultor/comece-aqui.html) ·
+[Guia do Usuário](https://norisilva.github.io/squad-consultor/guia-do-usuario.html) ·
+[Arquitetura](https://norisilva.github.io/squad-consultor/arquitetura.html) ·
+[Fronteiras](https://norisilva.github.io/squad-consultor/fronteiras.html) ·
+[Catracas de Fase](https://norisilva.github.io/squad-consultor/catracas.html) ·
+[Instalação](https://norisilva.github.io/squad-consultor/instalacao.html)
+
+## O que é
+
+O `Vic Squad Builder` é um ecossistema de agentes de IA dividido em duas camadas. A **Fábrica** entrevista o time e monta squads agênticas especializadas, agentes determinísticos com responsabilidade única cada. O **Produto** é a squad já montada em operação, personas dedicadas a negócio, produto, arquitetura, desenvolvimento, revisão de código e QA, cumprindo o dia a dia de trabalho dentro do repositório alvo.
+
+As duas camadas seguem o mesmo modelo ágil com humano no loop. Aprovação de card, decisão de board e resolução de conflito de advisor sempre ficam com o time, nunca automatizadas.
+
+Este repositório é a **única fonte de verdade** da doutrina, `skills/`, `agent/`, `scripts/` e `template/`. O script de instalação adapta esses artefatos dinamicamente para o formato de cada cliente suportado. Documentação técnica completa, com diagrama de topologia e tabela de fronteira por agente, está indexada em [docs/](docs/README.md).
+
+```mermaid
+flowchart TD
+    subgraph Fabrica["A Fabrica monta a squad"]
+        direction LR
+        TRI["squad-triagem"] --> ENT["squad-entrevistador"] --> MON["squad-montador"]
+        MON --> CAR["squad-cards"]
+        MON -.-> REVS["squad-reviewer-setup"]
+        MON -.-> QAS["squad-qa-setup"]
+    end
+
+    subgraph Produto["Squad instanciada, dia a dia"]
+        direction LR
+        BIZ["vic-biz"] --> PM["vic-pm"] --> SOL["vic-solution-arch"] --> ARC["vic-arch"] --> DEV["vic-dev"]
+        DEV --> REV["vic-reviewer"]
+        DEV --> QA["vic-qa"]
+    end
+
+    MON ==instancia==> BIZ
+```
 
 ### Ecossistema Fábrica
 
@@ -21,81 +57,49 @@ A Fábrica que constrói a squad é fatiada em agentes com responsabilidade úni
 - **`squad-reviewer-setup`** roda `scripts/squad_reviewer_setup.py`, orquestra a montagem dos guardrails de code review, `spotbugs`, `checkstyle`, `pmd`, `archunit-*`, numa squad já instanciada.
 - **`squad-qa-setup`** roda `scripts/squad_qa_setup.py`, orquestra a montagem do scaffolding de testes pesados de QA, `k6` hoje, numa squad já instanciada.
 
-O miolo é código, não prompt. `scripts/squad_builder.py` encadeia validação de schema, instanciação do `template/`, instalação de hook e verificação. `scripts/squad_cards_generator.py` extrai guardrails por tipo de projeto e gera os cards. `scripts/squad_pipeline.py` continua existindo como wrapper de retrocompatibilidade, chama os dois em sequência e ainda cobre sync de board, mas os agentes novos chamam os scripts individuais direto. Todos com exit codes estritos e `pipeline_report.json`/`cards_manifest.json`/`reviewer_report.json`/`qa_report.json` como fonte de verdade. As skills `squad-troubleshoot`, `squad-validation` e `squad-preselecao` cobrem diagnóstico, auditoria e pré-seleção de advisors.
+O miolo é código, não prompt, exit code estrito e `pipeline_report.json`/`cards_manifest.json`/`reviewer_report.json`/`qa_report.json` como fonte de verdade em cada etapa. As skills `squad-troubleshoot`, `squad-validation` e `squad-preselecao` cobrem diagnóstico, auditoria e pré-seleção de advisors. Detalhe de script por agente em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ### Ecossistema Produto
 
 A squad que a Fábrica constrói roda sob o mesmo princípio, ledger para trânsito entre personas, catracas de fase DoR/DoD e validador determinístico no lugar de disciplina em prosa. Esse ecossistema mora em `template/.claude/skills/`, é instanciado dentro do repositório alvo pelo `squad-montador` e cumpre o dia a dia de trabalho da squad. Toda persona ativa só por invocação explícita do humano, nunca por inferência de palavra chave.
 
+- **`vic-biz`** é a analista de negócio, conduz a descoberta de negócio antes da feature existir e produz o BRD.
 - **`vic-pm`** é a Product Manager, dona do backlog, do ROADMAP e das Issues.
+- **`vic-solution-arch`** é a Arquiteta de Soluções, dona do desenho macro de sistemas, C4 Model e integrações externas.
 - **`vic-arch`** é a Tech Lead, fiscal das catracas de fase e das decisões arquiteturais.
 - **`vic-dev`** implementa em `src/` e `tests/` sob TDD.
 - **`vic-reviewer`** lança o agente isolado `agente-vic-reviewer` para revisão de código e propõe a linha do ledger.
 - **`vic-qa`** lança o agente isolado `agente-vic-qa` para QA black box e propõe a linha do ledger.
 
-Skills orquestradoras como `guardrails-setup` delegam a esses agentes isolados. Um agente isolado nunca escreve no ledger, só propõe a linha final no relatório, quem grava é a skill lançadora que o lançou.
+Skills orquestradoras como `guardrails-setup` delegam a esses agentes isolados. Um agente isolado nunca escreve no ledger, só propõe a linha final no relatório, quem grava é a skill lançadora que o lançou. Tabela completa de pode ler, pode escrever, pode executar e proibido por persona em [docs/AGENT_BOUNDARIES.md](docs/AGENT_BOUNDARIES.md).
 
-## Invariantes e Desvios
+## Metodologia
 
-A metodologia defendida pelo Vic Squad Builder baseia-se em:
-- **6 Invariantes:** Regras de ouro que nunca devem ser quebradas (como handoffs exclusivos pelo ledger, isolamento de ferramentas por persona, etc).
-- **10 Desvios (Anti-patterns):** Más práticas catalogadas e reconhecidas pelo Vic Squad Builder durante auditorias (como ativação por palavra-chave, regras em prosa sem validadores, nomes externos fixados no código, etc).
-- **Validação Determinística:** O agente opera debaixo de um guarda-corpo estrito de schema. Antes de qualquer instanciação de arquivos na máquina, ele obrigatoriamente roda o validador do `squad_config.json` para auto-corrigir eventuais alucinações de formato ou chaves ausentes.
+Handoff exclusivo pelo ledger, isolamento de ferramenta por persona, catraca de fase com critério de saída explícito, zero ativação por palavra chave. Seis invariantes, dez desvios catalogados, validação determinística de schema antes de qualquer instanciação em disco. Critério completo, com o gabarito de auditoria manual, em [docs/PHASE_GATES.md](docs/PHASE_GATES.md) e na skill `squad-validation`.
 
-O Vic Squad Builder é capaz de ler repositórios, avaliar o nível de aderência à metodologia e propor ajustes.
+## Como começar
 
+Dois modos de instalação, a diferença importa.
 
-## Como Testar, Usar, Atualizar e Desinstalar
+- **Modo projeto**, `--destino <repo>`, instala agentes, skills e o motor da pipeline dentro do repositório alvo. Necessário pra **montar uma squad nova**.
+- **Modo global**, `--global-install`, instala agentes e skills no perfil da máquina, pras skills de auditoria e diagnóstico, auto-contidas.
 
-O Vic Squad Builder opera em dois modos, e a diferença importa.
-
-- **Modo projeto** (`--destino <repo>`): instala os agentes, as skills e o motor da pipeline (`.squad-consultor/`) dentro do repositório alvo. É o modo necessário para **montar uma squad nova**, porque a pipeline depende do motor no próprio repo.
-- **Modo global** (`--global-install`): instala os agentes e as skills no perfil da máquina, disponíveis em qualquer projeto. Serve para as skills de **auditoria e diagnóstico**, que são auto-contidas. Para montar squad nova a partir do modo global, instale antes por projeto no repo alvo, o próprio agente avisa isso.
-
-### Interface Gráfica Automática (Usuários Windows)
-Se você deseja uma experiência visual e de fácil utilização (recomendado para PMs e Executivos), simplesmente dê um **duplo clique** no arquivo `iniciar_gui.bat`. Ele vai instalar o Python automaticamente (se você ainda não tiver) e abrirá o painel da aplicação web no seu navegador, permitindo fazer todas as operações com um clique.
-
-### Instalar
-Consulte `docs/INSTALACAO.md` para instalar o Vic Squad Builder no seu projeto local rodando o script:
 ```bash
 python instalar.py --destino .
 ```
 
-### Desinstalar
-Para remover os arquivos do agente do seu repositório alvo, execute:
+Windows sem terminal, duplo clique em `iniciar_gui.bat` abre o painel visual no navegador. Passo a passo completo, atualização e desinstalação, em [Instalação](https://norisilva.github.io/squad-consultor/instalacao.html) ou [docs/INSTALACAO.md](docs/INSTALACAO.md).
+
+O diretório `fixtures/` contém repositórios sintéticos pra exercitar as capacidades do Vic Squad Builder, desvio plantado e squad saudável lado a lado, documentado no README de cada fixture.
+
+## Testes e avaliações
+
 ```bash
-python instalar.py --uninstall --destino .
+python -m pytest tests/ -q
 ```
 
-### Atualizar
-Para atualizar as fontes do Vic Squad Builder a partir do repositório remoto do GitHub (usando o controle de versão `.version`), basta rodar:
-```bash
-python instalar.py --update
-```
-Você também pode customizar o repositório de onde a atualização é puxada, muito útil se você possuir um fork:
-```bash
-python instalar.py --update --repo-url https://github.com/seu-usuario/squad-consultor
-```
+Harness de avaliação E2E por modelo, duas fases, entrevista e pipeline, em `evals/`. Consome API real, então valide a camada determinística primeiro. Detalhe completo em [evals/README.md](evals/README.md).
 
-O diretório `fixtures/` contém repositórios sintéticos configurados para exercitar as capacidades do Vic Squad Builder.
-Para testar:
-1. Navegue até um dos repositórios em `fixtures/` (ex: `squad-com-desvios` ou `squad-copilot`).
-2. Execute sua IA no terminal e invoque a skill apropriada (ex: `squad-validation`).
-3. O Vic Squad Builder deverá identificar os desvios plantados conforme documentado no README da respectiva fixture.
+## Licença
 
-## Avaliações E2E (Harness Automatizado)
-
-O harness em `evals/` está alinhado à topologia V5 e roda em duas fases. A fase de entrevista carrega o `squad-entrevistador`, um simulador responde por cenário, e o entrevistador gera os artefatos. A fase de pipeline instância a squad num sandbox e os verificadores auditam config, run_file e estrutura. Detalhes em `evals/README.md`.
-
-Após grandes entregas ou mudanças nos prompts core, rode a bateria E2E para medir a assertividade por modelo. A fase de entrevista consome a API real, então valide primeiro sem cota a camada determinística:
-```bash
-python -m pytest tests/ evals/tests -q
-```
-Depois, o smoke com API de um cenário:
-```bash
-python evals/run_matrix.py --models claude-haiku-4-5-20251001 --scenarios feliz_defaults --runs 1
-```
-
-## License
-
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for details.
+Apache License 2.0. Ver [LICENSE](LICENSE) e [NOTICE](NOTICE) pra detalhe.

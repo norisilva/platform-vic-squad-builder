@@ -506,7 +506,9 @@ p code, li code, dd code, td code {
 #r2:checked ~ .roles-tabs label[for="r2"],
 #r3:checked ~ .roles-tabs label[for="r3"],
 #r4:checked ~ .roles-tabs label[for="r4"],
-#r5:checked ~ .roles-tabs label[for="r5"] {
+#r5:checked ~ .roles-tabs label[for="r5"],
+#r6:checked ~ .roles-tabs label[for="r6"],
+#r7:checked ~ .roles-tabs label[for="r7"] {
   color: var(--ink);
   border-color: var(--accent);
 }
@@ -519,7 +521,9 @@ p code, li code, dd code, td code {
 #r2:checked ~ .role-panels #p2,
 #r3:checked ~ .role-panels #p3,
 #r4:checked ~ .role-panels #p4,
-#r5:checked ~ .role-panels #p5 {
+#r5:checked ~ .role-panels #p5,
+#r6:checked ~ .role-panels #p6,
+#r7:checked ~ .role-panels #p7 {
   display: block;
 }
 @media (prefers-reduced-motion: reduce) { .role-panel { animation: none; } }
