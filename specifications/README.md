@@ -316,6 +316,7 @@ em SPEC-042 ainda nao esta implementada.
 | [SPEC-057](SPEC-057-instalador-copilot-subagente-real.md) | instalar.py nunca habilitou o mecanismo real de subagente do Copilot nem migrou infer no ramo Copilot | planejado |
 | [SPEC-058](SPEC-058-handoff-sem-drama-squad-triagem.md) | squad-triagem generaliza o padrao Handoff sem Drama, elimina fallback condicional de delegacao | planejado |
 | [SPEC-059](SPEC-059-validacao-ao-vivo-subagente-copilot.md) | Validacao empirica ao vivo do subagente real no Copilot apos SPEC-057 e SPEC-058 | planejado |
+| [SPEC-061](SPEC-061-formato-copilot-para-personas-de-produto.md) | Personas de produto e utilitarios do template so nascem em formato Claude, Copilot nunca ganha agente nem skill nativa | planejado |
 
 Feature freeze declarado em `docs/MVP-HARDENING-PLAN.md`, tres dias de
 blindagem e correcao de bug antes do fim do MVP. BUG-003, achado no Dia
@@ -375,3 +376,13 @@ protocolo de validacao manual dentro de VS Code real, sem isso nenhuma
 das duas correcoes anteriores tem prova empirica. Status `planejado`
 nas tres, nenhuma linha alterada ainda, implementacao explicitamente
 delegada a sessao seguinte pelo dono do produto.
+
+SPEC-061 e achado novo, real, do proprio dono do produto rodando o
+primeiro fluxo de ponta a ponta com Fabrica em formato Copilot, a squad
+de produto que ela monta so nasce em formato Claude, mesma classe de gap
+que SPEC-057 fechou pros seis agentes da Fabrica, so que agora na camada
+de dezenove personas e skills de produto dentro de template/. Spec
+inicial de proposito, sem plano de correcao fechado, a primeira pergunta
+em aberto e se suporte experimental do proprio Copilot a .claude/skills,
+achado na pesquisa de SPEC-057, ja resolve isso sozinho antes de
+justificar duplicacao de formato.
