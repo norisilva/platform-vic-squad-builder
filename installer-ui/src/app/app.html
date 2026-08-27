@@ -76,7 +76,7 @@
           </svg>
           <h2>Calado do Navio</h2>
         </div>
-        <p class="step-lede">Antes de zarpar, decida onde o motor da pipeline vai morar, a raiz da fábrica que vai orquestrar os microsserviços da squad.</p>
+        <p class="step-lede">Antes de zarpar, decida onde o motor da pipeline vai morar, a raiz da fábrica que vai orquestrar a squad. Funciona com qualquer arquitetura, veja o exemplo mais próximo do seu projeto abaixo.</p>
         <div class="radio-group">
           <label>
             <input type="radio" name="targetType" value="project" [ngModel]="targetType()" (ngModelChange)="targetType.set($event)">
@@ -110,26 +110,30 @@
             </button>
           </div>
 
+          <div class="arch-tabs" role="group" aria-label="Exemplo de arquitetura ilustrado">
+            <button type="button"
+                    *ngFor="let ex of archExamples; let i = index"
+                    class="arch-tab"
+                    [class.active]="archExampleIndex() === i"
+                    [attr.aria-pressed]="archExampleIndex() === i"
+                    (click)="archExampleIndex.set(i)">
+              {{ ex.label }}
+            </button>
+          </div>
+
           <div class="factory-tree" aria-hidden="true">
             <div class="tree-row root">
               <svg class="tree-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 7.5a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z"/>
               </svg>
-              <span class="tree-label">fabrica-vendas/ <em>(instale aqui)</em></span>
+              <span class="tree-label">{{ activeArchExample().root }} <em>({{ activeArchExample().note }})</em></span>
             </div>
-            <div class="tree-row branch">
-              <span class="tree-glyph">├─</span>
+            <div class="tree-row branch" *ngFor="let branch of activeArchExample().branches; let last = last" [class.last]="last">
+              <span class="tree-glyph">{{ last ? '└─' : '├─' }}</span>
               <svg class="tree-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 7.5a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z"/>
               </svg>
-              <span class="tree-label">microservice-pagamentos/</span>
-            </div>
-            <div class="tree-row branch last">
-              <span class="tree-glyph">└─</span>
-              <svg class="tree-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 7.5a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z"/>
-              </svg>
-              <span class="tree-label">microservice-carrinho/</span>
+              <span class="tree-label">{{ branch }}</span>
             </div>
           </div>
         </div>
