@@ -313,6 +313,9 @@ em SPEC-042 ainda nao esta implementada.
 |---|---|---|
 | [SPEC-053](SPEC-053-persona-solution-arch.md) | Persona vic-solution-arch e deck fundacional de cards, correcao de BUG-003 | corrigido |
 | [SPEC-056](SPEC-056-perfis-dinamicos-copilot-instructions.md) | Selecao dinamica de perfil de instrucoes do Copilot conforme tipo de projeto | corrigido |
+| [SPEC-057](SPEC-057-instalador-copilot-subagente-real.md) | instalar.py nunca habilitou o mecanismo real de subagente do Copilot nem migrou infer no ramo Copilot | planejado |
+| [SPEC-058](SPEC-058-handoff-sem-drama-squad-triagem.md) | squad-triagem generaliza o padrao Handoff sem Drama, elimina fallback condicional de delegacao | planejado |
+| [SPEC-059](SPEC-059-validacao-ao-vivo-subagente-copilot.md) | Validacao empirica ao vivo do subagente real no Copilot apos SPEC-057 e SPEC-058 | planejado |
 
 Feature freeze declarado em `docs/MVP-HARDENING-PLAN.md`, tres dias de
 blindagem e correcao de bug antes do fim do MVP. BUG-003, achado no Dia
@@ -347,3 +350,28 @@ fixtures `hub-simulado`, `unico-migrado` e `projects/loja-virtual` ainda
 carregam o `.github/copilot-instructions.md` antigo ate a proxima rodada
 autorizada dos respectivos geradores, mesma doutrina de SPEC-041 e
 SPEC-045.
+
+SPEC-057, SPEC-058 e SPEC-059 fecham juntas o achado real de operacao
+por tras de dois travamentos reportados pelo dono do produto tentando
+montar squad nova no Copilot noutra maquina, coordenador squad-triagem
+nao delegando sozinho pros agentes especialistas, e squad-cards
+recusando sincronizar cards no GitHub Issues por falta de coordenador
+ativo. Investigacao de nove agentes, pesquisa contra documentacao
+oficial do VS Code e relato de comunidade, mais reconciliacao cetica
+contra uma correcao empirica feita numa sessao separada, achou a causa
+raiz real, nao onde a correcao empirica apontava. `instalar.py`, ramo
+Copilot, nunca migrou `infer` pros campos atuais `disable-model-invocation`
+e `user-invocable`, e sobrescrevia `tools` de todo agente com um array
+fixo sem o alias `agent`/`runSubagent` que a documentacao oficial exige
+pra habilitar subagente real, delegacao automatica estava desligada por
+construcao. SPEC-057 corrige o instalador, restrita a `squad-montador`
+por decisao deliberada, `squad-entrevistador` conduz entrevista multi
+turno, incompativel com o mecanismo de subagente real. SPEC-058
+generaliza o padrao Handoff sem Drama, ja usado por `squad-montador`,
+pro `squad-triagem`, rede de seguranca em prosa que funciona mesmo se o
+mecanismo tecnico falhar, oito relatos de comunidade confirmam
+instabilidade real da propria feature do lado Microsoft. SPEC-059 e
+protocolo de validacao manual dentro de VS Code real, sem isso nenhuma
+das duas correcoes anteriores tem prova empirica. Status `planejado`
+nas tres, nenhuma linha alterada ainda, implementacao explicitamente
+delegada a sessao seguinte pelo dono do produto.
