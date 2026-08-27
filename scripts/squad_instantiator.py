@@ -371,6 +371,26 @@ def main():
         print(f"\nERRO: {achados} ocorrencias de tokens orfaos encontradas. O template base ou o config JSON estao furados. Instanciacao abortada para proteger a integridade.", file=sys.stderr)
         sys.exit(1)
 
+    # SPEC-056. Selecao dinamica do perfil de instrucoes do Copilot conforme
+    # {{TIPO_PROJETO}}. Os dois arquivos fonte moram em .github/copilot-profiles/
+    # dentro do proprio alvo, ja copiados e com variaveis substituidas pelo
+    # loop acima. Roda depois da checagem de token orfao de proposito, pra
+    # nao alterar arquivos_copiados nos dois loops anteriores. Escolhe um
+    # perfil, grava como .github/copilot-instructions.md e remove a pasta de
+    # perfis do alvo final, squad instanciada nunca carrega perfil solto.
+    perfis_dir = os.path.join(target_dir, ".github", "copilot-profiles")
+    if os.path.isdir(perfis_dir):
+        tipo_projeto = variables.get("{{TIPO_PROJETO}}", "")
+        nome_perfil = "java-microservices-agentic.md" if tipo_projeto == "java_backend" else "default.md"
+        perfil_escolhido = os.path.join(perfis_dir, nome_perfil)
+        if os.path.isfile(perfil_escolhido):
+            destino_instrucoes = os.path.join(target_dir, ".github", "copilot-instructions.md")
+            shutil.copy2(perfil_escolhido, destino_instrucoes)
+            print(f"Perfil de Copilot {nome_perfil} selecionado, copiado para {destino_instrucoes}")
+        else:
+            print(f"AVISO: perfil de Copilot {nome_perfil} nao encontrado em {perfis_dir}.", file=sys.stderr)
+        shutil.rmtree(perfis_dir)
+
     print(f"\nSucesso! Squad instanciada no alvo. {count} arquivos sofreram injecao dinamica de variaveis.")
 
 if __name__ == "__main__":

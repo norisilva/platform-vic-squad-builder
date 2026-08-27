@@ -312,6 +312,7 @@ em SPEC-042 ainda nao esta implementada.
 | id | titulo curto | status |
 |---|---|---|
 | [SPEC-053](SPEC-053-persona-solution-arch.md) | Persona vic-solution-arch e deck fundacional de cards, correcao de BUG-003 | corrigido |
+| [SPEC-056](SPEC-056-perfis-dinamicos-copilot-instructions.md) | Selecao dinamica de perfil de instrucoes do Copilot conforme tipo de projeto | corrigido |
 
 Feature freeze declarado em `docs/MVP-HARDENING-PLAN.md`, tres dias de
 blindagem e correcao de bug antes do fim do MVP. BUG-003, achado no Dia
@@ -329,3 +330,20 @@ silencioso do protocolo. [SPEC-031](SPEC-031-arquitetura-solucao-enxuta.md)
 recebeu secao "Correcao de Rumo" revertendo a decisao original de manter
 esse escopo dentro de `vic-arch`, sem apagar o registro historico.
 Detalhe completo em `docs/BUG_TRACKER.md`, entrada BUG-003.
+
+SPEC-056 evolui outra feature ja existente, `.github/copilot-instructions.md`
+que `squad_instantiator.py` ja grava em toda squad instanciada, hoje texto
+fixo e igual pra qualquer projeto. Novo diretorio
+`template/.github/copilot-profiles/` recebe dois perfis fonte, `default.md`
+generico e `java-microservices-agentic.md` especifico pra stack Java
+microsservicos Spring Boot, e `squad_instantiator.py` escolhe qual dos dois
+grava como `.github/copilot-instructions.md` no alvo pelo valor de
+`{{TIPO_PROJETO}}` ja coletado na entrevista, java_backend leva ao perfil
+especifico, qualquer outro valor leva ao generico, removendo a pasta de
+perfis do alvo final logo em seguida. Excecao deliberada ao feature freeze,
+pedida direto pelo dono do produto durante a propria sessao de hardening,
+mesmo precedente de SPEC-053. Status `corrigido`, teste novo dedicado verde,
+fixtures `hub-simulado`, `unico-migrado` e `projects/loja-virtual` ainda
+carregam o `.github/copilot-instructions.md` antigo ate a proxima rodada
+autorizada dos respectivos geradores, mesma doutrina de SPEC-041 e
+SPEC-045.
