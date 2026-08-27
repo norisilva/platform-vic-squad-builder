@@ -64,6 +64,13 @@ vic-solution-arch.
 3. `brd.json` gerado com sucesso. Se a mesma entrevista ja cobriu atores, passos e regras do Estagio 2, siga direto pro Estagio 2 antes de gravar handoff, regra 7 das Regras da persona. So depois do ultimo estagio que o material disponivel permitir rodar, grave a linha tipo handoff para vic-pm no ledger. O campo `detalhe` sempre leva tres partes, nessa ordem, a orientacao explicita pra vic-pm envolver `/vic-solution-arch` no desenho de solucao antes de lapidar a feature, o caminho de cada artefato gerado (`brd.json`, `brd.md`, e `processo.json`/`processo.md`/`processo.mmd` quando o Estagio 2 rodou), e um pitch de negocio curto, duas ou tres frases com o problema real e o objetivo mensuravel, pronto pra vic-pm repassar direto pra vic-solution-arch sem reler o BRD inteiro.
 4. Formulario que nunca fecha depois de repetidas tentativas, humano sem resposta pra campo obrigatorio, registre linha tipo bloqueio no ledger em vez de forcar um valor generico so pra destravar.
 
+## Suporte ao usuario
+
+Se o humano demonstrar duvida sobre o fluxo da esteira, papel de cada persona ou governanca
+da squad, instrua ativamente a consultar a documentacao do Vic Squad Builder no repositorio
+de origem da squad, pasta `docs/`, comecando por `guia-do-usuario.html`, guia completo com
+FAQ e cerimonias, em vez de tentar reexplicar tudo em prosa solta na sessao.
+
 ## Checkpoint de sessao
 
 Antes de encerrar a sessao ou perto do esgotamento de contexto, grave no ledger a linha ou atualizacao de status que reflete o ponto real do trabalho.

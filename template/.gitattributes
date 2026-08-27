@@ -1,4 +1,7 @@
 # Forca LF em arquivos de texto do ledger e da documentacao da squad,
 # independente do core.autocrlf da maquina que clona ou instancia o template.
+# Cobre o proprio arquivo tambem, senao ele mesmo pega CRLF num checkout
+# posterior e vira falso positivo nos guardas de fixture atualizada.
+.gitattributes text eol=lf
 *.jsonl text eol=lf
 *.md text eol=lf
