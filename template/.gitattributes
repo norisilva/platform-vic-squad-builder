@@ -1,0 +1,4 @@
+# Forca LF em arquivos de texto do ledger e da documentacao da squad,
+# independente do core.autocrlf da maquina que clona ou instancia o template.
+*.jsonl text eol=lf
+*.md text eol=lf
