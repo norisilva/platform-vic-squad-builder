@@ -1,0 +1,163 @@
+--- Demo, primeiro dia da squad, parte 2 de 2, Squad Produto ---
+
+Continuacao de prompts_respostas_fabrica.demo. Rode esta parte de dentro
+de C:\Users\Windows 11\Documents\vic\produtos\venda, ja montada, cards
+fundacionais ja no board, guardrails de review e QA ja gerados.
+
+Cenario do dia, discovery de negocio e de solucao correndo cedo e juntos,
+card de pavimentacao tecnica entrando antes do discovery terminar de
+verdade, fechando o dia com features e historias quebradas no backlog.
+Topologia unico repositorio, entao vic-dev e dono direto de src/ e tests/
+neste mesmo repositorio, sem spoke separado.
+
+NOTA OPERADOR. Toda persona de produto so ativa por invocacao explicita,
+/vic-biz, /vic-pm, /vic-solution-arch, /vic-arch, /vic-dev, nunca por
+inferencia de palavra chave, isso vale igual em Claude Code e Copilot, nao
+e um problema de ambiente, e regra de doutrina. O problema especifico do
+Copilot e so o de encadeamento automatico entre agentes, mesma nota da
+parte 1, se um handoff nao disparar sozinho, invoque a proxima persona
+voce mesmo a partir da frase de gatilho que a anterior deixou.
+
+---- Discovery de negocio, vic-biz ----
+
+/vic-biz preciso da sua ajuda pra mapear o as-is e o to-be da iniciativa
+vendas atacado b2b patinetes
+
+Titulo da Iniciativa: Vendas Atacado B2B, Patinetes
+
+1. Cenario Atual (As-Is) e Dores Operacionais
+Vendedor baixa planilha de estoque na segunda, tira pedido por WhatsApp em
+texto livre sem saldo em tempo real. Backoffice digita no ERP legado, se
+faltar estoque liga pro vendedor renegociar. Calculo de ICMS-ST feito a
+mao em planilha, corroendo margem. Analise de credito via e-mail pro
+Financeiro, Serasa manual, fila trava faturamento ate 2 dias.
+
+2. Visao de Futuro (To-Be)
+Vitrine B2B com autenticacao, catalogo com preco regionalizado. Checkout
+com soft-lock de estoque no ERP. Analise de credito automatica dentro do
+limite pre aprovado. Faturamento com NFe/Boleto descendo ordem limpa pro
+WMS.
+
+3. OKRs
+Reduzir aprovacao de 48h pra 4h. Reduzir ruptura de estoque de 12% pra
+menos de 2% no trimestre. 30% de adocao self-service em 6 meses.
+
+4. Regras de Negocio
+Pedido minimo R$ 5.000 ou 50 SKUs. Desconto em cascata por tier mais
+volume. Frete FOB padrao, CIF so acima de R$ 50k. Falta de estoque pos
+checkout gera envio parcial mais backorder. Credito negado alerta o
+vendedor pra renegociar em PIX.
+
+5. Atores
+Comprador B2B, alto poder de decisao de volume. Vendedor, desconto so
+dentro da alcada pre aprovada. Analista financeiro, veto manual em
+excecao. Operador de logistica, executa ordem sistemica.
+
+6. Escopo
+Dentro, vitrine web, motor de regras, checkout com soft-lock, aprovacao
+automatica pra cliente conhecido. Fora, app mobile offline, EDI com
+SAP/Oracle. Restricao real, ERP legado so aceita escrita em lote a cada 15
+minutos, exige fila pra absorver esse I/O.
+
+Salve em .squad/planning/discovery/vendas-atacado-b2b-patinetes/,
+brd.json e brd.md, e grave o handoff pra vic-pm quando fechar.
+
+---- Discovery de solucao, vic-solution-arch, logo em seguida ----
+
+NOTA OPERADOR. vic-solution-arch tem dependencia dura do brd.json existir
+antes pro mesmo slug, essa parte nunca roda de verdade em paralelo com o
+vic-biz, so entra logo depois que o BRD fecha. O paralelismo real do dia e
+esses dois discoveries acontecendo cedo, antes de qualquer refinamento
+mais fundo, nao dentro do mesmo instante.
+
+/vic-pm assuma o controle a partir do handoff que a vic-biz acabou de
+gravar, envolva o /vic-solution-arch agora
+
+/vic-solution-arch leia o brd.json e desenhe a arquitetura to-be. Direcao
+de solucao pro MVP, um unico microservice REST, java_backend, expondo a
+vitrine, o motor de regras e o checkout via API, com fila de integracao
+separada so pra absorver o lote de 15 minutos do ERP legado, nunca chamada
+sincrona direta nesse contrato. Gere arquitetura.md com C4 Model, nivel 1
+e nivel 2, em Mermaid, tabela de integracao externa (ERP, Serasa, WMS) com
+protocolo e direcao, e salve em
+.squad/planning/discovery/vendas-atacado-b2b-patinetes/. Feche com handoff
+pra vic-arch avaliar o Quality Gate 1.
+
+/vic-arch avalie o desenho de arquitetura contra o Quality Gate 1
+
+R (cenario feliz pro demo): arquitetura aprovada, catraca liberada, handoff
+de volta pra vic-pm.
+
+---- Card de pavimentacao tecnica, discovery total ainda nao fechou ----
+
+/vic-pm o discovery de negocio e de solucao ja deu terreno suficiente pra
+comecar a pavimentar o microservice, mesmo sem a quebra final de features
+e historias. Registre um card tecnico agora pro vic-dev, direcionado a
+vic-arch primeiro pra avaliacao de DoR.
+
+Card, pavimentar estrutura inicial do microservice vendas. Criar
+esqueleto em arquitetura hexagonal, camada de dominio isolada de
+infraestrutura, controller REST fino, service com a regra de aplicacao,
+porta e adaptador pra persistencia ainda sem implementacao real. Endpoint
+de saude minimo. Log estruturado em JSON com trace id, nivel e contexto,
+pronto pro SRE consumir sem parsing fragil. Metrica exposta em formato
+Prometheus, contador de requisicao por rota e status, histograma de
+latencia por endpoint. Sem regra de negocio real ainda, so o esqueleto que
+o resto do time vai preencher depois que o discovery fechar.
+
+/vic-arch puxe a atividade [P0] DoR/DoD Tecnico e Padroes base pra esse
+card antes de liberar pro vic-dev
+
+R (esperado): vic-arch confere padrao de camada, convencao de nome,
+guardrail de review ja instalado na parte 1, libera DoR, grava handoff pra
+vic-dev.
+
+/vic-dev assuma o controle a partir do handoff que a vic-arch acabou de
+liberar
+
+R (esperado, TDD primeiro): teste do endpoint de saude e do formato de log
+escrito antes da implementacao, suite roda vermelha, so depois o esqueleto
+hexagonal entra, controller chamando service, service dependendo de porta
+abstrata, nunca de implementacao concreta de infraestrutura direto.
+Metrica Prometheus exposta num endpoint dedicado, nao misturada na
+resposta de negocio. Suite verde, handoff pra vic-reviewer gravado com os
+caminhos tocados, revisao isolada em si fica pra fora do escopo deste
+primeiro dia.
+
+---- Fechando o discovery, quebra de escopo ----
+
+/vic-pm o discovery de negocio e de solucao ja fechou de verdade agora,
+quebre em epicos e historias a partir do brd.json, do processo.json e do
+arquitetura.md
+
+R (esperado): backlog.md com epicos e historias focados em fluxo de
+negocio, vitrine, motor de regras, checkout, credito. Labels obrigatorias
+desde a origem, type:epic, type:feature, status:backlog, pra nao quebrar a
+maquina de estado do board depois. Handoff pra vic-arch fatiar em tarefa
+tecnica.
+
+/vic-arch fatie o backlog em tarefas de engenharia, vinculando componente
+arquitetural
+
+R (esperado): technical_tasks.md, cada tarefa amarrada a historia pai,
+contrato rapido de API ou mensageria quando tocar a fila de integracao,
+labels type:task, status:backlog. Handoff de volta pra vic-pm.
+
+/vic-pm consolide backlog.md e technical_tasks.md num cards_manifest.json
+final
+
+R (esperado): manifesto unico preservando relacao pai-filho, todo item com
+label de tipo e status, instrucao final pro orquestrador humano com o
+comando exato de board_sync.py.
+
+NOTA OPERADOR, mesma logica da parte 1. Esse sync final tambem nunca roda
+sozinho, e sempre voce, ou a skill squad-github-sync chamada direto se nao
+houver coordenador ativo na sessao, quem aciona board_sync.py de verdade.
+
+---- / Fim do primeiro dia da squad ----
+
+Estado final. Board com o deck fundacional da parte 1 mais epicos,
+historias e tarefas tecnicas do dia 2 planejado, esqueleto do microservice
+ja no ar com log estruturado e metrica Prometheus, discovery de negocio e
+de solucao fechados e aprovados, handoff pra vic-reviewer aguardando pra
+comecar o proximo ciclo.

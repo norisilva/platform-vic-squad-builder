@@ -1,0 +1,182 @@
+--- Demo, primeiro dia da squad, parte 1 de 2, Squad Fabrica ---
+
+Cenario. Microservice Java, board GitHub Issues, topologia unico repositorio.
+Rode esta parte de dentro de C:\Users\Windows 11\Documents\vic\fabrica, a
+instalacao da Fabrica em modo projeto. O alvo instanciado fica em
+C:\Users\Windows 11\Documents\vic\produtos\venda. A parte 2, discovery de
+negocio e arquitetura, esteira tecnica e backlog, mora em
+prompts_respostas_produto_vendas.demo, sessao separada, dentro do proprio
+alvo depois de montado.
+
+NOTA OPERADOR, leia antes de comecar. Squad-triagem hoje, apos SPEC-058, ja
+termina cada passo de roteamento com frase de gatilho fixa, tipo "Proximo
+passo, acionar o squad-entrevistador para iniciar a entrevista.". No Claude
+Code isso costuma vir acompanhado de delegacao automatica de verdade, a
+sessao ja continua sozinha com o proximo agente. No GitHub Copilot, mesmo
+depois de SPEC-057 habilitar o mecanismo real de subagente, a documentacao
+oficial do VS Code registra instabilidade real da propria feature,
+delegacao que funciona uma vez e para sozinha depois de um tempo, ou nem
+dispara. Sempre que isso acontecer, nao insista tentando reformular o
+pedido pro squad-triagem, so selecione o proximo agente manualmente no
+seletor do Copilot Chat e continue exatamente a partir da frase de gatilho
+que ele ja te deu. Isso nao e falha do operador, e o comportamento
+documentado esperado.
+
+---- Inicio Setup Squad ----
+
+/squad-triagem quero montar uma squad nova do zero, java, github issues
+
+R (esperado): squad-triagem identifica o objetivo e roteia, encerrando com
+"Proximo passo, acionar o squad-entrevistador para iniciar a entrevista.".
+
+NOTA OPERADOR, Copilot. Se a mensagem parar ali sem o Copilot Chat trocar
+de agente sozinho, selecione squad-entrevistador no seletor de agente
+customizado agora, sem repetir o pedido, so continue.
+
+---- Entrevista ----
+
+/squad-entrevistador vou responder a entrevista pra montar a squad nova
+
+Onde fica o codigo-fonte principal
+
+R: src/
+
+Onde ficam os testes automatizados
+
+R: tests/
+
+Nome do projeto
+
+R: Plataforma de Vendas
+
+Slug do repositorio
+
+R: norisilva/venda
+
+Board: GitHub Issues, Jira ou nenhum
+
+R: GitHub Issues
+
+Diretorio raiz absoluto onde a squad sera instalada, nao pode ser
+C:\Users\Windows 11\Documents\vic\fabrica
+
+R: C:\Users\Windows 11\Documents\vic\produtos\venda
+
+Tipo do projeto: python_backend, java_backend, typescript_backend,
+typescript_frontend, go_backend ou outro
+
+R: java_backend
+
+Topologia: hub, para varios repositorios, ou unico, para um repositorio so
+
+R: unico
+
+NOTA OPERADOR. squad-entrevistador produz squad_config.json e
+squad_run.json validados e encerra com a frase de gatilho fixa apontando
+squad-montador. Mesma orientacao da nota anterior se o Copilot nao
+encadear sozinho.
+
+---- Montagem ----
+
+/squad-montador assuma a partir do squad_run.json que a entrevista acabou
+de gerar
+
+Este diretorio ja possui um repositorio Git? Se nao, deseja que eu
+inicialize um (git init) agora?
+
+R: Nao existe ainda, pode inicializar.
+
+NOTA OPERADOR, contrato real. squad-montador nunca roda git init ele
+mesmo, so passa a flag --git-init pro scripts/squad_builder.py, o script
+decide se precisa e reporta o resultado em pipeline_report.json. Se o
+relatorio vier com install_hook pulado por falta de git, e porque o git
+init ainda nao tinha rodado quando o hook tentou instalar, repita esse
+estagio depois de confirmar o git.
+
+Apos a confirmacao de sucesso da montagem, squad-montador aciona
+squad-cards sozinho com a mesma frase de gatilho fixa, "Proximo passo,
+acionar o squad-cards para gerar os cards iniciais.". Aprovacao dos 9
+cards do deck fundacional, um a um ou em lote, fica com voce quando
+squad-cards devolver cards_manifest.json pro squad-montador.
+
+R (quando squad-montador perguntar o modo de aprovacao): pode aprovar o
+lote inteiro de uma vez, ja li as justificativas.
+
+---- Sincronizacao de cards no board ----
+
+NOTA OPERADOR, ponto de atencao real, ja vivido em producao. squad-cards
+NUNCA sincroniza board diretamente, por desenho, mesmo depois de gerar o
+manifesto com sucesso. Ele devolve controle pro coordenador, squad-montador
+na cadeia normal. Squad-montador tambem nunca dispara o sync sozinho, so
+fornece o comando. Se em algum momento aparecer uma mensagem dizendo que
+"so o coordenador pode acionar squad-github-sync" e nao houver coordenador
+ativo na sessao, a solucao nao e reabrir squad-triagem achando que ele
+resolve, o roteiro dele nem cobre esse passo. A solucao e chamar a skill
+direto, ela e feita pra uso avulso.
+
+Confirme gh auth status antes.
+
+/squad-github-sync favor sincronizar cards_manifest.json com GitHub Issues
+agora
+
+R (esperado): script board_sync.py roda contra
+.squad/management/tools/cards_manifest.json, com --provider github,
+idempotente, sem duplicar issue em rodada futura.
+
+---- Guardrails de code review, squad-reviewer-setup ----
+
+NOTA OPERADOR, precondicao que nao e opcional. squad-reviewer-setup nunca
+gera reviewer_context.json sozinho, por decisao deliberada de SPEC-014,
+a escolha de quais guardrails instalar exige julgamento humano sobre a
+stack real, um titulo de card generico tipo "Configurar Checkstyle" nao
+desambigua sozinho qual variante. Escreva o arquivo voce mesmo, ou peca
+pra qualquer sessao com ferramenta de escrita criar, nunca peca pro
+squad-triagem, ele so le arquivo, nunca escreve.
+
+Crie reviewer_context.json na raiz da Fabrica com este conteudo:
+
+{
+  "squad_root": "C:/Users/Windows 11/Documents/vic/produtos/venda",
+  "tipo_projeto": "java_backend",
+  "guardrails_selecionados": ["checkstyle", "pmd", "spotbugs", "archunit-java", "archunit-springboot", "nomenclatura", "comentarios"]
+}
+
+/squad-reviewer-setup rode com o contexto que acabei de criar
+
+R (esperado): `python scripts/squad_reviewer_setup.py --context reviewer_context.json`,
+gera reviewer_report.json com os sete guardrails instalados dentro de
+C:\Users\Windows 11\Documents\vic\produtos\venda\.squad\code_review\guardrails\
+e dentro do modulo de aplicacao pros archunit-*. Trecho gerado ainda
+precisa ser colado a mao no pom.xml ou build.gradle do alvo, o relatorio
+informa isso explicito, nao e passo automatico.
+
+---- Guardrails de QA, squad-qa-setup ----
+
+NOTA OPERADOR, mesma logica do reviewer, campo obrigatorio diferente,
+guardrails_qa_selecionados no plural qa, nao guardrails_selecionados.
+Hoje so existe um id valido no catalogo, k6_load_test, teste de carga.
+Resto do catalogo, tipo Playwright, ainda nao tem skill construida, nao
+invente id que nao existe.
+
+Crie qa_context.json na raiz da Fabrica com este conteudo:
+
+{
+  "squad_root": "C:/Users/Windows 11/Documents/vic/produtos/venda",
+  "tipo_projeto": "java_backend",
+  "guardrails_qa_selecionados": ["k6_load_test"]
+}
+
+/squad-qa-setup rode com o contexto que acabei de criar
+
+R (esperado): `python scripts/squad_qa_setup.py --context qa_context.json`,
+gera qa_report.json, script k6 dentro de
+C:\Users\Windows 11\Documents\vic\produtos\venda\.squad\qa\guardrails\k6\.
+
+---- / Fim Squad Fabrica, primeiro dia ----
+
+Checkpoint. Board no GitHub ja tem os 9 cards fundacionais, guardrail de
+review e de QA ja gerados dentro do alvo, so faltando colar no build. A
+partir daqui a sessao muda de diretorio pra
+C:\Users\Windows 11\Documents\vic\produtos\venda e a conversa continua em
+prompts_respostas_produto_vendas.demo, discovery de negocio e de solucao
+rodando em paralelo.
