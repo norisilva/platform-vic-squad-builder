@@ -1,43 +1,69 @@
 # Changelog
 
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0-pre-alpha] - 2026-08-27
+
+### Added
+- Selecao dinamica de perfil de instrucoes do Copilot conforme o tipo de
+  projeto, perfil generico e perfil especifico pra stack Java
+  microsservicos, escolhidos automaticamente na instanciacao da squad.
+- Persona vic-solution-arch, dona do C4 Model e das integracoes externas,
+  com deck fundacional de cards de arquitetura na instanciacao de toda
+  squad nova.
+- Scaffolding inicial da extensao VS Code VicPilot, projeto TypeScript
+  compilando em `vic-pilot/`, funcionalidade completa ainda em
+  desenvolvimento.
+- Versao em ingles da documentacao principal, `README.en.md` e paginas
+  correspondentes em `docs/`.
+
+### Changed
+- Identidade de marca migrada de squad-agentic-builder para Vic, dividida
+  em VicFramework o template estrutural, VicEngine o ecossistema de
+  agentes e scripts, e VicPilot a extensao companheira de VS Code.
+
 ## [1.3.0] - 2026-08-16
 
-### Adicionado
+### Added
 - **Instalacao Global (User Profile)**: Suporte para instalar agentes globalmente em `~/.copilot` e `~/.claude`, os tornando onipresentes em todas as pastas da IDE.
 - Menu interativo CLI adicionado ao `instalar.py` para escolher entre instalacao Global ou em Projeto.
 
-### Modificado
+### Changed
 - Arquitetura Centralizada: Remocao completa da pasta intermediaria `targets/`. O instalador agora le o agente e skills fonte e gera dinamicamente os metadados (como `tools` e `infer`) baseando-se no cliente alvo em tempo real de execucao.
 - `instalar_gui.py` totalmente refatorado com injeccao de dependencia, corrigindo APIs quebradas e adicionando suporte a Desinstalacao, Atualizacao e Instalacao no novo paradigma Global.
 - `example-squad` renomeado para `example-project` para refletir melhor a estruturacao pratica de um repositorio de software.
 - Documentacao em `docs/INSTALACAO.md` e `README.md` atualizadas com as instrucoes corretas.
+
 ## [1.2.0] - 2026-08-16
 
-### Adicionado
+### Added
 - Suporte estrutural ao GitHub Copilot.
-- Criacao da pasta \	argets/\ para separar os artefatos implantaveis de Claude Code (\	argets/claude\) e GitHub Copilot (\	argets/copilot\).
-- Instrucoes globais especificas para Copilot em \	argets/copilot/copilot-instructions.md\.
-- Fixture de teste para projetos em Copilot (\ixtures/squad-copilot\).
+- Criacao da pasta `targets/` para separar os artefatos implantaveis de Claude Code (`targets/claude`) e GitHub Copilot (`targets/copilot`).
+- Instrucoes globais especificas para Copilot em `targets/copilot/copilot-instructions.md`.
+- Fixture de teste para projetos em Copilot (`fixtures/squad-copilot`).
 
-### Modificado
-- Script \instalar.py\ atualizado com suporte aos parametros \--cliente\ e \--repo-destino\.
+### Changed
+- Script `instalar.py` atualizado com suporte aos parametros `--cliente` e `--repo-destino`.
 - Documentacao revisada para explicar a arvore de instalacao unificada.
+
 ## [1.1.0] - 2026-08-16
 
-### Adicionado
-- Script de instalacao portavel \instalar.py\ substituindo o antigo em PowerShell.
-- Hook de \pre-commit\ funcional em \skills/squad-setup/referencias/pre-commit.template\.
+### Added
+- Script de instalacao portavel `instalar.py` substituindo o antigo em PowerShell.
+- Hook de `pre-commit` funcional em `skills/squad-setup/referencias/pre-commit.template`.
 - `example-project/`: Estrutura modelo funcional ilustrando a correta montagem da doutrina.
 
-### Modificado
-- Fixtures de teste homogeneizadas para representar o design atual com codigo restrito a \src/\ e configuracoes em \.squad/\.
+### Changed
+- Fixtures de teste homogeneizadas para representar o design atual com codigo restrito a `src/` e configuracoes em `.squad/`.
+
 ## [1.0.0] - 2026-08-16
 
-### Adicionado
+### Added
 - Criacao do repositorio `squad-consultor` como unica fonte de verdade.
 - Agente `squad-consultor.agent.md`.
 - Skills migradas: `squad-setup`, `squad-preselecao`, `squad-validation`, `squad-troubleshoot`.
 - Script de instalacao `instalar.ps1` e documentacao em `docs/INSTALACAO.md`.
 - Fixtures de teste sinteticas (`squad-saudavel`, `squad-com-desvios`, `squad-em-operacao`) para validacao.
-
-
