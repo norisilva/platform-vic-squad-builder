@@ -2,14 +2,16 @@
 id: SPEC-057
 titulo: instalar.py nunca habilitou o mecanismo real de subagente do Copilot e nunca migrou infer no ramo Copilot
 severidade: alto
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-27
+corrigido_em: 2026-08-27
 fase: 10
 arquivos_afetados:
   - specifications/SPEC-057-instalador-copilot-subagente-real.md (este arquivo)
-  - instalar.py (a corrigir, ramo `cliente == 'copilot'`, linhas 146 a 150 na versao atual, nenhuma linha ainda alterada)
-  - tests/test_instalar.py ou tests/test_instalar_copilot.py novo (cobertura nova, a escrever, ver Plano de testes)
-  - fixtures/squad-saudavel/.github/agents/squad-consultor.agent.md (fixture desatualizada, nao editar sem ler a ressalva na secao Limites)
+  - instalar.py (corrigido, ramo `cliente == 'copilot'`, mais a constante de modulo AGENTES_QUE_DELEGAM_VIA_SUBAGENTE_REAL)
+  - tests/test_instalar_copilot.py (novo, 6 testes, ver Resolucao)
+  - docs/BUG_TRACKER.md (BUG-022, registro da fixture desatualizada exigido pela secao Limites)
+  - fixtures/squad-saudavel/.github/agents/squad-consultor.agent.md (fixture desatualizada, nao editada, ver a ressalva na secao Limites e BUG-022)
 dependencias:
   - Nenhuma. Fecha sozinha, independente de SPEC-058 e SPEC-059.
 relacionadas:
@@ -325,3 +327,64 @@ leitura do arquivo gerado.
   O criterio de saida aqui e sobre o codigo do instalador e o teste
   automatizado, a prova empirica de que o Copilot de verdade delega
   depois disso mora em SPEC-059.
+
+## Resolucao
+
+Corrigido em 2026-08-27, branch fix/spec-057-instalador-copilot, ciclo
+vermelho antes verde depois conforme a secao Reproducao Isolada de
+docs/MVP-HARDENING-PLAN.md.
+
+`instalar.py`, bloco `elif cliente == 'copilot':` reescrito conforme o
+plano. Nova constante de modulo `AGENTES_QUE_DELEGAM_VIA_SUBAGENTE_REAL
+= {'squad-montador'}` perto de `ENGINE_DIR`. A substituicao cega de
+`tools` virou funcao de substituicao que preserva o array original do
+fonte e so insere `'agent'` antes do colchete de fechamento quando o
+agente corrente esta na constante e ainda nao tem o literal, guarda de
+idempotencia via `re.search(r"['\"]agent['\"]")`. O nome do agente vem
+de `agent_src.name.removesuffix('.agent.md')`. A migracao de `infer`
+substitui a linha `infer: true|false` pelo par
+`disable-model-invocation` mais `user-invocable: true`, com
+`disable-model-invocation: true` exclusivo de `squad-triagem` e `false`
+pros outros cinco. Fonte futuro sem linha `infer` cai na rede de
+seguranca que injeta o mesmo par antes do `---` de fechamento do
+frontmatter. O campo `agents` nao foi adicionado, decisao deliberada do
+item 3 do Plano de correcao. Ramo `cliente == 'claude'` byte a byte
+intocado.
+
+`tests/test_instalar_copilot.py`, novo, 6 testes, `instalar.instalar([
+('copilot', tmp_path / '.github')], is_global=False)` rodado de
+verdade contra diretorio temporario, sem mock, conferindo por leitura
+dos arquivos gerados os pontos 1 a 6 do Plano de testes. Alem do ponto
+3 literal, o teste tambem confere que os quatro agentes sem delegacao
+real preservam exatamente a linha `tools` do fonte, exigencia do
+"Ponto que nao pode mudar" do item 1 do Plano de correcao, e o teste do
+ponto 2 exige igualdade exata da linha `tools` do montador contra o
+fonte mais `'agent'` no fim, endurecimento saido de revisao adversarial
+pos implementacao, mera presenca passaria mesmo com o clobber antigo
+mantido. Vermelho
+confirmado antes da correcao, os 6 testes falharam contra o codigo
+antigo exatamente pelos dois sintomas descritos, todo agente saia com
+`['vscode', 'execute', 'read']` e com `infer: false`. Verde depois. O
+ponto 7 do Plano de testes fica coberto pelos tres testes de
+tests/test_instalar.py sob SPEC-027, que passaram sem nenhuma
+alteracao.
+
+`pytest tests/ -q` completo, 391 passed, 3 skipped, os tres skips sao
+os testes de fixtures desabilitados antes desta spec no commit 7e99ecb,
+nenhuma regressao.
+
+Conferencia manual tambem feita, instalacao real contra diretorio de
+teste, `squad-triagem.agent.md` sai com `tools: ['read']` e
+`disable-model-invocation: true`, `squad-montador.agent.md` sai com
+`tools: ['execute', 'read', 'agent']` e `disable-model-invocation:
+false`, os outros quatro preservam o `tools` do fonte, todos os seis
+com `user-invocable: true` e nenhuma linha `infer:` sobrando.
+
+Registro exigido pela secao Limites feito em docs/BUG_TRACKER.md,
+BUG-022, a fixture `fixtures/squad-saudavel/.github/agents/squad-consultor.agent.md`
+ficou desatualizada em relacao ao formato real gerado e nao foi editada,
+de proposito.
+
+Ressalva do Criterio de Saida mantida, nada aqui foi validado dentro de
+uma instancia real de VS Code com Copilot rodando, a prova empirica de
+delegacao mora em SPEC-059.

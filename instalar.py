@@ -13,6 +13,12 @@ ARTEFATOS_RUNTIME = (
     "squad_config.lock.json", "intake_form.tmp",
 )
 
+# Agentes que delegam via mecanismo real de subagente do Copilot, consulta
+# isolada sem turno de humano no meio. Somente esses ganham 'agent' em tools
+# no ramo copilot. SPEC-057 autoriza apenas squad-montador, que chama
+# squad-cards de forma deterministica.
+AGENTES_QUE_DELEGAM_VIA_SUBAGENTE_REAL = {'squad-montador'}
+
 def instalar_motor(base_dir, repo_root):
     # Copia o motor auto-contido para repo_root/.squad-consultor. O bundle
     # inclui scripts, template, prompts e a skill squad-setup, da qual o
@@ -144,10 +150,33 @@ def instalar(clientes, is_global=False):
                     content,
                 )
             elif cliente == 'copilot':
-                # Copilot: ferramentas do vscode e manter infer
-                content = re.sub(r"tools:\s*\[.*\]", "tools: ['vscode', 'execute', 'read']", content)
-                if 'infer:' not in content:
-                    content = re.sub(r"\n---\n", "\ninfer: false\n---\n", content, count=1)
+                # Copilot: preserva o tools curado por agente do fonte e so
+                # adiciona 'agent' em quem delega via subagente real, sem o
+                # literal a delegacao automatica fica desligada por
+                # construcao, SPEC-057.
+                nome_agente = agent_src.name.removesuffix('.agent.md')
+                delega_de_verdade = nome_agente in AGENTES_QUE_DELEGAM_VIA_SUBAGENTE_REAL
+
+                def _preservar_tools_e_adicionar_agent(m):
+                    bloco = m.group(0)
+                    if delega_de_verdade and re.search(r"['\"]agent['\"]", bloco) is None:
+                        bloco = re.sub(r"\]\s*$", ", 'agent']", bloco)
+                    return bloco
+
+                content = re.sub(r"tools:\s*\[.*\]", _preservar_tools_e_adicionar_agent, content)
+
+                # Migra infer, deprecado desde VS Code 1.109, pro par atual
+                # disable-model-invocation e user-invocable. squad-triagem e o
+                # unico bloqueado como subagente, e ponto de entrada da
+                # esteira e nunca deve ser convocado por outro agente.
+                disable_valor = 'true' if nome_agente == 'squad-triagem' else 'false'
+                novo_bloco = f"disable-model-invocation: {disable_valor}\nuser-invocable: true\n"
+                if re.search(r"infer:\s*(true|false)\n?", content):
+                    content = re.sub(r"infer:\s*(true|false)\n?", novo_bloco, content)
+                else:
+                    # Fonte futuro sem linha infer nao pode sair sem campo de
+                    # controle de invocacao.
+                    content = re.sub(r"\n---\n", f"\n{novo_bloco}---\n", content, count=1)
 
             dest_file = agent_dest_dir / agent_src.name
             with open(dest_file, 'w', encoding='utf-8') as f:

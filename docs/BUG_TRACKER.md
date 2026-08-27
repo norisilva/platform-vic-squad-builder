@@ -382,3 +382,21 @@ O relato original supunha que a extracao automatica de guardrails, guardrails_ex
 agent/squad-montador.agent.md ganhou o passo 12 do Protocolo de Montagem, avisando que reviewer_context.json e qa_context.json nunca sao gerados automaticamente, nem pela montagem nem pelo sync de cards, e apontando o passo 1 do Protocolo Normal de agent/squad-reviewer-setup.agent.md ou agent/squad-qa-setup.agent.md conforme o caso, junto da frase de invocacao pronta em prompts/setup-reviewer.md, para o humano montar o arquivo certo antes de chamar o agente especialista. Nenhuma mudanca em SPEC-014 nem SPEC-016, as duas continuam vigentes exatamente como desenhadas, escolha de guardrails_selecionados continua exclusivamente do humano ou do squad-triagem.
 
 Arquivos alterados: agent/squad-montador.agent.md, docs/BUG_TRACKER.md.
+
+## BUG-022
+
+- Data: 2026-08-27
+- Roteiro de Origem: SPEC-057, secao Limites, registro exigido pela propria spec
+- Severidade: Baixa (Divergencia Documental)
+- Descricao: fixtures/squad-saudavel/.github/agents/squad-consultor.agent.md documenta em comentario um formato Copilot diferente do que instalar.py passou a gerar de verdade apos SPEC-057.
+- Status: Registrado, correcao fora do escopo da SPEC-057
+
+### Causa raiz
+
+A fixture e de outro sistema de doutrina, preservada intocada de proposito desde SPEC-013, secao "Achado Critico Durante a Implementacao, NAO Renomear os Fixtures". Ela descreve `tools: [search/codebase, read/terminalLastCommand, exec, write]`, mais os campos `agents: []` e `user-invocable: true`, formato que nenhum `agent/*.agent.md` fonte real tem hoje. Com SPEC-057 aplicada, o ramo Copilot de instalar.py gera frontmatter com tools preservado do fonte, `disable-model-invocation` e `user-invocable`, entao passam a existir duas descricoes canonicas incompativeis de formato Copilot no repositorio. Nenhum teste em tests/ compara a saida real de instalar.py contra essa fixture, entao nada quebra, o risco e so de confusao pra quem estender a correcao depois.
+
+### Correcao
+
+Nenhuma aplicada, de proposito. SPEC-057 proibe editar a fixture por ela pertencer a outra doutrina e manda apenas registrar a divergencia. Quem for atualizar a fixture no futuro deve abrir spec propria e reler a ressalva de SPEC-013 antes.
+
+Arquivos alterados: docs/BUG_TRACKER.md.
