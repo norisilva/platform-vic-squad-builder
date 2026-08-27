@@ -1,4 +1,4 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -22,6 +22,39 @@ export class App {
 
   targetType = signal('project');
   targetProject = signal('');
+
+  // Exemplos ilustrativos da arvore de pastas na etapa "Calado do Navio".
+  // Puramente cosmetico, nao restringe nem valida o caminho digitado pelo
+  // usuario, so ajuda a comunicar que a fabrica serve qualquer arquitetura.
+  readonly archExamples = [
+    {
+      label: 'Microsserviços',
+      root: 'fabrica-vendas/',
+      note: 'instale aqui',
+      branches: ['microservice-pagamentos/', 'microservice-carrinho/']
+    },
+    {
+      label: 'Dados (Python / Jupyter)',
+      root: 'fabrica-dados/',
+      note: 'instale aqui',
+      branches: ['notebooks/', 'pipelines/', 'src/']
+    },
+    {
+      label: 'Monólito',
+      root: 'sistema-erp/',
+      note: 'instale aqui',
+      branches: ['app/', 'config/', 'tests/']
+    },
+    {
+      label: 'Jogos',
+      root: 'estudio-jogo/',
+      note: 'instale aqui',
+      branches: ['assets/', 'scripts/', 'builds/']
+    }
+  ];
+  archExampleIndex = signal(0);
+  activeArchExample = computed(() => this.archExamples[this.archExampleIndex()]);
+
   agentSelection = signal('1');
   repoUrl = signal('https://github.com/norisilva/squad-consultor');
 

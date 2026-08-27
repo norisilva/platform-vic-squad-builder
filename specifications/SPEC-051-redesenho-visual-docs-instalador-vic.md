@@ -16,6 +16,7 @@ arquivos_afetados:
   - installer-ui/src/app/app.html, installer-ui/src/app/app.css, installer-ui/src/app/app.ts, installer-ui/src/styles.css, installer-ui/src/index.html, editados, projeto Angular confirmado
   - installer-ui/angular.json, editado, budget de CSS por componente ajustado de 4kB para 8kB
   - instalar_gui.py (analisado, sem alteracao, nao tem configuracao de janela nativa nem webview pra tocar, so http.server) e iniciar_gui.bat (fora do escopo desta execucao)
+  - installer-ui/src/app/app.html, installer-ui/src/app/app.css, installer-ui/src/app/app.ts (quinta rodada), etapa Calado do Navio ganhou seletor de exemplo de arquitetura, microsservicos deixou de ser o unico exemplo mostrado
 ---
 
 ## Objetivo
@@ -525,6 +526,57 @@ Escopo desta rodada, `docs/` apenas, por pedido explicito do usuario,
 relatadas na secao "Terceira extensao de escopo" acima sobre
 `installer-ui/` e `instalar_gui.py` sao da outra frente concorrente,
 nao desta rodada.
+
+## Quinta extensao de escopo, exemplo de arquitetura deixa de ser so microsservicos
+
+Rodada seguinte, sessao nova, mesma SPEC-051. Pedido do usuario, a etapa
+Calado do Navio (etapa 2 do instalador) so mostrava um exemplo de arvore
+de pastas, arquitetura de microsservicos, "fabrica-vendas/", com
+"microservice-pagamentos/" e "microservice-carrinho/" como galhos, e o
+paragrafo de introducao (`step-lede`) citava "microsservicos" no texto
+fixo. Isso passava a impressao de que a fabrica so serve esse tipo de
+arquitetura, quando na pratica serve qualquer organizacao de projeto.
+Pedido explicito, cobrir pelo menos tres arquiteturas, microsservicos,
+projeto de dados com Python/Jupyter e monolitos diversos, ampliado
+durante a mesma sessao pra incluir tambem projetos de jogos.
+
+Decisao de design perguntada ao usuario antes de implementar, por
+mudar a estrutura visual da tela, tres opcoes levantadas, seletor de
+abas trocando a arvore ilustrada, tres blocos estaticos simultaneos, ou
+so texto generico sem arvore nenhuma. Usuario escolheu seletor de abas,
+opcao recomendada, por reforcar a mensagem de forma interativa sem
+aumentar a densidade visual da tela pra quem so quer ver o exemplo mais
+proximo do proprio projeto.
+
+**`installer-ui/`, Etapa 2, Calado do Navio:**
+- `step-lede` reescrito, deixou de citar "microsservicos" especificamente,
+  passou a dizer que a fabrica funciona com qualquer arquitetura e convida
+  a olhar o exemplo mais proximo do projeto do usuario logo abaixo.
+- Novo array `archExamples` em `app.ts`, quatro entradas, label, root da
+  arvore, nota "instale aqui" e lista de galhos, microsservicos (exemplo
+  antigo preservado sem alteracao), dados Python/Jupyter (`fabrica-dados/`,
+  `notebooks/`, `pipelines/`, `src/`), monolito (`sistema-erp/`, `app/`,
+  `config/`, `tests/`) e jogos (`estudio-jogo/`, `assets/`, `scripts/`,
+  `builds/`). Novo signal `archExampleIndex` mais `computed` derivado
+  `activeArchExample`, puramente ilustrativo, nao le nem grava em lugar
+  nenhum, nao interfere no `targetProject` real digitado pelo usuario nem
+  no payload que `install()` manda pro backend.
+- `app.html`, a arvore fixa que antes tinha os tres `tree-row` escritos a
+  mao virou dois `*ngFor`, um pro grupo de abas (`.arch-tabs`/`.arch-tab`,
+  toggle button simples com `aria-pressed`, nao tab ARIA completo porque
+  nao ha paineis de conteudo separados por teclado alem da propria arvore)
+  e outro pros galhos da arvore ativa, elimina duplicacao de markup que a
+  versao anterior so tinha porque so existia um exemplo.
+- CSS novo `.arch-tabs`/`.arch-tab` em `app.css`, pill discreto, mesma
+  paleta ambar/navy e fonte mono ja usada no resto da tela, sem efeito de
+  elevacao ou glass novo, consistente com a diretriz de design sobrio ja
+  fechada nesta SPEC, nenhuma gamificacao. `.factory-tree` teve o
+  `margin-top` reduzido de `1.1rem` pra `0.7rem` pra nao duplicar o
+  espacamento que as abas novas ja trazem acima dela.
+- Build de producao validado, `ng build --configuration production`, sem
+  erro. Confirmado por screenshot real via Chromium headless das quatro
+  abas, incluindo a troca de exemplo ao clicar, zero erro de console em
+  todas.
 
 ## Criterio de Saida
 
