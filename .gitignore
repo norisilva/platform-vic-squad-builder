@@ -15,3 +15,9 @@ squad_run.harness.json
 # metadado de log de uma montagem especifica, nunca conteudo de squad.
 # Casa em qualquer profundidade, inclusive dentro de projects/loja-virtual/.
 pipeline_report.json
+
+# Bundle auto-contido do motor da Fabrica, instalado por instalar.py na
+# raiz do proprio repositorio durante teste local, ver ENGINE_DIR em
+# instalar.py. Nunca versionado, artefato regenerado por
+# "python instalar.py --destino .".
+.squad-consultor/

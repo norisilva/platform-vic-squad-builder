@@ -19,7 +19,12 @@ import specs_lookup  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SPECS_DIR = REPO_ROOT / "specifications"
 
-IGNORAR_DIRS = {".git", "__pycache__", "node_modules", "scratch", "squad-echo", "projects", "fixtures", "example-project", "tests"}
+# .squad-consultor e o bundle auto-contido que instalar.py grava na raiz
+# do proprio repositorio durante teste local, nunca versionado, ver
+# ENGINE_DIR em instalar.py e a entrada correspondente em .gitignore.
+# Copia congelada de scripts/ antigos, citaria squad-operador so por
+# estar desatualizada, nunca reflete o codigo fonte atual deste repo.
+IGNORAR_DIRS = {".git", "__pycache__", "node_modules", "scratch", "squad-echo", "projects", "fixtures", "example-project", "tests", ".squad-consultor"}
 
 # Arquivos que citam "squad-operador" de proposito, em sentido historico
 # ou de meta-checagem, nunca como instrucao viva pro usuario invocar um
