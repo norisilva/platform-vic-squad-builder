@@ -131,3 +131,25 @@ Status `corrigido`. Bloqueio original removido, etapa 1 ja rodou de
 verdade, etapas 2 a 4 continuam so como plano, sem execucao
 autorizada, corrigido aqui cobre o discovery e o plano fechado, nao a
 traducao executada.
+
+## Correcao de rumo, etapa 3 destravada pro README raiz
+
+Decisao explicita do usuario, pedida em sessao posterior. Fecha a
+convencao de estrutura de arquivo que a etapa 3 deixava pendente,
+sufixo de idioma no nome do arquivo, `README.en.md` ao lado de
+`README.md`, nunca pasta separada por idioma. Justificativa, README
+raiz e a unica peca traduzida ate agora, GitHub renderiza `README.md`
+direto na pagina do repositorio e um sufixo fica visivel ali sem
+depender de subpasta, pasta separada faria sentido so se o volume de
+arquivo traduzido crescesse a ponto de justificar espelhar `docs/`
+inteiro, o que nao e o caso agora. Toda traducao futura de novo
+arquivo de documentacao de usuario final segue o mesmo sufixo,
+`arquivo.en.md` ou `arquivo.en.html`, nunca pasta `en/` separada,
+pra nao misturar as duas convencoes que a etapa 3 original ja
+proibia.
+
+Autoriza a execucao da traducao do README raiz especificamente,
+`README.md` para `README.en.md`, seguindo o glossario ja fechado na
+etapa 2. Nao autoriza traduzir nenhum outro arquivo da categoria
+usuario final ainda, `docs/` inteiro, `instalar.py`, `instalar_gui.py`
+e `installer-ui/` continuam pendentes de decisao futura especifica.

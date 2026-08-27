@@ -1,5 +1,7 @@
 # Vic Squad Builder
 
+[Read in English](README.en.md)
+
 **Uma fábrica que constrói squads agênticas, não um chat que dá conselho.**
 
 > Mil anos atrás, sem satélite, sem mapa fixo, o navegador nórdico cruzava o Atlântico Norte guiado por estrela, corrente e instinto calibrado por travessia real. Hoje o oceano mudou de forma, dado distribuído no lugar de água aberta, arquitetura que muda sob os pés, prazo que não espera bonança. O Vic Squad Builder não promete piloto automático nem sorte. Promete instrumento de precisão, rota clara antes da partida, e uma tripulação especializada pronta antes da tempestade chegar.
