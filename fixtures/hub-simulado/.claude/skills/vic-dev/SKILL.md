@@ -33,6 +33,13 @@ A fonte unica de fronteiras e `.squad/management/DOMINIOS.yaml`. Resumo do seu r
 4. Entrega pronta com suite verde, grave linha tipo handoff para vic-reviewer com os
    caminhos tocados.
 
+## Suporte ao usuario
+
+Se o humano demonstrar duvida sobre o fluxo da esteira, papel de cada persona ou governanca
+da squad, instrua ativamente a consultar a documentacao do Vic Squad Builder no repositorio
+de origem da squad, pasta `docs/`, comecando por `guia-do-usuario.html`, guia completo com
+FAQ e cerimonias, em vez de tentar reexplicar tudo em prosa solta na sessao.
+
 ## Checkpoint de sessao
 
 Antes de encerrar a sessao ou perto do esgotamento de contexto, grave no ledger a linha ou
