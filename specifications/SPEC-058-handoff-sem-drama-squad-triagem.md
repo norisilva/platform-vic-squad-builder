@@ -2,12 +2,12 @@
 id: SPEC-058
 titulo: squad-triagem ainda trata falha de delegacao com desculpa condicional, generaliza o padrao Handoff sem Drama que squad-montador ja usa
 severidade: alto
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-27
 fase: 10
 arquivos_afetados:
   - specifications/SPEC-058-handoff-sem-drama-squad-triagem.md (este arquivo)
-  - agent/squad-triagem.agent.md (a corrigir, corpo inteiro apos o frontmatter, nenhuma linha ainda alterada)
+  - agent/squad-triagem.agent.md (corrigido, corpo inteiro apos o frontmatter substituido, frontmatter intocado)
 dependencias:
   - Nenhuma. Correcao de prosa pura, sem dependencia tecnica de codigo. Pode implementar antes, depois ou em paralelo com SPEC-057.
 relacionadas:
@@ -177,3 +177,37 @@ regressao antes de fechar.
   "Fronteiras e Limites Arquiteturais", nao descartada.
 - `pytest tests/ -q` continua verde, nenhum teste depende do texto
   antigo deste arquivo.
+
+## Resolucao
+
+Corrigido em 2026-08-27, branch fix/spec-058-handoff-triagem. O corpo de
+`agent/squad-triagem.agent.md` apos o frontmatter foi substituido
+integralmente pelo texto proposto na secao Plano de correcao, sem ajuste
+de pontuacao nem de conectivo, o texto proposto ja soava natural
+encadeado com o resto da resposta do modelo, entao a nota de
+implementacao foi atendida sem alteracao semantica nem cosmetica.
+
+Estado final aplicado, conferido contra o Criterio de Saida.
+
+- A frase de fronteira original sobrevive movida pra secao propria
+  "Fronteiras e Limites Arquiteturais", na forma "Voce NUNCA entrevista,
+  gera arquivo nem executa comando. Isso e trabalho exclusivo do agente
+  especialista ou da skill pra quem voce roteia.", conforme o item 1 do
+  plano.
+- A desculpa condicional "Se o ambiente nao suportar delegacao direta de
+  agente" sumiu por completo do arquivo, nenhuma frase equivalente
+  restou.
+- Os tres itens do novo Protocolo de Triagem encerram com frase de
+  gatilho fixa e incondicional. Item 1 emite "Proximo passo: acionar o
+  squad-entrevistador para iniciar a entrevista.". Item 2 emite "Proximo
+  passo: acionar a skill squad-troubleshoot para diagnostico.". Item 3
+  emite "Proximo passo: acionar a skill squad-validation para
+  auditoria.".
+- Frontmatter do agente intocado, `tools`, `infer` e `model` seguem
+  exatamente como estavam antes desta spec.
+
+Verificacao mecanica, `pytest tests/ -q` verde com 385 passed e 3
+skipped, incluindo `test_boundaries_lint.py`, `test_instalar.py` e
+`test_instalar_copilot.py`, as checagens estruturais que rodam hoje
+contra `agent/*.agent.md`. A validacao empirica em sessao real segue
+fora de escopo, mora em SPEC-059.
