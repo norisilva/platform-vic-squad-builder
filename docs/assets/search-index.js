@@ -620,5 +620,155 @@ window.SEARCH_INDEX = [
     "pageTitleNorm": "guia do usuario — vic squad builder",
     "headingNorm": "documentacao tecnica",
     "textNorm": "este guia e a porta de entrada. pra decisao de arquitetura, contrato de agente e criterio de fase, a fonte fica nos documentos tecnicos do repositorio."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "o-que-ja-esta-de-pe-o-que-ainda-e-planta",
+    "heading": "O que já está de pé . O que ainda é planta .",
+    "text": "A Vic Squad Builder já roda em produção como fábrica de squads agênticas. Este material mostra essa versão de hoje ao lado da versão 1.0 que o radar de ideias do produto aponta, com a fronteira explícita entre o que já é real, o que está...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "o que ja esta de pe . o que ainda e planta .",
+    "textNorm": "a vic squad builder ja roda em producao como fabrica de squads agenticas. este material mostra essa versao de hoje ao lado da versao 1.0 que o radar de ideias do produto aponta, com a fronteira explicita entre o que ja e real, o que esta..."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "o-que-ja-esta-de-pe",
+    "heading": "O que já está de pé",
+    "text": "A Fábrica constrói squads, o Produto opera dentro de uma squad já construída. Nenhum agente da Fábrica roda dentro de uma squad instanciada, nenhuma persona do Produto roda no repositório da Fábrica. Doutrina fechada, em produção....",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "o que ja esta de pe",
+    "textNorm": "a fabrica constroi squads, o produto opera dentro de uma squad ja construida. nenhum agente da fabrica roda dentro de uma squad instanciada, nenhuma persona do produto roda no repositorio da fabrica. doutrina fechada, em producao...."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "agentes-da-fabrica",
+    "heading": "Agentes da Fábrica",
+    "text": "squad-triagem Identifica o objetivo e roteia pro agente certo squad-entrevistador Entrevista o time, grava a configuração squad-montador Instancia a squad no disco squad-cards Extrai os cards de fundação iniciais squad-reviewer-setup Monta...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "agentes da fabrica",
+    "textNorm": "squad-triagem identifica o objetivo e roteia pro agente certo squad-entrevistador entrevista o time, grava a configuracao squad-montador instancia a squad no disco squad-cards extrai os cards de fundacao iniciais squad-reviewer-setup monta..."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "personas-do-produto",
+    "heading": "Personas do Produto",
+    "text": "vic-biz Descoberta de negócio, BRD estruturado vic-pm Dona do backlog, do ROADMAP e das Issues vic-arch Decisão arquitetural, fiscal das catracas vic-dev Implementa com TDD em src/ vic-reviewer Revisão mecânica, delega ao agente isolado...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "personas do produto",
+    "textNorm": "vic-biz descoberta de negocio, brd estruturado vic-pm dona do backlog, do roadmap e das issues vic-arch decisao arquitetural, fiscal das catracas vic-dev implementa com tdd em src/ vic-reviewer revisao mecanica, delega ao agente isolado..."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "seis-invariantes-que-nunca-se-quebram",
+    "heading": "Seis invariantes que nunca se quebram",
+    "text": "01 Agente isolado nunca escreve no ledger. 02 Nenhuma persona do produto roda na fábrica. 03 Fábrica só conversa por arquivo JSON em disco. 04 Produto só conversa por linha no ledger. 05 Board sync é utilitário, nunca agente ou persona. 06...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "seis invariantes que nunca se quebram",
+    "textNorm": "01 agente isolado nunca escreve no ledger. 02 nenhuma persona do produto roda na fabrica. 03 fabrica so conversa por arquivo json em disco. 04 produto so conversa por linha no ledger. 05 board sync e utilitario, nunca agente ou persona. 06..."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "catracas-de-fase-ja-fechadas",
+    "heading": "Catracas de fase já fechadas",
+    "text": "fechada Fase 1 → 2 fechada Fase 2 → 3 fechada Fase 3 → 4 fechada Última entrega Golden path do Copilot no instalador , SPEC-060. O instalador virou padrão o formato Copilot, tornou o seletor squad-triagem obrigatório e passou a ensinar o...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "catracas de fase ja fechadas",
+    "textNorm": "fechada fase 1 → 2 fechada fase 2 → 3 fechada fase 3 → 4 fechada ultima entrega golden path do copilot no instalador , spec-060. o instalador virou padrao o formato copilot, tornou o seletor squad-triagem obrigatorio e passou a ensinar o..."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "o-que-ja-comecou-a-sair-do-papel",
+    "heading": "O que já começou a sair do papel",
+    "text": "Uma frente com SPEC aberta, nem \"de pé\" como a Folha 02, nem ideia crua como a Folha 04.",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "o que ja comecou a sair do papel",
+    "textNorm": "uma frente com spec aberta, nem \"de pe\" como a folha 02, nem ideia crua como a folha 04."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "multi-ide-extensao-vs-code",
+    "heading": "Multi-IDE + extensão VS Code",
+    "text": "Claude Code e GitHub Copilot funcionando lado a lado. O golden path do instalador já entrega Copilot como padrão, a extensão de VS Code companheira, camada determinística separada dos dois clientes, segue em discovery.",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "multi-ide + extensao vs code",
+    "textNorm": "claude code e github copilot funcionando lado a lado. o golden path do instalador ja entrega copilot como padrao, a extensao de vs code companheira, camada deterministica separada dos dois clientes, segue em discovery."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "como-fica-a-fabrica-se-o-radar-inteiro-vingar",
+    "heading": "Como fica a fábrica, se o radar inteiro vingar",
+    "text": "Oito ideias cruas registradas no radar do produto, nenhuma delas é SPEC ainda, nenhuma tem desenho fechado. Agrupadas aqui em quatro frentes pra ficar legível numa apresentação, sem esconder que cada uma ainda tem pergunta em aberto real.",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "como fica a fabrica, se o radar inteiro vingar",
+    "textNorm": "oito ideias cruas registradas no radar do produto, nenhuma delas e spec ainda, nenhuma tem desenho fechado. agrupadas aqui em quatro frentes pra ficar legivel numa apresentacao, sem esconder que cada uma ainda tem pergunta em aberto real."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "painel-vivo-da-squad",
+    "heading": "Painel vivo da squad",
+    "text": "Instalador vira painel de controle contínuo, não só execução única. Status de agente e skill, configurado ou não, diagnóstico à mão. Indicador do trabalho real da squad, handoff, taxa de aprovação, exportável pra Tableau ou Power BI.",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "painel vivo da squad",
+    "textNorm": "instalador vira painel de controle continuo, nao so execucao unica. status de agente e skill, configurado ou nao, diagnostico a mao. indicador do trabalho real da squad, handoff, taxa de aprovacao, exportavel pra tableau ou power bi."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "organizacao-que-se-cuida-sozinha",
+    "heading": "Organização que se cuida sozinha",
+    "text": "Histórico em camadas por domínio, estilo glacier, recente perto da mão, profundo fora do caminho. Disparo automático a cada feature de verdade fechada, cruzando ledger com o ROADMAP. 90% do trabalho é mecânico, mover, varrer referência,...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "organizacao que se cuida sozinha",
+    "textNorm": "historico em camadas por dominio, estilo glacier, recente perto da mao, profundo fora do caminho. disparo automatico a cada feature de verdade fechada, cruzando ledger com o roadmap. 90% do trabalho e mecanico, mover, varrer referencia,..."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "templates-sem-teto",
+    "heading": "Templates sem teto",
+    "text": "Do eixo de negócio, linguagem, nuvem, produto novo ou existente, já resolvido por seleção dentro do template único. Até uma pasta custom-templates aberta, onde a própria corporação cria o template dela. Validadores, guardrails e um...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "templates sem teto",
+    "textNorm": "do eixo de negocio, linguagem, nuvem, produto novo ou existente, ja resolvido por selecao dentro do template unico. ate uma pasta custom-templates aberta, onde a propria corporacao cria o template dela. validadores, guardrails e um..."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "camada-de-agentes-globais",
+    "heading": "Camada de agentes globais",
+    "text": "Duas direções distintas, integrar com agente corporativo que já existe, e criar agente novo desacoplado da Vic que a própria Vic também usa, bem integrado. Integrar com quem já existe, como o IAMASHITA , agente Copilot que a corporação já...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "camada de agentes globais",
+    "textNorm": "duas direcoes distintas, integrar com agente corporativo que ja existe, e criar agente novo desacoplado da vic que a propria vic tambem usa, bem integrado. integrar com quem ja existe, como o iamashita , agente copilot que a corporacao ja..."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "uma-ideia-que-desenhamos-inteira-e-descartamos",
+    "heading": "Uma ideia que desenhamos inteira e descartamos",
+    "text": "Transição automática de card no board chegou a virar rascunho de SPEC completo, seis estágios, RBAC por persona, correlação por handoff do ledger. Um red team achou quatro classes de risco real no desenho. Causa raiz do abandono,...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "uma ideia que desenhamos inteira e descartamos",
+    "textNorm": "transicao automatica de card no board chegou a virar rascunho de spec completo, seis estagios, rbac por persona, correlacao por handoff do ledger. um red team achou quatro classes de risco real no desenho. causa raiz do abandono,..."
+  },
+  {
+    "page": "visao-1.0.html",
+    "pageTitle": "Visão 1.0 — Vic Squad Builder",
+    "id": "a-mesma-catraca-mais-longa",
+    "heading": "A mesma catraca, mais longa",
+    "text": "Mesmo mecanismo de catraca que já governa o roadmap da própria Fábrica, esticado até onde o radar aponta hoje. As primeiras paradas têm critério fechado e validador automático, as últimas ainda não têm nem data. Fechada Fase 0 → 1, base do...",
+    "pageTitleNorm": "visao 1.0 — vic squad builder",
+    "headingNorm": "a mesma catraca, mais longa",
+    "textNorm": "mesmo mecanismo de catraca que ja governa o roadmap da propria fabrica, esticado ate onde o radar aponta hoje. as primeiras paradas tem criterio fechado e validador automatico, as ultimas ainda nao tem nem data. fechada fase 0 → 1, base do..."
   }
 ];

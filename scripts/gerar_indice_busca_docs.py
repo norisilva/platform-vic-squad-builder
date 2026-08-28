@@ -37,6 +37,7 @@ PAGINAS = [
     "fronteiras.html",
     "catracas.html",
     "guia-do-usuario.html",
+    "visao-1.0.html",
 ]
 
 HEADING_RE = re.compile(r"<h([1-3])([^>]*)>(.*?)</h\1>", re.DOTALL | re.IGNORECASE)

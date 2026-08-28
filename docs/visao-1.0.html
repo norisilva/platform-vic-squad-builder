@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visão 1.0 &mdash; Vic Squad Builder</title>
+<meta name="description" content="O que já está de pé na Vic Squad Builder hoje e a planta da versão 1.0, lado a lado, com a fronteira clara entre o que já roda, o que está em obra e o que ainda é ideia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#0b2038;
+  --ground-panel:#102a4a;
+  --ground-panel-2:#153458;
+  --grid-line:rgba(142,193,230,.07);
+  --hair:#2a4d75;
+  --hair-soft:#1c3a5c;
+  --ink:#eaf3fa;
+  --ink-soft:#9cc0dd;
+  --ink-faint:#6690b3;
+  --built:#7ed7ff;
+  --built-dim:#3d7ea3;
+  --built-wash:rgba(126,215,255,.1);
+  --vision:#f3ab3f;
+  --vision-dim:#a97527;
+  --vision-wash:rgba(243,171,63,.09);
+  --reject:#e07a57;
+  --reject-dim:#8f4a34;
+  --reject-wash:rgba(224,122,87,.09);
+  --font-display:'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-head:'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+  --font-body:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+body{
+  margin:0;
+  background-color:var(--ground);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size:44px 44px;
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+
+::selection{background:var(--vision);color:#1a1206;}
+
+a{color:var(--built);text-decoration-color:var(--built-dim);text-underline-offset:3px;}
+a:hover{color:var(--vision);}
+a:focus-visible, button:focus-visible{outline:2px solid var(--vision);outline-offset:3px;border-radius:2px;}
+
+h1,h2,h3,h4{margin:0;font-weight:700;text-wrap:balance;color:var(--ink);}
+p{margin:0;max-width:62ch;}
+.mono{font-family:var(--font-mono);}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(1.1rem,4vw,3rem);}
+
+/* ---------- in-page index bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(11,32,56,.86);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--hair-soft);
+}
+.topbar-inner{
+  max-width:1180px;margin:0 auto;padding:.75rem clamp(1.1rem,4vw,3rem);
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+}
+.topbar-mark{
+  display:flex;align-items:center;gap:.5rem;
+  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;color:var(--ink-soft);
+  text-transform:uppercase;text-decoration:none;
+}
+.topbar-mark:hover{color:var(--built);}
+.topbar-mark svg{width:16px;height:16px;stroke:var(--built);flex:none;}
+.topbar nav{display:flex;gap:1.35rem;flex-wrap:wrap;}
+.topbar nav a{
+  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--ink-soft);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px;
+}
+.topbar nav a:hover{color:var(--built);border-color:var(--built-dim);}
+
+/* ---------- corner-mark sheet frame ---------- */
+.sheet{position:relative;padding:4.5rem 0 3.5rem;border-top:1px solid var(--hair-soft);}
+.sheet:first-of-type{border-top:none;}
+.sheet-tag{
+  position:absolute;top:1.6rem;left:0;
+  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.08em;color:var(--ink-faint);
+  text-transform:uppercase;
+}
+.sheet-tag::before{content:'';display:inline-block;width:7px;height:7px;border:1px solid var(--ink-faint);margin-right:.5rem;transform:translateY(-1px);}
+.sheet-rev{
+  position:absolute;top:1.6rem;right:0;
+  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.05em;color:var(--ink-faint);
+}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:var(--font-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-soft);margin-bottom:.9rem;
+}
+.eyebrow .swatch{width:9px;height:9px;border-radius:1px;flex:none;}
+.sw-built{background:var(--built);}
+.sw-transit{background:linear-gradient(135deg, var(--built) 50%, var(--vision) 50%);}
+.sw-vision{background:var(--vision);}
+.sw-reject{background:var(--reject);}
+
+/* ---------- hero ---------- */
+.hero{padding-top:6rem;}
+.hero-head{max-width:920px;}
+.hero h1{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:clamp(2.5rem, 6.4vw, 5rem);
+  line-height:.98;
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+}
+.hero h1 .a{color:var(--built);}
+.hero h1 .b{color:var(--vision);}
+.hero-sub{margin-top:1.5rem;font-size:1.08rem;color:var(--ink-soft);max-width:58ch;}
+
+.legend{
+  display:flex;flex-wrap:wrap;gap:1.6rem;margin-top:2.4rem;padding-top:1.6rem;
+  border-top:1px dashed var(--hair-soft);
+}
+.legend-item{display:flex;align-items:center;gap:.55rem;font-family:var(--font-mono);font-size:.78rem;color:var(--ink-soft);}
+.legend-item .swatch{width:10px;height:10px;border-radius:2px;flex:none;}
+
+/* ---------- radial diagram ---------- */
+.diagram-frame{
+  margin-top:3.5rem;display:flex;justify-content:center;
+  width:100vw;position:relative;left:50%;right:50%;margin-left:-50vw;margin-right:-50vw;
+  padding:1rem clamp(1.1rem,4vw,3rem) 0;
+}
+.diagram-frame svg{width:100%;max-width:1500px;height:auto;}
+.node-built rect{fill:var(--ground-panel-2);stroke:var(--built);stroke-width:1.8;}
+.node-built text{fill:var(--ink);}
+.node-vision rect{fill:var(--ground-panel);stroke:var(--vision);stroke-width:1.5;stroke-dasharray:5 4;}
+.node-vision text{fill:var(--ink-soft);}
+.node-flight rect{fill:var(--ground-panel-2);stroke:var(--built);stroke-width:1.5;stroke-dasharray:3 3;}
+.node-flight text{fill:var(--ink);}
+.spine-line{stroke:var(--built);stroke-width:2.4;fill:none;}
+.orbit-line{stroke:var(--vision-dim);stroke-width:1.3;stroke-dasharray:4 4;fill:none;}
+.orbit-line-flight{stroke:var(--built-dim);stroke-width:1.3;stroke-dasharray:3 3;fill:none;}
+.diagram-caption{fill:var(--ink-faint);font-family:var(--font-mono);}
+.diagram-title{fill:var(--ink-soft);font-family:var(--font-mono);letter-spacing:.06em;}
+
+.draw-in{stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1.6s ease-out forwards;}
+.draw-in.d2{animation-delay:.25s;}
+.draw-in.d3{animation-delay:.5s;}
+.draw-in.d4{animation-delay:.75s;}
+.draw-in.d5{animation-delay:1s;}
+.draw-in.d6{animation-delay:1.25s;}
+@keyframes draw{to{stroke-dashoffset:0;}}
+@media (prefers-reduced-motion:reduce){.draw-in{animation:none;stroke-dashoffset:0;}}
+
+/* ---------- section heads ---------- */
+.section-head{max-width:760px;margin-bottom:2.6rem;}
+.section-head h2{
+  font-family:var(--font-head);font-size:clamp(1.6rem,3.2vw,2.35rem);
+  text-transform:uppercase;letter-spacing:-.005em;
+}
+.section-head p{margin-top:.85rem;color:var(--ink-soft);}
+
+.callout{
+  display:flex;gap:1rem;align-items:flex-start;
+  background:var(--ground-panel);border:1px solid var(--hair-soft);border-left:3px solid var(--built);
+  padding:1.1rem 1.3rem;border-radius:2px;margin-bottom:2.2rem;
+}
+.callout svg{flex:none;width:18px;height:18px;stroke:var(--built);margin-top:.15rem;}
+.callout p{color:var(--ink-soft);font-size:.92rem;}
+.callout a{color:var(--built);}
+
+/* ---------- as-is tables ---------- */
+.pair-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2rem;margin-bottom:2.4rem;}
+@media (max-width:760px){.pair-grid{grid-template-columns:1fr;}}
+.panel{
+  background:var(--ground-panel);border:1px solid var(--hair-soft);border-radius:2px;padding:1.5rem 1.6rem;
+}
+.panel h3{
+  font-family:var(--font-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--built);margin-bottom:1.1rem;padding-bottom:.7rem;border-bottom:1px solid var(--hair-soft);
+}
+.roster{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.65rem;}
+.roster li{display:flex;gap:.75rem;font-size:.92rem;}
+.roster code{
+  font-family:var(--font-mono);font-size:.78rem;color:var(--built);flex:0 0 auto;
+  min-width:9.5rem;
+}
+.roster span{color:var(--ink-soft);}
+
+.invariants{
+  list-style:none;margin:0 0 2.4rem;padding:0;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;
+  background:var(--hair-soft);border:1px solid var(--hair-soft);
+}
+.invariants li{
+  background:var(--ground-panel);padding:1.1rem 1.2rem;font-size:.86rem;color:var(--ink-soft);
+  display:flex;gap:.7rem;
+}
+.invariants .num{font-family:var(--font-display);font-weight:900;font-size:1.3rem;color:var(--built-dim);flex:none;line-height:1;}
+
+.gate-strip{display:flex;gap:.9rem;overflow-x:auto;padding-bottom:.6rem;margin-bottom:.5rem;}
+.gate-pill{
+  flex:0 0 auto;display:flex;flex-direction:column;gap:.3rem;
+  border:1px solid var(--built-dim);background:var(--built-wash);border-radius:3px;
+  padding:.65rem .95rem;min-width:120px;
+}
+.gate-pill .label{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.05em;color:var(--ink-faint);text-transform:uppercase;}
+.gate-pill .state{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--built);font-weight:600;}
+.gate-pill .state svg{width:13px;height:13px;stroke:var(--built);}
+
+.ship-note{
+  margin-top:1.8rem;display:flex;gap:1rem;align-items:flex-start;
+  border:1px solid var(--built-dim);background:var(--built-wash);border-radius:2px;padding:1.1rem 1.3rem;
+}
+.ship-note .tag{
+  font-family:var(--font-mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ground);background:var(--built);padding:.2rem .5rem;border-radius:2px;flex:none;margin-top:.1rem;
+}
+.ship-note p{color:var(--ink-soft);font-size:.9rem;}
+.ship-note strong{color:var(--ink);}
+
+/* ---------- in-flight cards ---------- */
+.flight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem;}
+.flight-card{
+  background:var(--ground-panel);border-radius:2px;padding:1.5rem 1.5rem 1.6rem;
+  border-top:2px solid var(--built);border-right:1px dashed var(--vision-dim);
+  border-bottom:1px dashed var(--vision-dim);border-left:1px dashed var(--vision-dim);
+  display:flex;flex-direction:column;gap:.85rem;
+}
+.flight-card .kicker{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);}
+.flight-card h3{font-family:var(--font-head);font-size:1.2rem;text-transform:uppercase;}
+.flight-card p{font-size:.88rem;color:var(--ink-soft);}
+.flight-card .ref{font-family:var(--font-mono);font-size:.72rem;color:var(--ink-faint);margin-top:auto;padding-top:.6rem;border-top:1px solid var(--hair-soft);}
+.status-bar{height:5px;border-radius:3px;background:var(--hair-soft);overflow:hidden;position:relative;}
+.status-bar span{position:absolute;inset:0 auto 0 0;background:var(--built);}
+
+/* ---------- vision clusters ---------- */
+.cluster-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6rem;}
+@media (max-width:820px){.cluster-grid{grid-template-columns:1fr;}}
+.cluster{
+  background:var(--ground-panel);border:1px dashed var(--vision-dim);border-radius:2px;padding:1.7rem 1.8rem;
+  position:relative;
+}
+.cluster .idx{
+  font-family:var(--font-display);font-weight:900;font-size:2.4rem;line-height:1;color:var(--vision-dim);
+  position:absolute;top:1.3rem;right:1.5rem;opacity:.55;
+}
+.cluster h3{font-family:var(--font-head);font-size:1.35rem;color:var(--vision);text-transform:uppercase;max-width:80%;}
+.cluster .items{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-direction:column;gap:.6rem;}
+.cluster .items li{
+  font-size:.88rem;color:var(--ink-soft);padding-left:1.1rem;position:relative;
+}
+.cluster .items li::before{content:'';position:absolute;left:0;top:.5em;width:6px;height:6px;border:1px solid var(--vision);border-radius:1px;}
+.cluster .src{margin-top:1.1rem;padding-top:.8rem;border-top:1px dashed var(--vision-dim);font-family:var(--font-mono);font-size:.7rem;color:var(--ink-faint);}
+
+.reject-panel{
+  margin-top:1.6rem;background:var(--reject-wash);border:1px solid var(--reject-dim);border-radius:2px;
+  padding:1.6rem 1.8rem;display:flex;gap:1.3rem;align-items:flex-start;
+}
+.reject-panel svg{flex:none;width:22px;height:22px;stroke:var(--reject);margin-top:.2rem;}
+.reject-panel h3{font-family:var(--font-head);font-size:1.15rem;color:var(--reject);text-transform:uppercase;margin-bottom:.5rem;}
+.reject-panel p{color:var(--ink-soft);font-size:.9rem;}
+.reject-panel p + p{margin-top:.7rem;}
+.reject-panel strong{color:var(--ink);}
+
+/* ---------- timeline spine ---------- */
+.timeline{display:flex;gap:0;overflow-x:auto;padding:1rem 0 2rem;}
+.tl-node{flex:0 0 auto;width:180px;position:relative;padding:0 1rem;}
+.tl-node:not(:last-child)::after{
+  content:'';position:absolute;top:11px;right:-1px;width:2rem;height:2px;background:var(--hair-soft);
+}
+.tl-node .dot{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:.9rem;}
+.tl-node.built .dot{background:var(--built);}
+.tl-node.built .dot svg{width:11px;height:11px;stroke:var(--ground);}
+.tl-node.flight .dot{background:var(--ground-panel);border:2px dashed var(--built);}
+.tl-node.vision .dot{background:var(--ground-panel);border:2px dashed var(--vision);}
+.tl-node .when{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint);}
+.tl-node .what{font-size:.86rem;font-weight:600;margin-top:.3rem;color:var(--ink);}
+.tl-node.vision .what{color:var(--ink-soft);font-weight:400;}
+
+/* ---------- stamp / footer ---------- */
+.stamp{
+  margin-top:2rem;border:1px solid var(--hair-soft);border-radius:2px;
+  display:grid;grid-template-columns:1fr auto;gap:2rem;padding:1.6rem 1.8rem;
+  background:var(--ground-panel);
+}
+@media (max-width:640px){.stamp{grid-template-columns:1fr;}}
+.stamp p{color:var(--ink-soft);font-size:.88rem;}
+.stamp-box{font-family:var(--font-mono);font-size:.72rem;color:var(--ink-faint);display:flex;flex-direction:column;gap:.35rem;justify-content:center;border-left:1px dashed var(--hair-soft);padding-left:1.6rem;}
+@media (max-width:640px){.stamp-box{border-left:none;border-top:1px dashed var(--hair-soft);padding-left:0;padding-top:1rem;}}
+.stamp-box .k{color:var(--ink-soft);}
+
+.viz-footer{padding:3rem 0 4rem;text-align:center;}
+.viz-footer p{margin:0 auto;color:var(--ink-faint);font-size:.8rem;font-family:var(--font-mono);}
+.viz-footer nav{display:flex;gap:1.4rem;justify-content:center;margin-top:1rem;flex-wrap:wrap;}
+.viz-footer nav a{font-family:var(--font-mono);font-size:.75rem;color:var(--ink-soft);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-mark" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 6h6v6"/></svg>
+      Vic Squad Builder &#8226; planta de visão
+    </a>
+    <nav>
+      <a href="#estado-atual">Estado atual</a>
+      <a href="#em-obra">Em obra</a>
+      <a href="#visao">Visão 1.0</a>
+      <a href="#linha-do-tempo">Linha do tempo</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section class="sheet hero" id="topo">
+    <span class="sheet-tag">Folha 01 / 05</span>
+    <span class="sheet-rev">27 ago 2026</span>
+
+    <div class="hero-head">
+      <span class="eyebrow"><span class="swatch sw-built"></span>Onde estamos, onde queremos chegar</span>
+      <h1 id="o-que-ja-esta-de-pe-o-que-ainda-e-planta">O que já está <span class="a">de pé</span>. O que ainda é <span class="b">planta</span>.</h1>
+      <p class="hero-sub">A Vic Squad Builder já roda em produção como fábrica de squads agênticas. Este material mostra essa versão de hoje ao lado da versão 1.0 que o radar de ideias do produto aponta, com a fronteira explícita entre o que já é real, o que está em obra e o que ainda é ideia crua sem SPEC.</p>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="swatch" style="background:var(--built)"></span>Em produção hoje</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--ground-panel);border:2px dashed var(--built)"></span>Em obra, discovery já começou</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--ground-panel);border:2px dashed var(--vision)"></span>Visão 1.0, ainda ideia crua</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--reject)"></span>Considerado e descartado</div>
+    </div>
+
+    <div class="diagram-frame">
+      <svg viewBox="0 0 900 660" role="img" aria-labelledby="diag-title diag-desc">
+        <title id="diag-title">Núcleo Fábrica, Produto e hub e spokes já em produção, cercado pelas cinco frentes que ainda estão em obra ou em visão</title>
+        <desc id="diag-desc">No centro, três blocos sólidos, Fábrica, Produto e hub e spokes, todos em produção hoje. Ao redor, cinco satélites, um tracejado em ciano representa a frente já em obra, multi-IDE, quatro tracejados em âmbar representam a visão 1.0 ainda sem SPEC, painel vivo, organização automática, templates sem teto e adaptadores globais.</desc>
+
+        <text x="450" y="26" text-anchor="middle" class="diagram-title" font-size="14">NÚCLEO EM PRODUÇÃO &#8226; ÓRBITA EM OBRA E EM ABERTO</text>
+
+        <!-- orbit lines from core to satellites -->
+        <g class="orbit-line">
+          <line class="draw-in d1" x1="450" y1="337" x2="450" y2="110"/>
+          <line class="draw-in d3" x1="450" y1="337" x2="602.9" y2="520.3"/>
+          <line class="draw-in d4" x1="450" y1="337" x2="297.1" y2="520.3"/>
+          <line class="draw-in d5" x1="450" y1="337" x2="202.7" y2="256.7"/>
+        </g>
+        <g class="orbit-line-flight">
+          <line class="draw-in d2" x1="450" y1="337" x2="697.3" y2="256.7"/>
+        </g>
+
+        <!-- satellites -->
+        <g class="node-vision">
+          <rect class="draw-in d1" x="355" y="50" width="190" height="54" rx="2"/>
+          <text x="450" y="71" text-anchor="middle" font-family="IBM Plex Sans Condensed" font-size="14" font-weight="600">PAINEL VIVO</text>
+          <text x="450" y="88" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5">+ indicadores &amp; BI</text>
+        </g>
+        <g class="node-flight">
+          <rect class="draw-in d2" x="602.3" y="229.7" width="190" height="54" rx="2"/>
+          <text x="697.3" y="250.7" text-anchor="middle" font-family="IBM Plex Sans Condensed" font-size="14" font-weight="600">MULTI&#8209;IDE</text>
+          <text x="697.3" y="267.7" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5">+ extensão VS Code</text>
+        </g>
+        <g class="node-vision">
+          <rect class="draw-in d3" x="507.9" y="520.3" width="190" height="54" rx="2"/>
+          <text x="602.9" y="541.3" text-anchor="middle" font-family="IBM Plex Sans Condensed" font-size="14" font-weight="600">TEMPLATES</text>
+          <text x="602.9" y="558.3" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5">sem teto, do usuário</text>
+        </g>
+        <g class="node-vision">
+          <rect class="draw-in d4" x="202.1" y="520.3" width="190" height="54" rx="2"/>
+          <text x="297.1" y="541.3" text-anchor="middle" font-family="IBM Plex Sans Condensed" font-size="14" font-weight="600">ORGANIZAÇÃO</text>
+          <text x="297.1" y="558.3" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5">automática por domínio</text>
+        </g>
+        <g class="node-vision">
+          <rect class="draw-in d5" x="107.7" y="229.7" width="190" height="54" rx="2"/>
+          <text x="202.7" y="250.7" text-anchor="middle" font-family="IBM Plex Sans Condensed" font-size="14" font-weight="600">ADAPTADORES</text>
+          <text x="202.7" y="267.7" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5">globais &amp; terceiros</text>
+        </g>
+
+        <!-- core spine, tres blocos ja em producao -->
+        <line class="spine-line" x1="450" y1="314" x2="450" y2="320"/>
+        <line class="spine-line" x1="450" y1="354" x2="450" y2="360"/>
+        <g class="node-built">
+          <rect x="365" y="280" width="170" height="34" rx="2"/>
+          <text x="450" y="302" text-anchor="middle" font-family="IBM Plex Sans Condensed" font-size="16" font-weight="700">FÁBRICA</text>
+        </g>
+        <g class="node-built">
+          <rect x="365" y="320" width="170" height="34" rx="2"/>
+          <text x="450" y="342" text-anchor="middle" font-family="IBM Plex Sans Condensed" font-size="16" font-weight="700">PRODUTO</text>
+        </g>
+        <g class="node-built">
+          <rect x="365" y="360" width="170" height="34" rx="2"/>
+          <text x="450" y="382" text-anchor="middle" font-family="IBM Plex Sans Condensed" font-size="16" font-weight="700">HUB E SPOKES</text>
+        </g>
+        <text x="450" y="418" text-anchor="middle" class="diagram-caption" font-size="11">6 agentes constroem &#8594; 6 personas operam &#8594; N repositórios spoke</text>
+
+        <text x="450" y="630" text-anchor="middle" class="diagram-caption" font-size="12">sólido, em produção &#8226; tracejado ciano, em obra &#8226; tracejado âmbar, visão sem SPEC</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="sheet" id="estado-atual">
+    <span class="sheet-tag">Folha 02 / 05</span>
+    <span class="sheet-rev">Fonte, arquitetura.html + catracas.html</span>
+
+    <div class="section-head">
+      <span class="eyebrow"><span class="swatch sw-built"></span>Estado atual</span>
+      <h2 id="o-que-ja-esta-de-pe">O que já está de pé</h2>
+      <p>A Fábrica constrói squads, o Produto opera dentro de uma squad já construída. Nenhum agente da Fábrica roda dentro de uma squad instanciada, nenhuma persona do Produto roda no repositório da Fábrica. Doutrina fechada, em produção.</p>
+    </div>
+
+    <div class="callout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".6" fill="currentColor" stroke="none"/></svg>
+      <p>Topologia completa, tabela de fronteira por agente e protocolo de comunicação em detalhe vivem em <a href="arquitetura.html">Arquitetura</a>, este material só resume pra dar contexto à visão 1.0 mais à frente.</p>
+    </div>
+
+    <div class="pair-grid">
+      <div class="panel">
+        <h3 id="agentes-da-fabrica">Agentes da Fábrica</h3>
+        <ul class="roster">
+          <li><code>squad-triagem</code><span>Identifica o objetivo e roteia pro agente certo</span></li>
+          <li><code>squad-entrevistador</code><span>Entrevista o time, grava a configuração</span></li>
+          <li><code>squad-montador</code><span>Instancia a squad no disco</span></li>
+          <li><code>squad-cards</code><span>Extrai os cards de fundação iniciais</span></li>
+          <li><code>squad-reviewer-setup</code><span>Monta os guardrails de revisão de código</span></li>
+          <li><code>squad-qa-setup</code><span>Monta o scaffolding de QA pesado</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 id="personas-do-produto">Personas do Produto</h3>
+        <ul class="roster">
+          <li><code>vic-biz</code><span>Descoberta de negócio, BRD estruturado</span></li>
+          <li><code>vic-pm</code><span>Dona do backlog, do ROADMAP e das Issues</span></li>
+          <li><code>vic-arch</code><span>Decisão arquitetural, fiscal das catracas</span></li>
+          <li><code>vic-dev</code><span>Implementa com TDD em <code>src/</code></span></li>
+          <li><code>vic-reviewer</code><span>Revisão mecânica, delega ao agente isolado</span></li>
+          <li><code>vic-qa</code><span>QA black-box, delega ao agente isolado</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:2.4rem;">
+      <h3 id="seis-invariantes-que-nunca-se-quebram">Seis invariantes que nunca se quebram</h3>
+      <ul class="invariants" style="border:none;background:transparent;">
+        <li style="background:transparent;padding:.5rem 0;"><span class="num">01</span><span>Agente isolado nunca escreve no ledger.</span></li>
+        <li style="background:transparent;padding:.5rem 0;"><span class="num">02</span><span>Nenhuma persona do produto roda na fábrica.</span></li>
+        <li style="background:transparent;padding:.5rem 0;"><span class="num">03</span><span>Fábrica só conversa por arquivo JSON em disco.</span></li>
+        <li style="background:transparent;padding:.5rem 0;"><span class="num">04</span><span>Produto só conversa por linha no ledger.</span></li>
+        <li style="background:transparent;padding:.5rem 0;"><span class="num">05</span><span>Board sync é utilitário, nunca agente ou persona.</span></li>
+        <li style="background:transparent;padding:.5rem 0;"><span class="num">06</span><span>Todo agente declara a própria fronteira no <code>.md</code>.</span></li>
+      </ul>
+    </div>
+
+    <h3 class="mono" style="font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:.9rem;" id="catracas-de-fase-ja-fechadas">Catracas de fase já fechadas</h3>
+    <div class="gate-strip">
+      <div class="gate-pill"><span class="label">Fase 0 &rarr; 1</span><span class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>fechada</span></div>
+      <div class="gate-pill"><span class="label">Fase 1 &rarr; 2</span><span class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>fechada</span></div>
+      <div class="gate-pill"><span class="label">Fase 2 &rarr; 3</span><span class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>fechada</span></div>
+      <div class="gate-pill"><span class="label">Fase 3 &rarr; 4</span><span class="state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>fechada</span></div>
+    </div>
+
+    <div class="ship-note">
+      <span class="tag">Última entrega</span>
+      <p><strong>Golden path do Copilot no instalador</strong>, SPEC-060. O instalador virou padrão o formato Copilot, tornou o seletor <code>squad-triagem</code> obrigatório e passou a ensinar o caminho certo já na pós-instalação. Ponto de partida real pra frente de multi-IDE que aparece na Folha 03.</p>
+    </div>
+
+    <div class="ship-note">
+      <span class="tag">Também em produção</span>
+      <p><strong>Hub e spokes</strong> já saiu de discovery e roda de verdade, não é mais só ideia de Fase 6. <code>migrar-para-hub</code> extrai o código de produção pra um repositório spoke novo por git subtree split, <code>registrar-spoke</code> registra spoke novo num hub já instanciado, ajustando <code>DOMINIOS.yaml</code>, hook de guarda e CI. <code>.squad/</code>, <code>LEDGER.jsonl</code> e <code>DOMINIOS.yaml</code> continuam exatamente onde sempre estiveram.</p>
+    </div>
+  </section>
+
+  <section class="sheet" id="em-obra">
+    <span class="sheet-tag">Folha 03 / 05</span>
+    <span class="sheet-rev">Discovery em andamento</span>
+
+    <div class="section-head">
+      <span class="eyebrow"><span class="swatch sw-transit"></span>Em obra</span>
+      <h2 id="o-que-ja-comecou-a-sair-do-papel">O que já começou a sair do papel</h2>
+      <p>Uma frente com SPEC aberta, nem "de pé" como a Folha 02, nem ideia crua como a Folha 04.</p>
+    </div>
+
+    <div class="flight-grid">
+      <div class="flight-card">
+        <span class="kicker">Camada companheira</span>
+        <h3 id="multi-ide-extensao-vs-code">Multi-IDE + extensão VS Code</h3>
+        <p>Claude Code e GitHub Copilot funcionando lado a lado. O golden path do instalador já entrega Copilot como padrão, a extensão de VS Code companheira, camada determinística separada dos dois clientes, segue em discovery.</p>
+        <div class="status-bar"><span style="width:55%"></span></div>
+        <span class="ref">SPEC-060, SPEC-061, SPEC-042</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="visao">
+    <span class="sheet-tag">Folha 04 / 05</span>
+    <span class="sheet-rev">Fonte, RADAR-IDEIAS-FUTURAS.md</span>
+
+    <div class="section-head">
+      <span class="eyebrow"><span class="swatch sw-vision"></span>Visão 1.0</span>
+      <h2 id="como-fica-a-fabrica-se-o-radar-inteiro-vingar">Como fica a fábrica, se o radar inteiro vingar</h2>
+      <p>Oito ideias cruas registradas no radar do produto, nenhuma delas é SPEC ainda, nenhuma tem desenho fechado. Agrupadas aqui em quatro frentes pra ficar legível numa apresentação, sem esconder que cada uma ainda tem pergunta em aberto real.</p>
+    </div>
+
+    <div class="cluster-grid">
+      <div class="cluster">
+        <span class="idx">01</span>
+        <h3 id="painel-vivo-da-squad">Painel vivo da squad</h3>
+        <ul class="items">
+          <li>Instalador vira painel de controle contínuo, não só execução única.</li>
+          <li>Status de agente e skill, configurado ou não, diagnóstico à mão.</li>
+          <li>Indicador do trabalho real da squad, handoff, taxa de aprovação, exportável pra Tableau ou Power BI.</li>
+        </ul>
+        <div class="src">Radar, itens 1 e 8</div>
+      </div>
+
+      <div class="cluster">
+        <span class="idx">02</span>
+        <h3 id="organizacao-que-se-cuida-sozinha">Organização que se cuida sozinha</h3>
+        <ul class="items">
+          <li>Histórico em camadas por domínio, estilo glacier, recente perto da mão, profundo fora do caminho.</li>
+          <li>Disparo automático a cada feature de verdade fechada, cruzando ledger com o ROADMAP.</li>
+          <li>90% do trabalho é mecânico, mover, varrer referência, decidir corte por data.</li>
+        </ul>
+        <div class="src">Radar, item 2</div>
+      </div>
+
+      <div class="cluster">
+        <span class="idx">03</span>
+        <h3 id="templates-sem-teto">Templates sem teto</h3>
+        <ul class="items">
+          <li>Do eixo de negócio, linguagem, nuvem, produto novo ou existente, já resolvido por seleção dentro do template único.</li>
+          <li>Até uma pasta <code>custom-templates</code> aberta, onde a própria corporação cria o template dela.</li>
+          <li>Validadores, guardrails e um frontend visual garantindo que todo template customizado continue válido contra o ecossistema.</li>
+        </ul>
+        <div class="src">Radar, itens 3 e 6</div>
+      </div>
+
+      <div class="cluster">
+        <span class="idx">04</span>
+        <h3 id="camada-de-agentes-globais">Camada de agentes globais</h3>
+        <ul class="items">
+          <li>Duas direções distintas, integrar com agente corporativo que já existe, e criar agente novo desacoplado da Vic que a própria Vic também usa, bem integrado.</li>
+          <li>Integrar com quem já existe, como o <strong>IAMASHITA</strong>, agente Copilot que a corporação já mantém hoje, audita microsserviço Kubernetes e devolve nota de qualidade.</li>
+          <li>Criar agente novo desacoplado, adaptador que transforma o mermaid do vic-arch em draw.io ou Ardoq, o processo do vic-biz em PowerPoint, a história em modelo corporativo de escrita, Scrum Alliance ou Gherkin. Vive fora da Vic, mas a Vic chama.</li>
+        </ul>
+        <div class="src">Radar, itens 5 e 7</div>
+      </div>
+    </div>
+
+    <div class="reject-panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+      <div>
+        <h3 id="uma-ideia-que-desenhamos-inteira-e-descartamos">Uma ideia que desenhamos inteira e descartamos</h3>
+        <p><strong>Transição automática de card no board</strong> chegou a virar rascunho de SPEC completo, seis estágios, RBAC por persona, correlação por handoff do ledger. Um red team achou quatro classes de risco real no desenho.</p>
+        <p>Causa raiz do abandono, acoplamento contra a customização real de Jira, GitHub Projects e Trello de cada corporação. A variação não para no nível de empresa, dentro da mesma corporação times diferentes já rodam Jira com coluna, campo obrigatório e workflow completamente diferentes entre si. Automação autônoma de transição arrisca corromper o quadro na maioria das instalações reais. Só volta à mesa se o produto decidir restringir suporte a Kanban estrito, com colunas e travas predeterminadas.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="linha-do-tempo">
+    <span class="sheet-tag">Folha 05 / 05</span>
+    <span class="sheet-rev">Sem data de entrega</span>
+
+    <div class="section-head">
+      <span class="eyebrow"><span class="swatch sw-transit"></span>Linha do tempo</span>
+      <h2 id="a-mesma-catraca-mais-longa">A mesma catraca, mais longa</h2>
+      <p>Mesmo mecanismo de catraca que já governa o roadmap da própria Fábrica, esticado até onde o radar aponta hoje. As primeiras paradas têm critério fechado e validador automático, as últimas ainda não têm nem data.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-node built">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span>
+        <div class="when">Fechada</div>
+        <div class="what">Fase 0 &rarr; 1, base do pipeline</div>
+      </div>
+      <div class="tl-node built">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span>
+        <div class="when">Fechada</div>
+        <div class="what">Fase 1 &rarr; 2, montador e cards</div>
+      </div>
+      <div class="tl-node built">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span>
+        <div class="when">Fechada</div>
+        <div class="what">Fase 2 &rarr; 3, guardrails de review</div>
+      </div>
+      <div class="tl-node built">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span>
+        <div class="when">Fechada</div>
+        <div class="what">Fase 3 &rarr; 4, guardrails de QA</div>
+      </div>
+      <div class="tl-node built">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span>
+        <div class="when">Fechada</div>
+        <div class="what">SPEC-060, golden path Copilot</div>
+      </div>
+      <div class="tl-node built">
+        <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg></span>
+        <div class="when">Produtiva</div>
+        <div class="what">Hub e spokes, multi-repositório</div>
+      </div>
+      <div class="tl-node flight">
+        <span class="dot"></span>
+        <div class="when">Em obra</div>
+        <div class="what">Multi-IDE + extensão VS Code</div>
+      </div>
+      <div class="tl-node vision">
+        <span class="dot"></span>
+        <div class="when">Visão, sem SPEC</div>
+        <div class="what">Painel vivo &amp; indicadores</div>
+      </div>
+      <div class="tl-node vision">
+        <span class="dot"></span>
+        <div class="when">Visão, sem SPEC</div>
+        <div class="what">Organização automática</div>
+      </div>
+      <div class="tl-node vision">
+        <span class="dot"></span>
+        <div class="when">Visão, sem SPEC</div>
+        <div class="what">Templates sem teto</div>
+      </div>
+      <div class="tl-node vision">
+        <span class="dot"></span>
+        <div class="when">Visão, sem SPEC</div>
+        <div class="what">Camada de agentes globais</div>
+      </div>
+    </div>
+
+    <div class="stamp">
+      <p>Este material é leitura do radar de ideias em 27 de agosto de 2026, não é compromisso de entrega nem substitui nenhuma SPEC. Cada frente da visão 1.0 só avança quando passar pelo mesmo discovery que já abriu as fases anteriores, causa raiz primeiro, perguntas estruturadas, desenho depois.</p>
+      <div class="stamp-box">
+        <span><span class="k">Fonte</span> RADAR-IDEIAS-FUTURAS.md</span>
+        <span><span class="k">Fonte</span> arquitetura.html, catracas.html</span>
+        <span><span class="k">Repositório</span> squad-consultor</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="viz-footer">
+  <p>VIC SQUAD BUILDER &mdash; PLANTA DE VISÃO, NÃO ROADMAP FECHADO</p>
+  <nav>
+    <a href="index.html">Início</a>
+    <a href="arquitetura.html">Arquitetura</a>
+    <a href="catracas.html">Catracas</a>
+    <a href="https://github.com/norisilva/squad-consultor/blob/main/specifications/RADAR-IDEIAS-FUTURAS.md" target="_blank" rel="noopener">Radar de ideias &#8599;</a>
+    <a href="https://github.com/norisilva/squad-consultor" target="_blank" rel="noopener">Repositório &#8599;</a>
+  </nav>
+</footer>
+
+<script src="assets/site.js" defer></script>
+<script src="assets/fuse.min.js" defer></script>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/search.js" defer></script>
+</body>
+</html>

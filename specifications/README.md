@@ -312,6 +312,7 @@ em SPEC-042 ainda nao esta implementada.
 | id | titulo curto | status |
 |---|---|---|
 | [SPEC-053](SPEC-053-persona-solution-arch.md) | Persona vic-solution-arch e deck fundacional de cards, correcao de BUG-003 | corrigido |
+| [SPEC-055](SPEC-055-board-sync-labels-tipo-status.md) | board_sync.py descarta labels de tipo e status na criacao de issue no GitHub | planejado |
 | [SPEC-056](SPEC-056-perfis-dinamicos-copilot-instructions.md) | Selecao dinamica de perfil de instrucoes do Copilot conforme tipo de projeto | corrigido |
 | [SPEC-057](SPEC-057-instalador-copilot-subagente-real.md) | instalar.py nunca habilitou o mecanismo real de subagente do Copilot nem migrou infer no ramo Copilot | corrigido |
 | [SPEC-058](SPEC-058-handoff-sem-drama-squad-triagem.md) | squad-triagem generaliza o padrao Handoff sem Drama, elimina fallback condicional de delegacao | corrigido |
@@ -337,6 +338,20 @@ silencioso do protocolo. [SPEC-031](SPEC-031-arquitetura-solucao-enxuta.md)
 recebeu secao "Correcao de Rumo" revertendo a decisao original de manter
 esse escopo dentro de `vic-arch`, sem apagar o registro historico.
 Detalhe completo em `docs/BUG_TRACKER.md`, entrada BUG-003.
+
+SPEC-055 fecha o desenho de outro achado real de operacao, dessa vez contra
+`board_sync.py`. `create_github_issue` so aplica o campo `servico` como label
+de issue GitHub, os campos `type` e `status` que um `cards_manifest.json`
+completo ja carrega hoje nunca chegam como label real, achado confirmado
+tanto por leitura direta do codigo quanto por teste do dono do produto contra
+o board de uma sessao real da iniciativa vendas atacado b2b patinetes.
+Contrato dos dois campos fechado, mesmo padrao literal de `servico`, e desenho
+de `create_github_issue` fechado depois de um painel de tres propostas
+independentes mais sintese cetica, que descartou a solucao mais simples,
+`gh label create --force`, por sortear cor nova no label a cada rodada,
+defeito confirmado contra o codigo fonte real do GitHub CLI. Status
+`planejado`, nenhuma linha de codigo escrita ainda, implementacao autorizada
+so numa sessao seguinte.
 
 SPEC-056 evolui outra feature ja existente, `.github/copilot-instructions.md`
 que `squad_instantiator.py` ja grava em toda squad instanciada, hoje texto

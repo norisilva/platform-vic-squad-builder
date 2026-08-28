@@ -1,0 +1,266 @@
+--- Início setup squad --- 
+sim, uma squad do zero para tratar de microservices de uma plataforma de vendas
+
+---- Respostas entrevista
+
+Onde fica o codigo-fonte principal
+
+R: services/
+
+Onde ficam os testes automatizados
+
+R: tests-e2e/
+
+Nome do projeto 
+
+R: Plataforma de Vendas
+
+slug do repositorio
+
+R: norisilva/vendas
+
+Board: GitHub Issues, Jira ou nenhum
+
+R: Github Issues
+
+Diretorio raiz absoluto onde a squad sera instalada, nao pode ser c:\Users\Windows 11\Documents\vic\fabrica
+
+R: C:\Users\Windows 11\Documents\vic\produto\vendas
+
+Tipo do projeto: python_backend, java_backend, typescript_backend, typescript_frontend, go_backend ou outro
+
+R: java_backend
+
+Topologia: hub, para varios repositorios, ou unico, para um repositorio so
+
+R: hub
+
+
+----  Geração de cards 
+Sim, pode gerar os cards inicias no github para equipe técnica começar a pavimentar os guardrails da squad e negocio e arquitetura começarem o discovery.  rode de novo e nao se esqueca das labels
+
+
+----/ Fim Setup Squad ---
+
+
+------- inicio stalholder -----
+/vic-pm envolva a /vic-biz para tocar o card em nome dela no board. aborde detalhando que preciso da sua ajuda para fazer o mapeamento do as-is e to-be.
+
+----
+Título da Iniciativa: Vendas Atacado B2B - Patinetes
+
+1. Cenário Atual (As-Is) e Dores Operacionais
+O processo de vendas hoje ocorre de forma analógica, gerando os seguintes gargalos:
+
+Descoberta e Venda: O vendedor baixa um PDF/Excel de estoque na segunda-feira. Durante a semana, tira pedidos via WhatsApp em texto livre, sem visibilidade de saldo em tempo real.
+
+Ruptura Silenciosa (Ping-Pong): O Backoffice digita o pedido no ERP legado. Se faltar estoque, liga para o vendedor, que liga para o cliente para renegociar. Isso gera frustração e retrabalho.
+
+Complexidade Tributária (ICMS-ST): O cálculo é feito por um analista fiscal via planilhas Excel desatualizadas, gerando cálculo a menor e corroendo a margem de lucro.
+
+Fricção de Crédito (48h de atraso): O Backoffice aciona o Financeiro via e-mail. O analista consulta o Serasa manualmente, cruza com o ERP e pede aprovação ao Gerente. A fila de e-mails trava o faturamento por até 2 dias.
+
+Logística Ociosa: O ERP e o WMS já existem no galpão, mas a expedição fica travada esperando a esteira manual de aprovações comerciais e financeiras.
+
+2. Visão de Futuro (To-Be) e Fluxo de Valor
+O MVP visa automatizar a entrada e validação dos pedidos, seguindo o novo fluxo:
+
+Vitrine B2B e Carrinho: Autenticação no portal web, catálogo com preços regionalizados e motor calculando descontos e volume mínimo.
+
+Checkout e Soft-lock: Reserva sistêmica imediata (soft-lock) do estoque no ERP durante a finalização.
+
+Análise de Crédito Automática: Fluxo sistêmico de aprovação para clientes dentro do limite rotativo pré-aprovado.
+
+Faturamento e Fulfillment: Emissão de NFe/Boletos e descida da ordem limpa para o WMS realizar o picking e packing.
+
+3. OKRs e Telemetria
+Reduzir o tempo médio de aprovação/processamento de 48 horas para 4 horas.
+
+Diminuir a taxa de ruptura de estoque (venda sem saldo) de 12% para menos de 2% no Q1.
+
+Alcançar 30% de adoção de self-service B2B (cliente comprando sozinho pelo portal) em 6 meses.
+
+Telemetria: Medir funil de conversão (Carrinho -> Faturado) e queda de tickets no SAC por divergência de preços.
+
+4. Regras de Negócio e Exceções
+Pedido Mínimo: Bloqueio para tickets inferiores a R$ 5.000,00 ou misto de 50 SKUs.
+
+Desconto em Cascata: Desconto base por tier (Ouro/Prata/Bronze) + desconto por volume (caixa fechada).
+
+Frete e Pagamento: Frete FOB padrão; CIF apenas acima de R$ 50k. Boletos para 30/60/90 dias. Compras à vista ganham 5% de abatimento.
+
+Unhappy Paths (Exceções): Falta de estoque pós-checkout gera quebra de pedido (envio parcial + backorder/estorno). Crédito negado alerta o vendedor para renegociar para PIX. Alterações de pedido são bloqueadas após emissão da NFe.
+
+5. Atores e Governança
+Comprador B2B: Alto poder. Decide o volume.
+
+Vendedor/Representante: Médio poder. Concede descontos estritamente dentro da alçada pré-aprovada.
+
+Analista Financeiro: Alto poder (Veto manual para casos de exceção e limite extrapolado).
+
+Operador de Logística: Baixo poder. Executa a ordem sistêmica de separação.
+
+6. Escopo (Inbound / Outbound) e Restrições
+Dentro do MVP (Inbound): Portal Web responsivo, Motor de regras, Checkout com soft-lock no ERP, Aprovação automática de crédito (clientes conhecidos).
+
+Fora do MVP (Outbound): App mobile offline, Integração EDI/PunchOut com SAP/Oracle, Roteirização de frota própria.
+
+Compliance e Restrições: Consulta obrigatória ao Sintegra/Receita em tempo real para Inscrição Estadual. A integração de escrita com o ERP legado aceita batch apenas a cada 15 minutos (exige mensageria/filas na arquitetura para absorver o I/O).
+
+
+----
+
+
+--- / Fim Stalke Holder
+
+
+--- Inicio PM X Solution Arch
+/vic-pm assuma o controle. A vic-biz finalizou o Discovery da iniciativa 'vendas atacado b2b patinetes' e gravou o handoff SQ-003.
+
+Envolva imediatamente o /vic-solution-arch.
+
+/vic-solution-arch leia o brd.json e o processo.json (que mapearam o fluxo As-Is) e desenhar a Arquitetura To-Be para resolver esses gargalos. A solução deve incluir a vitrine B2B, o motor de regras, o checkout com soft-lock e a aprovação de crédito automatizada.
+
+O /vic-solution-arch deve gerar o arquivo arquitetura.md contendo:
+
+Diagrama C4 Model (Nível 1 - Contexto e Nível 2 - Container) em sintaxe Mermaid.
+
+Definição clara dos componentes macro do MVP.
+
+Tabela de integrações externas (ERP legado, Serasa, WMS) explicitando protocolo, contrato e direção.
+
+Regra de Diretório: Salve o artefato estritamente em .squad/planning/discovery/vendas-atacado-b2b-patinetes/.
+
+Ao fechar o desenho, grave o Handoff no Ledger direcionando para a vic-arch realizar a avaliação de viabilidade técnica no Quality Gate 1.
+
+Quando falta estoque e o vendedor renegocia: o pedido volta para o backoffice digitar um pedido revisado no ERP.
+
+Quando o gerente nega o crédito: o pedido é cancelado ali mesmo, sem retorno ao fluxo.
+
+----
+/vic-pm verifique se há cards para movimentar já realizamos o bpmn e a arquitetura de solução.
+---
+/vic-arch puxe a atividade [P0] DoR/DoD Tecnico & Padroes base e depois avalie a arquitetura do mvp para fazer a "vendas atacado b2b patinetes"'
+---
+/vic-solution-arch, A sua entrega de arquitetura foi barrada no Quality Gate 1 pela vic-arch.
+
+Sua Missão:
+
+Leia o relatório de barragem BARRAGEM_SQ-*.md gerado pela vic-arch.
+
+Atualize o arquivo arquitetura.md em .squad/planning/discovery/vendas-atacado-b2b-patinetes/ incluindo  o necessário.
+---
+/vic-arch, assuma o controle a partir do handoff SQ-*
+
+Sua Missão: Reavaliação do Quality Gate 1.
+
+Leia novamente arquivo arquitetura.md em .squad/planning/discovery/vendas-atacado-b2b-patinetes/.
+
+Verifique se o detalhamento resolve a pendência apontada no seu relatório anterior
+
+Atualize o LEDGER.jsonl fechando o SQ-006 e abrindo um novo handoff (SQ-007) direcionado à vic-pm.
+
+Execute a reavaliação, grave a aprovação formal e encerre a sessão informando o handoff.
+
+--------
+/vic-solution-arch atue, sua arquitetura ainda não cobre todas informações esperadas, tendo como pendencias:
+
+(colar)
+
+----
+/vic-solution-arch se você não tem a informação você deve envolver as personas que tenham ou pedir para a /vic-pm abrir um bloqueio com plano de ação
+
+----
+/vic-pm, enquanto buscamos as informações solicitadas e envolvemos áreas externas a squad para desbloquear o discovery analise o board com ajuda do /vic-arch, refine as issues tecnicas, priorizem e distribuam
+
+
+--- 
+/vic-arch tarefa #13 do board, verificque se ja finalizou se sim, movimente o car ou peça pra pm
+
+---
+(se flopar)
+/vic-arch, correção de contexto crítico: você criou uma dependência circular irreal. A Tarefa #13 é estrutural. O escopo dela é exclusivamente CRIAR os parâmetros técnicos de DoR, DoD e Gates.
+
+A tarefa de construir a catraca não pode ser bloqueada pela própria catraca. O bloqueio de Gate 1 se aplica às histórias de implementação do produto, não a esta tarefa de fundação.
+
+Sua Missão Correta:
+
+Verifique unicamente se o artefato/documento de DoR e DoD foi gerado.
+
+Se o documento existe, a #13 está tecnicamente concluída.
+
+Desfaça o seu raciocínio anterior, registre um novo Handoff no Ledger confirmando a conclusão técnica dos parâmetros e instrua a vic-pm a mover a Issue #13 para 'Done'. Avance.
+---
+/vic-pm analisar e mover os cards que deve.
+--
+
+/vic-solution-arch consegueguimos as infrormações das areas externas, segue
+(colar)
+
+atualize seus artefatos e envie para /vic-arch avaliar novamente para darmos continuidade ao projeto
+
+--
+/vic-pm finalizado o discovery
+
+Sua Missão: Quebra de Escopo de Produto (Épicos e Histórias de Negócio).
+
+Leia o brd.json, o processo.json e o arquitetura.md.
+
+Crie a estrutura de Épicos e Histórias de Usuário focadas no fluxo de negócio (Vitrine B2B, Regras, Checkout, Crédito).
+
+Limite de Fronteira: Não detalhe a quebra de tarefas técnicas de engenharia. Seu foco é garantir que os Critérios de Aceite (DoD de negócio) de cada história estejam corretos.
+
+Artefatos a serem gerados:
+
+Crie um arquivo backlog.md detalhando os Épicos e Histórias.
+
+Nota sobre taxonomia: Ao estruturar esse documento, garanta que os itens já prevejam as labels iniciais obrigatórias (ex: type:epic, type:feature, status:backlog) para não quebrar a máquina de estados do board no futuro.
+
+Regra de Diretório:
+Salve o arquivo em .squad/planning/discovery/vendas-atacado-b2b-patinetes/.
+
+Diretriz de Execução Imediata:
+Gere os artefatos de negócio e grave o próximo Handoff no LEDGER.jsonl direcionando expressamente a bola para a vic-arch realizar o Refinamento Técnico. A missão técnica dele será fatiar essas histórias em tarefas de engenharia e vincular os componentes arquiteturais. Encerre a sessão informando a conclusão.
+
+---
+/vic-pm atualize o board. verifique o com o /vic-arch se ele ja fez o card "DoR/DoD Tecnico & Padroes base" para atualizar tudo de uma vez.
+---
+
+/vic-arch, assuma o controle a partir do handoff SQ-*.
+
+Sua Missão: Refinamento Técnico (Technical Breakdown).
+
+A vic-pm gerou épicos e histórias de negócio em backlog.md, além de levantar duas lacunas de definição
+
+Leia o backlog.md e o arquitetura.md.
+
+Fatie as histórias de usuário em Tarefas de Engenharia (ex: criação de tabelas, endpoints REST, workers de fila, integrações).
+
+Para as duas lacunas levantadas pela PM, desenhe as tarefas técnicas de forma resiliente: defina um contrato de mensageria com timeout configurável para a ruptura e um enum extensível para o fallback de pagamento, isolando a regra de negócio do código duro.
+
+Artefatos a serem gerados:
+
+Crie um arquivo technical_tasks.md detalhando cada tarefa técnica vinculada à sua história pai, incluindo esboços rápidos de contratos de API/Mensageria quando envolver a Fila de Integração ou o Serviço de Crédito.
+
+Atribua as labels técnicas (type:task, status:backlog) para cada item gerado, mantendo a taxonomia.
+
+Regra de Diretório:
+Salve o arquivo em .squad/planning/discovery/vendas-atacado-b2b-patinetes/.
+
+Próximo Handoff:
+Devolva o controle gravando um Handoff no LEDGER.jsonl direcionado à vic-pm. A instrução para ela deve ser: 'Consolidar o backlog.md e technical_tasks.md em um cards_manifest.json final e orientar o orquestrador humano a sincronizar o board.' Encerre a sessão reportando a conclusão."
+---
+
+/vic-pm, assuma o controle a partir do handoff SQ-*. A arquitetura foi fatiada com sucesso.
+
+Sua Missão: Geração do Manifesto e Handoff para o Orquestrador Humano.
+
+Leia o arquivo de negócio backlog.md (em .squad/planning/discovery/vendas-atacado-b2b-patinetes/) e o arquivo técnico technical_tasks.md (em docs/architecture/vendas-atacado-b2b-patinetes/).
+
+Consolide todos os épicos, histórias e tarefas em um único arquivo cards_manifest.json.
+
+Taxonomia e Hierarquia: Garanta que o JSON preserve a relação de pai-filho (qual tarefa pertence a qual história) e que absolutamente todos os itens possuam as labels de estado (status:backlog) e tipo (type:epic, type:feature ou type:task).
+
+Salve o cards_manifest.json no diretório apropriado sob sua jurisdição.
+
+Ao finalizar a gravação do JSON e registrar o fechamento do SQ-009 no Ledger, encerre a sua resposta se dirigindo diretamente a mim (o orquestrador humano). Forneça as instruções finais e o comando exato de terminal que eu devo executar localmente para rodar o script board_sync.py consumindo o seu manifesto. Encerre a sessão em seguida."

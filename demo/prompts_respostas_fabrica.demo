@@ -58,9 +58,9 @@ Board: GitHub Issues, Jira ou nenhum
 R: GitHub Issues
 
 Diretorio raiz absoluto onde a squad sera instalada, nao pode ser
-C:\Users\Windows 11\Documents\vic\fabrica
+C:\Users\Windows 11\Documents\vic\copilot
 
-R: C:\Users\Windows 11\Documents\vic\produtos\venda
+R: C:\Users\Windows 11\Documents\vic\copilot\produto
 
 Tipo do projeto: python_backend, java_backend, typescript_backend,
 typescript_frontend, go_backend ou outro
@@ -70,6 +70,16 @@ R: java_backend
 Topologia: hub, para varios repositorios, ou unico, para um repositorio so
 
 R: unico
+
+Restricoes tecnicas, operacionais ou de governanca
+
+R: Ainda não sei
+
+Linguagens, frameworks, servicos e ferramentas externas
+
+R: SpringBoot 4.x+
+
+O resto ainda não sei
 
 NOTA OPERADOR. squad-entrevistador produz squad_config.json e
 squad_run.json validados e encerra com a frase de gatilho fixa apontando

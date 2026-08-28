@@ -1,0 +1,63 @@
+Evidência E-01: Contratos e Homologação Aprovados
+Serasa Experian:
+
+Contrato: Assinado (Ref: SER-2026-889B).
+
+Ambiente de Homologação (UAT): [https://uat-api.serasaexperian.com.br/b2b/v1/credit-score](https://uat-api.serasaexperian.com.br/b2b/v1/credit-score).
+
+Limites e Timeouts: Hard timeout configurado para 3.500 ms. Limite de tráfego em UAT validado para 50 requisições/segundo.
+
+Esquemas e Erros: Mapeamento concluído para os códigos HTTP 429 (Too Many Requests) com fallback automático para Circuit Breaker.
+
+ERP TOTVS Protheus & WMS:
+
+Homologação: Ambiente uat-erp.scooters-b2b.internal ativo.
+
+APIs Oficiais: Swagger/OpenAPI v3.1 validado pela equipe de logística (WMS). Autenticação via Basic Auth codificado com rotação diária.
+
+Sintegra/Receita: Timeout estendido para 5.000 ms devido à latência governamental, com estratégia de cache agressiva (TTL de 24 horas para homologação).
+
+Evidência E-02: Topologia e Escalonamento Aprovados
+Aprovação de Rede: Sub-redes privadas (10.0.1.0/24, 10.0.2.0/24, 10.0.3.0/24) validadas pela equipe de Redes.
+
+DNS: Registros CNAME apontando para api-vendas.b2b-scooters.com.br propagados e aprovados no Route53 corporativo.
+
+Escalonamento (EKS):
+
+Mínimo de Pods: 3 (1 por Zona de Disponibilidade).
+
+Máximo de Pods: 45.
+
+Gatilho de Auto-scaling: Parametrizado no Prometheus Adapter para escalar sempre que a latência média (P95) ultrapassar 800 ms.
+
+Bancos de Dados e Broker: Amazon Aurora PostgreSQL e Amazon MSK (Kafka) implantados em 3 Zonas de Disponibilidade (us-east-1a, 1b, 1c) com replicação síncrona habilitada.
+
+Evidência E-03: Segurança e Aprovação Formal
+Aprovação Formal: Ticket de segurança SEC-9942 marcado como "Approved" pelo CISO.
+
+Cofre de Segredos: Permissões de leitura no HashiCorp Vault configuradas sob a política policy-b2b-scooters-prod.
+
+Protocolos TLS e Portas:
+
+Terminação TLS estrita na versão 1.3 no Application Load Balancer.
+
+Portas autorizadas: Apenas 443 (HTTPS) de fora para dentro; 5432 (PostgreSQL) e 9092 (Kafka) estritamente intra-VPC.
+
+Autorização de Perfil: Escopos OAuth2 (orders:write, inventory:read) validados pela equipe de Governança de Identidade.
+
+Lista de Permissões (Allowlist) & Egress: Regras do WAF configuradas para permitir IPs de 15 distribuidores parceiros. Saída (Egress) totalmente bloqueada para a internet pública, restrita aos VPC Endpoints.
+
+Evidência E-04: Custos, SLA e Previsão de Tráfego
+Previsão de Tráfego e Benchmark: Teste de carga (Apache JMeter) aprovado. O sistema sustentou 4,5 milhões de requisições simuladas por mês, com picos de 300 requisições por segundo sem degradação do banco de dados.
+
+Retenção (Logs): Configuração aplicada: 30 dias de armazenamento quente no CloudWatch e 7 anos de armazenamento frio imutável no Amazon S3 Glacier (para conformidade fiscal).
+
+SLA: Acordo de Nível de Serviço operacional assinado para 99,95% de disponibilidade.
+
+Cotação e Limite Mensal (FinOps):
+
+Custo Base Projetado: $ 1.850,00 USD / mês.
+
+Custo Pós-Otimização (com Savings Plans de 1 ano e VPC Endpoints): $ 1.120,00 USD / mês.
+
+Aprovação FinOps: Limite de custo (Budget Alert) cravado em $ 1.300,00 USD mensais (Ticket FIN-401 aprovado).
