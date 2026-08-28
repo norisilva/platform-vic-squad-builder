@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1-pre-alpha] - 2026-08-27
+
+### Added
+- Golden path do instalador, Copilot vira formato padrao de instalacao,
+  selecao da skill squad-triagem passa a ser obrigatoria e a
+  pos-instalacao ensina o caminho certo pro usuario seguir, SPEC-060.
+- Materializacao de `.github/agents` pros agentes isolados de produto,
+  SPEC-062.
+- Subagente real no ramo Copilot, preserva tools por agente na
+  instalacao, SPEC-057.
+
+### Changed
+- Handoff sem Drama generalizado no squad-triagem, deixa de ser
+  amarrado a um agente so, SPEC-058.
+- Documentacao registra SPEC-057, SPEC-058, SPEC-059, SPEC-061 e
+  SPEC-062, fecha doutrina de que persona de produto nunca ganha
+  formato Copilot nativo.
+
 ## [0.1.0-pre-alpha] - 2026-08-27
 
 ### Added
