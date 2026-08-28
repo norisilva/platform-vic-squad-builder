@@ -14,7 +14,7 @@ Fique dentro do clone deste repositório, Vic Squad Builder, não dentro do proj
 python instalar.py --destino "caminho/para/o/seu/projeto"
 ```
 
-apontando pro caminho raiz do projeto alvo, absoluto ou relativo. Se o seu projeto já mora dentro deste repositório em `projects/`, o caminho pode ser só `projects/nome-do-seu-projeto`. O script ainda pergunta, no terminal, se você quer o formato Claude, Copilot ou os dois, não há flag pra pular essa pergunta hoje, responda de acordo com a IDE que você usa.
+apontando pro caminho raiz do projeto alvo, absoluto ou relativo. Se o seu projeto já mora dentro deste repositório em `projects/`, o caminho pode ser só `projects/nome-do-seu-projeto`. O script ainda pergunta, no terminal, o formato de instalação, não há flag pra pular essa pergunta hoje. O padrão é o **Formato Copilot**, Enter vazio confirma, Formato Claude é a opção 2 e Ambos é a opção 3. Escolha pelo cliente que você realmente usa, instalar num formato pra usar no outro cliente pode até parecer funcionar, mas perde funções como a delegação automática de subagentes.
 
 Sem Python configurado ou sem vontade de terminal, no Windows, dê duplo clique em `iniciar_gui.bat`, na raiz deste mesmo repositório Vic Squad Builder, e use o botão instalar na tela que abre no navegador, o único caminho gráfico disponível hoje, sem equivalente em Mac ou Linux. A tela já abre no modo Projeto Específico por padrão, mas o campo do caminho vem vazio, preencha com o caminho do seu projeto antes de instalar, deixar em branco instala dentro deste próprio repositório Vic Squad Builder em vez do seu projeto. Modo Global fica disponível na mesma tela, mas não instala o motor que o passo 2 precisa.
 
@@ -24,7 +24,13 @@ Alguns minutos, contando as perguntas do próprio instalador. Se a IDE já estav
 
 *Toda travessia começa com a tripulação alinhando o destino antes de içar a vela.*
 
-Abra o Claude Code ou o GitHub Copilot dentro do projeto alvo, o mesmo caminho de projeto que você usou no passo 1, seja no `--destino` do terminal ou no campo de caminho da GUI. Na conversa, escreva algo como
+Abra o projeto alvo no seu cliente, o mesmo caminho de projeto que você usou no passo 1, seja no `--destino` do terminal ou no campo de caminho da GUI.
+
+No GitHub Copilot, selecione o agente **squad-triagem** no seletor de agente do chat antes de qualquer conversa. Este passo não é opcional, falar com o agente padrão do Copilot pode até parecer funcionar, mas o fluxo perde as proteções da esteira no caminho. Com o agente selecionado, escreva
+
+> quero montar uma squad nova do zero
+
+No Claude Code não há seletor, cite o agente no próprio pedido
 
 > quero montar uma squad nova, use o agente squad-triagem
 
@@ -60,8 +66,8 @@ code "caminho/para/o/seu/projeto"
 
 Abre o projeto instalado direto no VS Code, se o comando `code` estiver no PATH do sistema. Sem isso, abra a pasta manualmente no editor.
 
-1. Abra o Claude Code ou o GitHub Copilot dentro do projeto instalado.
-2. Se a IDE já estava aberta antes de instalar, feche e abra de novo pra ela reconhecer o agente novo.
+1. Abra o projeto instalado no seu cliente. Se a IDE já estava aberta antes de instalar, feche e abra de novo pra ela reconhecer os agentes novos.
+2. No GitHub Copilot, selecione o agente **squad-triagem** no seletor de agente do chat antes de qualquer coisa. Falar com o agente padrão pode até parecer funcionar, mas o fluxo perde as proteções da esteira. No Claude Code não há seletor, o próprio teste de fogo abaixo já cita o agente.
 3. Teste de fogo, cole isto na conversa,
 
 ```bash

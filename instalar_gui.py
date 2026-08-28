@@ -17,15 +17,16 @@ PORT = 8000
 WEB_DIR = pathlib.Path(__file__).parent / "installer-ui" / "dist" / "installer-ui" / "browser"
 
 def obter_clientes(base_path, is_global, escolha):
-    # escolha: "1" = claude, "2" = copilot, "3" = ambos
+    # escolha: "1" = copilot, "2" = claude, "3" = ambos. Golden path,
+    # SPEC-060, mesma semantica do instalar.py e dos radios da UI.
     clientes = []
     if escolha in ("1", "3"):
-        clientes.append(('claude', base_path / ".claude"))
-    if escolha in ("2", "3"):
         if is_global:
             clientes.append(('copilot', base_path / ".copilot"))
         else:
             clientes.append(('copilot', base_path / ".github"))
+    if escolha in ("2", "3"):
+        clientes.append(('claude', base_path / ".claude"))
     return clientes
 
 def desinstalar(clientes, is_global):
@@ -113,7 +114,7 @@ class GUIHandler(http.server.SimpleHTTPRequestHandler):
                 with contextlib.redirect_stdout(f):
                     if self.path == "/api/install":
                         destino = data.get("destino", "global")
-                        escolha = str(data.get("agentes", "3")) # 1=Claude, 2=Copilot, 3=Ambos
+                        escolha = str(data.get("agentes", "3")) # 1=Copilot, 2=Claude, 3=Ambos
                         
                         if destino == "global":
                             home = pathlib.Path.home()

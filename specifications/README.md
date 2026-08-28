@@ -313,9 +313,10 @@ em SPEC-042 ainda nao esta implementada.
 |---|---|---|
 | [SPEC-053](SPEC-053-persona-solution-arch.md) | Persona vic-solution-arch e deck fundacional de cards, correcao de BUG-003 | corrigido |
 | [SPEC-056](SPEC-056-perfis-dinamicos-copilot-instructions.md) | Selecao dinamica de perfil de instrucoes do Copilot conforme tipo de projeto | corrigido |
-| [SPEC-057](SPEC-057-instalador-copilot-subagente-real.md) | instalar.py nunca habilitou o mecanismo real de subagente do Copilot nem migrou infer no ramo Copilot | planejado |
-| [SPEC-058](SPEC-058-handoff-sem-drama-squad-triagem.md) | squad-triagem generaliza o padrao Handoff sem Drama, elimina fallback condicional de delegacao | planejado |
+| [SPEC-057](SPEC-057-instalador-copilot-subagente-real.md) | instalar.py nunca habilitou o mecanismo real de subagente do Copilot nem migrou infer no ramo Copilot | corrigido |
+| [SPEC-058](SPEC-058-handoff-sem-drama-squad-triagem.md) | squad-triagem generaliza o padrao Handoff sem Drama, elimina fallback condicional de delegacao | corrigido |
 | [SPEC-059](SPEC-059-validacao-ao-vivo-subagente-copilot.md) | Validacao empirica ao vivo do subagente real no Copilot apos SPEC-057 e SPEC-058 | planejado |
+| [SPEC-060](SPEC-060-instalador-golden-path-copilot.md) | Instalador adota golden path Copilot, default novo, fim da recomendacao cruzada e pos-instalacao que ensina o caminho | corrigido |
 | [SPEC-061](SPEC-061-formato-copilot-para-personas-de-produto.md) | Personas de produto e utilitarios do template so nascem em formato Claude, Copilot nunca ganha agente nem skill nativa | planejado |
 
 Feature freeze declarado em `docs/MVP-HARDENING-PLAN.md`, tres dias de
@@ -373,9 +374,27 @@ pro `squad-triagem`, rede de seguranca em prosa que funciona mesmo se o
 mecanismo tecnico falhar, oito relatos de comunidade confirmam
 instabilidade real da propria feature do lado Microsoft. SPEC-059 e
 protocolo de validacao manual dentro de VS Code real, sem isso nenhuma
-das duas correcoes anteriores tem prova empirica. Status `planejado`
-nas tres, nenhuma linha alterada ainda, implementacao explicitamente
-delegada a sessao seguinte pelo dono do produto.
+das duas correcoes anteriores tem prova empirica. SPEC-057 e SPEC-058
+estao `corrigido`, implementadas e mescladas em main. SPEC-059 segue
+`planejado` enquanto o protocolo manual dentro do VS Code nao termina,
+primeira sessao ao vivo ja registrada no runsheet do repositorio de
+teste descartavel.
+
+SPEC-060 nasce dentro da validacao ao vivo de SPEC-059, decisao direta
+do dono do produto depois da primeira sessao real de Copilot com
+delegacao automatica funcionando. O instalador adota o conceito de
+golden path, um unico caminho abencoado de inicio. Copilot vira a
+opcao 1 e o default do menu, a recomendacao antiga de formato Claude
+como universal morre, entra o aviso de que instalar num formato e usar
+no outro cliente parece funcionar mas perde funcoes, e o fim da
+instalacao vira aula guiada, no Copilot exigindo selecionar
+`squad-triagem` no seletor do chat antes de qualquer conversa, com
+prompt de exemplo real tirado de `demo/prompts_respostas_fabrica.demo`
+e convite pra estudar `docs/index.html`. A semantica da escolha virou
+junto nos tres lugares que carregavam copia da regra, `instalar.py`,
+`instalar_gui.py` e a UI Angular, com o bundle `dist` recompilado na
+mesma rodada. Status `corrigido`, doze testes novos em
+`tests/test_instalar_menu.py` verdes.
 
 SPEC-061 e achado novo, real, do proprio dono do produto rodando o
 primeiro fluxo de ponta a ponta com Fabrica em formato Copilot, a squad

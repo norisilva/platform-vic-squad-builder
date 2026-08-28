@@ -66,7 +66,7 @@ export class App {
   commandCopied = signal(false);
 
   readonly introSfxSrc = 'data:audio/wav;base64,' + INTRO_SFX_BASE64;
-  readonly quickStartCommand = 'quero montar uma squad nova, use o agente squad-triagem';
+  readonly quickStartCommand = 'quero montar uma squad nova do zero, use o agente squad-triagem';
 
   nextStep() {
     this.currentStep.update(s => Math.min(s + 1, this.totalSteps));
@@ -77,7 +77,7 @@ export class App {
     // o avanco de etapa se o navegador recusar o autoplay.
     try {
       audioEl.currentTime = 0;
-      audioEl.play().catch(() => {});
+      audioEl.play().catch(() => { });
     } catch {
       // ambiente sem suporte a audio, segue o fluxo normal
     }
