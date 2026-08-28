@@ -3,6 +3,7 @@ import shutil
 import pathlib
 import argparse
 import re
+import json
 
 # Prefixo do bundle auto-contido do motor dentro do repo do cliente.
 ENGINE_DIR = ".squad-consultor"
@@ -91,6 +92,19 @@ def banner_modo_global(content, nome_agente):
             return "---" + partes[1] + "---\n" + aviso + partes[2]
     return aviso + content
 
+def _gravar_marcador_formato_cliente(repo_root, clientes):
+    """Grava .squad-consultor/formato_cliente.json uma vez por repo_root,
+    lista completa de clientes resolvida por obter_clientes(), cobre o
+    modo Ambos corretamente porque le a lista inteira, nao o cliente da
+    iteracao corrente. Nao entra em ARTEFATOS_RUNTIME, uma reinstalacao
+    real regrava o marcador do zero de qualquer forma.
+    """
+    marcador = repo_root / ENGINE_DIR / "formato_cliente.json"
+    valores = sorted({cliente for cliente, _ in clientes})
+    with open(marcador, "w", encoding="utf-8") as f:
+        json.dump({"clientes": valores}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
 def instalar(clientes, is_global=False):
     base_dir = pathlib.Path(__file__).parent.resolve()
 
@@ -121,6 +135,7 @@ def instalar(clientes, is_global=False):
         if not is_global and repo_root not in motores_instalados:
             instalar_motor(base_dir, repo_root)
             motores_instalados.add(repo_root)
+            _gravar_marcador_formato_cliente(repo_root, clientes)
 
         agent_dest_dir = target_base / "agents"
         agent_dest_dir.mkdir(parents=True, exist_ok=True)

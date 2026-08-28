@@ -5,6 +5,58 @@ import shutil
 import argparse
 import re
 
+from formato_cliente_adapter import traduzir_agente_isolado_para_copilot
+
+# Os tres agentes isolados de produto que uma skill lancadora delega de
+# verdade, ver item 3 do Plano de correcao de SPEC-062. Mesmo padrao de
+# nome que AGENTES_QUE_DELEGAM_VIA_SUBAGENTE_REAL ja usa em instalar.py.
+AGENTES_ISOLADOS_QUE_DELEGAM = {
+    "agente-vic-reviewer",
+    "agente-vic-qa",
+    "agente-vic-reviewer-guardrails",
+}
+
+
+def _materializar_agentes_isolados_copilot(target_dir: str, formato_cliente: str) -> None:
+    """Materializacao condicional de agente isolado pro Copilot. So roda se
+    'copilot' estiver entre os formatos pedidos. .claude/agents/*.md
+    continua sendo copiado sempre, sem condicao, e permanece a fonte de
+    verdade pro lado Claude e pra propria traducao abaixo. Ramo else
+    REMOVE a materializacao Copilot de execucao anterior, achado real da
+    revisao adversarial de SPEC-062, sem isso uma reinstanciacao que tira
+    'copilot' dos formatos deixa .github/agents/*.agent.md orfao,
+    apontando pra um mecanismo que a propria squad nao pede mais.
+    """
+    formatos = {f.strip() for f in formato_cliente.split(",") if f.strip()}
+    agents_claude_dir = os.path.join(target_dir, ".claude", "agents")
+    agents_copilot_dir = os.path.join(target_dir, ".github", "agents")
+    if "copilot" in formatos:
+        if os.path.isdir(agents_claude_dir):
+            os.makedirs(agents_copilot_dir, exist_ok=True)
+            for nome in AGENTES_ISOLADOS_QUE_DELEGAM:
+                origem = os.path.join(agents_claude_dir, f"{nome}.md")
+                if not os.path.isfile(origem):
+                    continue
+                with open(origem, "r", encoding="utf-8") as f:
+                    conteudo = f.read()
+                delega_de_verdade = True  # os tres em AGENTES_ISOLADOS_QUE_DELEGAM ja sao, por definicao, os que uma skill lancadora chama
+                convertido = traduzir_agente_isolado_para_copilot(conteudo, delega_de_verdade=delega_de_verdade)
+                destino = os.path.join(agents_copilot_dir, f"{nome}.agent.md")
+                with open(destino, "w", encoding="utf-8") as f:
+                    f.write(convertido)
+                print(f"Agente isolado {nome} traduzido para Copilot em {destino}")
+        else:
+            print(f"AVISO: {agents_claude_dir} nao existe, materializacao Copilot dos agentes isolados pulada.", file=sys.stderr)
+    elif os.path.isdir(agents_copilot_dir):
+        # 'copilot' saiu dos formatos pedidos nesta execucao. Remove so os
+        # tres arquivos que este passo escreve, nunca a pasta inteira, outro
+        # agente customizado do operador pode morar no mesmo .github/agents/.
+        for nome in AGENTES_ISOLADOS_QUE_DELEGAM:
+            orfao = os.path.join(agents_copilot_dir, f"{nome}.agent.md")
+            if os.path.isfile(orfao):
+                os.remove(orfao)
+                print(f"Removido {orfao}, 'copilot' nao esta mais entre os formatos pedidos.")
+
 def _remover_entradas_dominios(conteudo: str, caminhos_a_remover: set) -> str:
     """Remove do bloco `dominios:` de DOMINIOS.yaml todo item de lista cujo
     campo `caminho` bate com um dos valores em `caminhos_a_remover`.
@@ -162,6 +214,11 @@ def main():
     parser = argparse.ArgumentParser(description="Instancia uma squad agentica a partir do template com variaveis.")
     parser.add_argument("--config", required=True, help="Caminho para o JSON com as variaveis Handlebars.")
     parser.add_argument("--target", required=True, help="Caminho do diretorio onde o repositorio alvo sera gerado.")
+    parser.add_argument(
+        "--formato-cliente",
+        default="claude",
+        help="Lista separada por virgula dos formatos de cliente da Fabrica instaladora, claude e/ou copilot. Default claude, preserva o comportamento de hoje pra instalacao antiga sem marcador.",
+    )
     args = parser.parse_args()
 
     config_path = os.path.abspath(args.config)
@@ -390,6 +447,13 @@ def main():
         else:
             print(f"AVISO: perfil de Copilot {nome_perfil} nao encontrado em {perfis_dir}.", file=sys.stderr)
         shutil.rmtree(perfis_dir)
+
+    # SPEC-062. Materializacao condicional de .github/agents/*.agent.md
+    # pros tres agentes isolados de produto que delegam via subagente
+    # real, so quando 'copilot' esta entre os formatos pedidos. Roda
+    # depois do bloco de perfil de Copilot acima, mesmo ponto de
+    # pos-processamento condicional sobre o alvo final.
+    _materializar_agentes_isolados_copilot(target_dir, args.formato_cliente)
 
     print(f"\nSucesso! Squad instanciada no alvo. {count} arquivos sofreram injecao dinamica de variaveis.")
 

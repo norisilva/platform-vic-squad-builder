@@ -2,8 +2,9 @@
 id: SPEC-062
 titulo: agentes isolados de produto nunca ganham traducao real pro mecanismo de subagente do Copilot, marcador de formato de cliente nunca persiste em disco
 severidade: alto
-status: planejado
+status: corrigido
 descoberto_em: 2026-08-27
+corrigido_em: 2026-08-27
 fase: 10
 arquivos_afetados:
   - specifications/SPEC-062-agentes-isolados-copilot-subagente-real.md (este arquivo)
@@ -588,3 +589,140 @@ listadas antes da renumeracao final abaixo pra rastreabilidade.
   continua sendo o caminho comprovado e nao conflita com um suporte
   nativo que venha a existir depois, na pior hipotese fica redundante,
   nunca quebrada.
+
+## Resolucao
+
+Corrigido em 2026-08-27, branch
+fix/spec-062-agentes-isolados-copilot-subagente-real, ciclo vermelho
+antes verde depois conforme a secao Reproducao Isolada de
+docs/MVP-HARDENING-PLAN.md, ordem de implementacao seguindo a
+recomendacao de sequenciamento da secao Limites, `pytest tests/ -q`
+inteiro conferido apos cada etapa, nao so no final.
+
+**Item 1, gate de leitura.** As tres skills lancadoras,
+`template/.claude/skills/vic-reviewer/SKILL.md`, `vic-qa/SKILL.md` e
+`guardrails-setup/SKILL.md`, relidas por completo. Nenhuma hardcoda
+mecanismo de cliente, a formula em uso e sempre generica, "lance o
+agente X" ou "invoque". Nenhuma referencia a Task tool nem a
+`runSubagent` por nome em nenhuma das tres. Nenhuma edicao de prosa
+feita nelas, confirmando a hipotese da propria spec.
+
+**Item 6, marcador de formato.** `instalar.py` ganhou `import json` e a
+funcao `_gravar_marcador_formato_cliente(repo_root, clientes)`, chamada
+dentro do guard `motores_instalados` existente, gravando
+`.squad-consultor/formato_cliente.json` com a lista ordenada de
+clientes resolvida por `obter_clientes()`. `tests/test_instalar_formato_cliente_marcador.py`,
+novo, 4 testes, cobrindo Claude, Copilot, Ambos (um unico arquivo,
+guard reaproveitado) e modo global (nenhum marcador gravado). Vermelho
+confirmado antes, 3 dos 4 falhando contra o codigo antigo. Os 6 testes
+de `tests/test_instalar_copilot.py` de SPEC-057 continuam verdes sem
+nenhuma alteracao em `instalar.py` fora da adicao isolada acima.
+
+**Item 2, `scripts/formato_cliente_adapter.py`.** Modulo novo, usado so
+por `squad_instantiator.py`, `instalar.py` nao importa. Tabela de
+mapeamento `TOOLS_CLAUDE_PARA_VSCODE` fechada durante a implementacao,
+confirmada contra a doc oficial atual (`code.visualstudio.com/docs/agents/run/subagents`
+e `.../agent-customization/custom-agents`, fetch ao vivo nesta sessao)
+e contra o comportamento ja em producao dos seis `agent/*.agent.md` da
+Fabrica. A doc oficial confirma a existencia do mapeamento ("VS Code
+maps Claude-specific tool names to the corresponding VS Code tools") e
+documenta o exemplo literal `tools: ['agent', 'read', 'search', 'edit']`
+na pagina de subagents, mas nao publica uma tabela completa. Decisao
+registrada, `read` -> `read`, `grep` -> `search`, `glob` -> `search`
+(Grep e Glob colapsam no mesmo `search` documentado, sem tool literal
+de glob na doc), `bash` -> `execute` (mesmo nome ja comprovado
+funcionando de verdade em producao pelos agentes da Fabrica, SPEC-057,
+preferido a um `runCommands` nao testado nesta extensao), `write` ->
+`edit` (nome literal do exemplo oficial). `tests/test_formato_cliente_adapter.py`,
+novo, 8 testes, chamando as duas funcoes direto sem tocar disco.
+Vermelho confirmado, `ModuleNotFoundError` contra o modulo inexistente.
+Os 6 testes de regressao de SPEC-057 conferidos verdes de novo depois.
+
+**Item 3, `squad_instantiator.py`.** Novo argumento `--formato-cliente`
+(default `claude`), nova constante `AGENTES_ISOLADOS_QUE_DELEGAM` e nova
+funcao `_materializar_agentes_isolados_copilot(target_dir, formato_cliente)`,
+chamada em `main()` logo depois do bloco de selecao de perfil de Copilot
+de SPEC-056. Logica identica ao pseudocodigo do Plano de correcao,
+extraida em funcao propria (mesmo padrao de `_remover_entradas_dominios`
+e `_validar_marcadores_if_hub` ja existentes neste arquivo) exatamente
+para o subitem 8 do Plano de testes poder chamar o cenario raro, alvo
+sem `.claude/agents/`, sem precisar reconstruir esse estado via `main()`
+inteiro, que sempre recria essa pasta a partir do template. `tests/test_squad_instantiator_formato_cliente.py`,
+novo, 8 testes cobrindo os oito subitens do Plano de testes, os sete
+primeiros via subprocess real contra `main()`, o oitavo chamando a
+funcao direto. Vermelho confirmado, `unrecognized arguments:
+--formato-cliente` e `AttributeError` contra o codigo antigo.
+
+**Item 5, `squad_builder.py`.** `run_builder()` e `main()` ganharam o
+parametro `formato_cliente` (default `"claude"`), repassado como
+`--formato-cliente` pro subprocess de `squad_instantiator.py`. Dois
+casos novos em `tests/test_squad_builder.py`, repasse da flag ate o
+alvo final materializar os tres `.agent.md`, e retrocompatibilidade sem
+a flag preservando o comportamento de hoje. Vermelho confirmado, o
+primeiro caso falhava com `unrecognized arguments`.
+
+**Item 7, `agent/squad-montador.agent.md`.** Novo Passo 2, le
+`.squad-consultor/formato_cliente.json` com fallback pra `["claude"]`
+quando ausente, com a redacao exata fechada na revisao adversarial da
+spec. Passos antigos 2 a 13 renumerados pra 3 a 14, o antigo Passo 3
+(invocar `squad_builder.py`) virou Passo 4 com a linha de comando
+levando `--formato-cliente <valor-do-passo-2>`. As duas referencias
+cruzadas da secao Aprovacao Educacional dos Cards, "passo 9" e "passo
+10", atualizadas pra "passo 10" e "passo 11". `tests/test_squad_montador_agent_formato_cliente.py`,
+novo, 6 testes de leitura de texto confirmando o novo Passo 2, o
+fallback, a renumeracao e as referencias cruzadas corrigidas.
+
+**Item 4, documentacao dos perfis de Copilot.** Nota curta adicionada
+em `template/.github/copilot-profiles/default.md` e
+`java-microservices-agentic.md`, secao "Personas de produto no Copilot
+Chat", confirmando ao operador que as personas ja aparecem como slash
+command assim que o workspace for confiavel, sem passo manual. Sem
+teste automatizado, conforme o proprio item 4 do Plano de correcao.
+
+`pytest tests/ -q` completo, 419 passed, 3 skipped, conferido depois de
+cada etapa acima, nenhuma regressao em nenhum modulo, os tres skips sao
+os mesmos ja preexistentes de fixture desabilitada.
+
+**Ressalva sobre o Plano de testes item 7, validacao manual.** A sessao
+que implementou este spec nao tem ferramenta de automacao de interface
+grafica nem de controle interativo do VS Code, so shell e edicao de
+arquivo. Os dois pontos que exigem uma instancia real de VS Code
+Copilot Chat, `/vic-reviewer` ou `/vic-qa` disparando `runSubagent` de
+verdade, e o fallback do marcador ausente observado ao vivo por um
+agente rodando dentro do Copilot Chat, NAO foram executados por esta
+sessao, diferente do que o restante deste documento cobre. Preparado
+como apoio pro dono do produto fechar esse ponto, sem precisar montar
+nada do zero.
+
+- Squad de produto ja instanciada com `--formato-cliente copilot`, via
+  `squad_builder.py` real, guardrails `squad_validator.py` conferido
+  (12 verificacoes em 31 arquivos, OK), pronta pra abrir no VS Code e
+  testar `/vic-reviewer` ou `/vic-qa` no Copilot Chat.
+- Fabrica instalada em formato Copilot com o marcador
+  `.squad-consultor/formato_cliente.json` removido em seguida, simulando
+  uma instalacao anterior a esta spec, pronta pra abrir no VS Code,
+  rodar a entrevista e o `squad-montador`, e observar se o novo Passo 2
+  cai mesmo no fallback `claude` sem quebrar.
+
+Os dois caminham ficaram fora deste repositorio, dentro do diretorio de
+scratchpad da sessao que implementou, efemero por natureza. Se esse
+diretorio ja tiver sido limpo quando este documento for lido, os dois
+comandos abaixo reproduzem os dois cenarios em qualquer maquina com o
+repositorio clonado.
+
+```
+python scripts/squad_builder.py --config <config.json> --target <alvo> --formato-cliente copilot
+```
+
+```
+python instalar.py --destino <fabrica-alvo>
+# escolher opcao 2 (Copilot) na pergunta interativa, depois apagar
+# <fabrica-alvo>/.squad-consultor/formato_cliente.json
+```
+
+Ate o dono do produto confirmar os dois pontos ao vivo, o Criterio de
+Saida deste spec fica completo em tudo que e testavel por
+`pytest`, com esta unica pendencia registrada aqui, no mesmo espirito
+da ressalva que SPEC-057 registrou pra SPEC-059, mas sem abrir spec
+nova, exatamente como a secao Plano de testes item 7 desta spec ja
+previu.
