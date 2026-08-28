@@ -1,20 +1,21 @@
-# Regras de Operacao da Squad Agentica
+# Regras de Operacao do Copilot, perfil generico
 
-Voce esta operando em um repositorio estruturado e governado por um modelo de Squad Agentica, squad-agentic-builder. Siga estas diretrizes ao sugerir ou executar codigo:
+Perfil padrao de instrucoes para o GitHub Copilot nesta squad. Aplicado
+quando o tipo de projeto instanciado nao tem um perfil especifico proprio.
 
-## 1. Fronteiras e Dominios
-Respeite estritamente a propriedade de arquivos e pastas definida em `.squad/management/DOMINIOS.yaml`. Nao sugira alteracoes em pastas das quais a persona ou o usuario atual nao sao donos.
+## Foco
 
-## 2. Qualidade e Processos
-- Qualquer feature nova deve seguir o fluxo descrito em `.squad/management/general-rules/PROCESS.md`.
-- Ao finalizar codigo (`src/`), garanta que o mesmo passa nos criterios estabelecidos em `.squad/management/general-rules/QUALITY_GATES.md`.
-- Testes sao obrigatorios e residem em `tests/`. Nao adicione logica de negocio solta sem prever testabilidade.
+- Codigo limpo, nomes claros, funcoes pequenas e sem duplicacao
+  desnecessaria.
+- Cobertura de testes obrigatoria pra toda mudanca de comportamento, nunca
+  logica de negocio nova sem teste correspondente.
+- Leitura previa da pasta docs/ antes de sugerir qualquer implementacao
+  nova, pra entender decisao ja tomada antes de propor outra.
 
-## 3. Personas e Agentes
-O repositorio possui configuracoes avancadas de agentes em `.claude/agents/` e `.claude/skills/`. Quando solicitado a agir como "QA", "PM", "Dev" ou "Tech Lead", assuma a identidade e as regras de restricao descritas no respectivo arquivo Markdown da persona.
+## Personas de produto no Copilot Chat
 
-## 4. Comandos Frequentes
-Se for solicitado para rodar validacoes ou testes de estado, sugira e utilize os seguintes comandos base:
-- Para testes: rode a suite contida em `tests/` usando o test runner do projeto.
-- Para validacao da squad: `python .squad/management/tools/squad_validator.py`
-- Para auditar o ledger: `python .squad/management/tools/ledger_validator.py`
+As personas de produto desta squad, `vic-biz`, `vic-pm`, `vic-arch` e
+demais skills em `.claude/skills/`, ja aparecem como slash command no
+Copilot Chat assim que o VS Code confiar neste workspace, descoberta
+nativa via Agent Skills, sem nenhum passo manual adicional de
+configuracao, SPEC-062.

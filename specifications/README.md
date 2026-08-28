@@ -318,6 +318,8 @@ em SPEC-042 ainda nao esta implementada.
 | [SPEC-059](SPEC-059-validacao-ao-vivo-subagente-copilot.md) | Validacao empirica ao vivo do subagente real no Copilot apos SPEC-057 e SPEC-058 | planejado |
 | [SPEC-060](SPEC-060-instalador-golden-path-copilot.md) | Instalador adota golden path Copilot, default novo, fim da recomendacao cruzada e pos-instalacao que ensina o caminho | corrigido |
 | [SPEC-061](SPEC-061-formato-copilot-para-personas-de-produto.md) | Personas de produto e utilitarios do template so nascem em formato Claude, Copilot nunca ganha agente nem skill nativa | planejado |
+| [SPEC-064](SPEC-064-fonte-de-evidencia-gate-1.md) | Gate 1 do QUALITY_GATES.md ganha fonte de evidencia e teto de prova por fase, vic-arch para de cobrar prova medida de vic-solution-arch | corrigido |
+| [SPEC-065](SPEC-065-soberania-humana-divergencia-personas.md) | Aviso destacado de soberania humana quando personas divergem, doc de usuario e UI do instalador | corrigido |
 
 Feature freeze declarado em `docs/MVP-HARDENING-PLAN.md`, tres dias de
 blindagem e correcao de bug antes do fim do MVP. BUG-003, achado no Dia
@@ -405,3 +407,27 @@ inicial de proposito, sem plano de correcao fechado, a primeira pergunta
 em aberto e se suporte experimental do proprio Copilot a .claude/skills,
 achado na pesquisa de SPEC-057, ja resolve isso sozinho antes de
 justificar duplicacao de formato.
+
+SPEC-064 corrige uma barragem real de Gate 1 observada em sessao, vic-arch
+recusando o desenho de vic-solution-arch exigindo contrato versionado,
+aprovacao formal de topologia, benchmark de autoscaling e RPO comprovado por
+teste de failover, nenhum desses itens existe no checklist de Gate 1 de
+`QUALITY_GATES.md`, que so pede estimativa de custo, nunca prova medida. Gate
+1 virou tabela numerada 1.1 a 1.5 com coluna de fonte da evidencia, artefato
+de `vic-solution-arch` ou repositorio conferido por `vic-arch`, secao 1
+ganhou a regra "Teto de prova por fase", Gate 1 nunca aceita cobranca de
+prova medida, isso so a partir do Gate 3. `vic-arch/SKILL.md` e
+`vic-solution-arch/SKILL.md` ganharam regras reciprocas de checagem de fonte
+e rotulo de decisao. Status `corrigido`, `fixtures/hub-simulado/`,
+`projects/loja-virtual/` e `fixtures/unico-migrado/` regenerados, suite
+completa verde.
+
+SPEC-065 nasce do mesmo achado, mas cobre o caso mais amplo que a correcao
+mecanica de SPEC-064 nao alcanca, duas personas podem divergir em julgamento
+tecnico mesmo depois da mecanica corrigida. Pedido direto do dono do
+produto, aviso destacado em `docs/guia-do-usuario.html`, callout novo na
+secao Cerimonias, e na UI do instalador, bloco `.sovereign-note` novo no
+painel pos-instalacao Primeira Rota, avisando que a decisao final entre
+personas divergentes e sempre humana, curadoria tecnica e soberania do
+orquestrador humano, nunca se transfere pra IA. So texto doutrinario, nenhum
+mecanismo novo. Status `corrigido`.

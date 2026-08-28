@@ -603,6 +603,9 @@ h2 .badge-soon {
   margin-top: 0.05rem;
 }
 
+.sovereign-note { padding: 1rem 1.2rem; margin-bottom: 1.5rem; }
+.sovereign-note .tag { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent-ink); }
+
 .copy-snippet {
   display: inline-flex;
   align-items: center;
