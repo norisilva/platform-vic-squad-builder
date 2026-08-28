@@ -258,6 +258,12 @@
       <p>Dois agentes trabalhando ao mesmo tempo usam <code>git worktree</code> num diretório irmão, nunca a mesma árvore. O ledger aceita append paralelo porque cada linha nova é uma entrada JSONL própria, sem editar linha existente, o que git já mescla sem conflito por padrão. Id colidido, quando duas pessoas escolhem o mesmo próximo número, é pego por <code>ledger_validator.py</code> na resolução, nunca silencioso. Pra duas personas trabalhando ao mesmo tempo na mesma máquina, o protocolo de worktree cobre isso, seção Cerimônias acima.</p>
     </div>
   </div>
+
+  <div class="callout">
+    <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 L21.5 20 H2.5 Z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/></svg>O humano é soberano</span>
+    <p>Quando duas personas divergem em julgamento técnico, vic-arch barra um desenho que vic-solution-arch já considera fechado, por exemplo, a IA nunca decide sozinha quem está certo. O modelo é humano no loop justamente por isso, quem entra com o crivo técnico e o conhecimento de negócio da área pra desempatar é você, o orquestrador humano.</p>
+    <p>Curadoria técnica é inegociável e nunca se transfere pra IA, nem quando o desacordo é entre duas personas da própria squad, nem quando é entre uma persona e uma área externa. Barragem e handoff registram o desacordo no ledger, a decisão de mérito sobre quem tem razão é sempre sua.</p>
+  </div>
 </section>
 
 <section class="page" id="faq">
