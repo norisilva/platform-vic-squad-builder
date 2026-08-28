@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2-pre-alpha] - 2026-08-28
+
+### Added
+- Aviso destacado de soberania humana quando personas divergem, callout
+  novo em `docs/guia-do-usuario.html` e bloco na UI do instalador,
+  reafirmando que a decisao final entre personas em desacordo e sempre
+  humana, nunca da IA, SPEC-065.
+
+### Fixed
+- Gate 1 de `QUALITY_GATES.md` cobrava prova fora do proprio checklist
+  normativo, contrato versionado, aprovacao formal de topologia,
+  benchmark e teste de failover, nenhum desses itens existe no Gate 1.
+  Virou tabela numerada com coluna de fonte da evidencia e regra de teto
+  de prova por fase, vic-arch para de cobrar prova medida de
+  vic-solution-arch antes do Gate 3, SPEC-064.
+
 ## [0.1.1-pre-alpha] - 2026-08-27
 
 ### Added
