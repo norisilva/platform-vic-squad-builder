@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3-pre-alpha] - 2026-08-28
+
+### Fixed
+- Restaura o modulo `scripts/formato_cliente_adapter.py`, idempotencia real
+  de formato de cliente ao encadear traducao, e os 4 testes dedicados,
+  apagados por engano numa sincronizacao de branch local desatualizada
+  contra `main`.
+- Restaura `agent/squad-montador.agent.md` (passo `--formato-cliente`),
+  `instalar.py`, `scripts/squad_builder.py` e `scripts/squad_instantiator.py`,
+  suporte real a flag e ao marcador de formato instalado, revertidos pela
+  mesma sincronizacao.
+- Restaura a secao "Personas de produto no Copilot Chat" em
+  `template/.github/copilot-profiles/default.md` e
+  `java-microservices-agentic.md`, propagada de volta pras fixtures
+  `hub-simulado` e `unico-migrado`.
+- Restaura a secao "Resolucao do refinamento" de
+  `specifications/SPEC-061-formato-copilot-para-personas-de-produto.md`.
+
 ## [0.1.2-pre-alpha] - 2026-08-28
 
 ### Added
