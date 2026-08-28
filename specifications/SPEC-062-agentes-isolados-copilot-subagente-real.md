@@ -8,13 +8,15 @@ fase: 10
 arquivos_afetados:
   - specifications/SPEC-062-agentes-isolados-copilot-subagente-real.md (este arquivo)
   - instalar.py (nova funcao que grava o marcador de formato de cliente em `.squad-consultor/formato_cliente.json`)
-  - scripts/formato_cliente_adapter.py (novo modulo compartilhado, extrai a logica de traducao `tools`/`disable-model-invocation`/`user-invocable` que hoje vive so dentro do ramo `cliente == 'copilot'` de `instalar.py`, pra ser reaproveitada por `squad_instantiator.py`)
+  - scripts/formato_cliente_adapter.py (novo modulo, traduz `tools`/`disable-model-invocation`/`user-invocable` do formato de origem dos tres agentes isolados de produto pro formato Copilot, usado so por `squad_instantiator.py`; o ramo `cliente == 'copilot'` de `instalar.py` fica intocado, ver Plano de correcao item 2)
   - scripts/squad_instantiator.py (novo argumento `--formato-cliente`, novo passo de materializacao condicional de `.github/agents/*.agent.md` pros tres agentes isolados que delegam)
   - scripts/squad_builder.py (repassa `--formato-cliente` pro subprocess de `squad_instantiator.py`)
   - agent/squad-montador.agent.md (novo passo lendo `.squad-consultor/formato_cliente.json` antes de invocar `squad_builder.py`)
   - template/.claude/skills/vic-reviewer/SKILL.md, vic-qa/SKILL.md, guardrails-setup/SKILL.md (sem mudanca de prosa esperada, ver Plano de correcao item 1, confirmar durante implementacao que nenhuma delas hardcoda mecanismo de cliente)
+  - tests/test_formato_cliente_adapter.py (novo, teste de unidade do modulo do item 2, achado da revisao adversarial)
   - tests/test_squad_instantiator_formato_cliente.py (novo)
   - tests/test_instalar_formato_cliente_marcador.py (novo)
+  - tests/test_squad_builder.py (novo caso pro item 5, achado da revisao adversarial)
 dependencias:
   - SPEC-061-formato-copilot-para-personas-de-produto.md fechada. Este arquivo e o plano de correcao final que a secao Criterio de Saida dela pediu, nascido da divisao registrada na Resolucao do refinamento dela por causa do escopo passar de quatro ou cinco arquivos.
   - Reusa diretamente, sem reinventar, a logica de conversao `tools`/`disable-model-invocation`/`user-invocable` que SPEC-027 e SPEC-057 ja construiram e testaram pro ramo `cliente == 'copilot'` de `instalar.py`.
@@ -28,9 +30,9 @@ relacionadas:
 Fechar o plano de correcao que SPEC-061 abriu, com causa raiz confirmada
 por leitura de codigo e teste ao vivo, plano de correcao com trecho de
 codigo esperado, plano de teste e criterio de saida, no mesmo padrao de
-detalhe de SPEC-057. Este arquivo NAO autoriza implementacao imediata,
-ver secao Limites, a decisao de adiar pra fora do freeze da Fase 10 ja
-foi registrada explicitamente na Resolucao do refinamento de SPEC-061.
+detalhe de SPEC-057. Desenho fechado e revisado adversarialmente,
+implementacao autorizada, excecao de freeze concedida ao vivo pelo dono
+do produto em 2026-08-27, ver secao Limites.
 
 ## Contexto, por que a promessa de suporte nativo a `.claude/agents` nao se sustenta
 
@@ -141,29 +143,43 @@ materializacao. Se a releitura achar alguma referencia hardcoded, a
 sessao de implementacao registra o achado e ajusta o escopo antes de
 prosseguir.
 
-### 2, extrair a logica de conversao de `instalar.py` pra modulo compartilhado
+### 2, modulo novo pro formato de origem da Camada 2, Camada 1 fica intocada
 
-Hoje a conversao `tools` formato Claude pra formato Copilot, mais
-`disable-model-invocation` e `user-invocable`, vive inline dentro do
-ramo `elif cliente == 'copilot':` de `instalar.py`, escrita pra
-`agent/*.agent.md` da Fabrica, formato de origem com `tools: [...]` em
-colchetes. Os tres agentes isolados de produto,
-`template/.claude/agents/agente-vic-reviewer.md`,
-`agente-vic-qa.md`, `agente-vic-reviewer-guardrails.md`, usam um formato
-de origem levemente diferente, `tools: Read, Grep, Glob, Bash, Write`,
-string separada por virgula sem colchetes, o mesmo formato que o ramo
-`cliente == 'claude'` de `instalar.py` ja produz pros agentes da
-Fabrica. Em vez de duplicar um segundo regex em
-`squad_instantiator.py`, extrair a conversao pra um modulo novo,
-compartilhado pelos dois scripts.
+**Correcao de escopo feita na revisao adversarial desta spec.** A
+redacao original prometia um modulo "compartilhado pelos dois scripts"
+como se uma unica funcao de parsing servisse os dois formatos de
+origem. Isso e falso, os dois formatos de origem sao diferentes. Os seis
+`agent/*.agent.md` da Fabrica ja chegam com `tools: ['read', 'vscode']`,
+colchetes e aspas simples, e o ramo `cliente == 'copilot'` de
+`instalar.py`, linhas 152 a 179 hoje, so PRESERVA esse bloco via regex
+`tools:\s*\[.*\]` e insere `'agent'` condicionalmente, sem nenhum
+parsing de string separada por virgula. Ja os tres agentes isolados de
+produto, `template/.claude/agents/agente-vic-reviewer.md`,
+`agente-vic-qa.md`, `agente-vic-reviewer-guardrails.md`, chegam como
+`tools: Read, Grep, Glob, Bash, Write`, string separada por virgula sem
+colchetes. Forcar as duas entradas por uma funcao so arriscaria quebrar
+os seis testes de regressao de `tests/test_instalar_copilot.py` de
+SPEC-057.
+
+**Decisao registrada agora, pra proxima sessao nao decidir sozinha no
+meio da implementacao.** O ramo `cliente == 'copilot'` de `instalar.py`
+**fica byte a byte intocado**, sua logica de preservar colchetes e
+injetar `'agent'` continua exatamente onde esta, protegendo a regressao
+de SPEC-057. O modulo novo serve exclusivamente ao formato de origem da
+Camada 2, string separada por virgula, e nao e importado por
+`instalar.py` nenhum. O nome do arquivo de `arquivos_afetados` que cita
+`instalar.py` acima se refere so ao item 6 deste plano, o marcador de
+formato, nao a este item 2.
 
 ```python
 # scripts/formato_cliente_adapter.py, novo modulo
-"""Traduz frontmatter de agente do formato Claude pro formato Copilot.
-Fonte unica reaproveitada por instalar.py (Camada 1, agent/*.agent.md)
-e squad_instantiator.py (Camada 2, template/.claude/agents/*.md).
-Mesma disciplina de SPEC-027/057, nunca clobber cego de `tools`.
-"""
+"""Traduz frontmatter de agente isolado de produto do formato Claude
+(`tools:` string separada por virgula, ja usado hoje em
+template/.claude/agents/*.md) pro formato Copilot (`tools: [...]` com
+colchetes, mesmo formato que agent/*.agent.md ja usa). Serve so a
+Camada 2, o ramo `cliente == 'copilot'` de instalar.py (Camada 1) nao
+importa este modulo e permanece intocado, ver item 2 do Plano de
+correcao de SPEC-062."""
 import re
 
 def tools_claude_para_lista(tools_claude: str) -> list[str]:
@@ -186,11 +202,10 @@ def traduzir_agente_isolado_para_copilot(content: str, *, delega_de_verdade: boo
     ...
 ```
 
-`instalar.py` passa a importar e chamar este modulo dentro do ramo
-`cliente == 'copilot'` em vez de manter a logica inline, sem mudar
-nenhum comportamento observavel pra Camada 1, os testes de
-`tests/test_instalar_copilot.py` de SPEC-057 continuam cobrindo esse
-caminho sem alteracao.
+`scripts/squad_instantiator.py` importa e chama este modulo dentro do
+passo novo do item 3 abaixo. `instalar.py` NAO importa este modulo,
+correcao explicita da frase "compartilhado pelos dois scripts" da
+redacao original.
 
 ### 3, `squad_instantiator.py` ganha materializacao condicional de `.github/agents/`
 
@@ -226,11 +241,15 @@ pos-processamento condicional sobre o alvo final:
 # Materializacao condicional de agente isolado pro Copilot. So roda se
 # 'copilot' estiver entre os formatos pedidos. .claude/agents/*.md
 # continua sendo copiado sempre, sem condicao, e permanece a fonte de
-# verdade pro lado Claude e pra propria traducao abaixo.
+# verdade pro lado Claude e pra propria traducao abaixo. Ramo else
+# REMOVE a materializacao Copilot de execucao anterior, achado real da
+# revisao adversarial desta spec, sem isso uma reinstanciacao que tira
+# 'copilot' dos formatos deixa .github/agents/*.agent.md orfao,
+# apontando pra um mecanismo que a propria squad nao pede mais.
 formatos = {f.strip() for f in args.formato_cliente.split(",") if f.strip()}
+agents_claude_dir = os.path.join(target_dir, ".claude", "agents")
+agents_copilot_dir = os.path.join(target_dir, ".github", "agents")
 if "copilot" in formatos:
-    agents_claude_dir = os.path.join(target_dir, ".claude", "agents")
-    agents_copilot_dir = os.path.join(target_dir, ".github", "agents")
     if os.path.isdir(agents_claude_dir):
         os.makedirs(agents_copilot_dir, exist_ok=True)
         for nome in AGENTES_ISOLADOS_QUE_DELEGAM:
@@ -245,6 +264,17 @@ if "copilot" in formatos:
             with open(destino, "w", encoding="utf-8") as f:
                 f.write(convertido)
             print(f"Agente isolado {nome} traduzido para Copilot em {destino}")
+    else:
+        print(f"AVISO: {agents_claude_dir} nao existe, materializacao Copilot dos agentes isolados pulada.", file=sys.stderr)
+elif os.path.isdir(agents_copilot_dir):
+    # 'copilot' saiu dos formatos pedidos nesta execucao. Remove so os
+    # tres arquivos que este passo escreve, nunca a pasta inteira, outro
+    # agente customizado do operador pode morar no mesmo .github/agents/.
+    for nome in AGENTES_ISOLADOS_QUE_DELEGAM:
+        orfao = os.path.join(agents_copilot_dir, f"{nome}.agent.md")
+        if os.path.isfile(orfao):
+            os.remove(orfao)
+            print(f"Removido {orfao}, 'copilot' nao esta mais entre os formatos pedidos.")
 ```
 
 Decisao deliberada, `.claude/skills/*` NUNCA e duplicado pra
@@ -284,6 +314,11 @@ de quem chama `squad_builder.py` direto sem passar a flag nova.
 
 ### 6, `instalar.py` grava o marcador de formato
 
+`instalar.py` hoje nao importa `json` (so `os`, `shutil`, `pathlib`,
+`argparse`, `re`, confirmado por leitura direta do topo do arquivo).
+Adicionar `import json` junto com a funcao nova abaixo, achado da
+revisao adversarial desta spec, pra ninguem esquecer na implementacao.
+
 ```python
 # instalar.py, funcao nova, chamada de dentro de instalar()
 def _gravar_marcador_formato_cliente(repo_root, clientes):
@@ -312,18 +347,33 @@ if not is_global and repo_root not in motores_instalados:
 
 ### 7, `squad-montador.agent.md` ganha passo novo
 
-Entre o passo 1 atual, que confirma `squad_run.json`, e o passo 3 atual,
-que monta a linha de comando de `squad_builder.py`, um passo novo,
-renumerado como 2, empurrando os passos 2 a 13 atuais uma posicao pra
-frente:
+**Correcao de sequencia feita na revisao adversarial desta spec.** O
+passo novo entra logo depois do passo 1 atual (confirma `squad_run.json`)
+e empurra os passos 2 a 13 atuais uma posicao pra frente. Isso significa
+que o passo imediatamente seguinte ao novo Passo 2 continua sendo a
+pergunta de `git init` (passo 2 atual, vira passo 3), NAO a invocacao de
+`squad_builder.py` (passo 3 atual, vira passo 4). O valor lido no novo
+Passo 2 so e consumido dois passos depois, no futuro Passo 4. A redacao
+original desta spec dizia "repasse no passo seguinte", impreciso,
+corrigido abaixo com a redacao completa dos dois passos afetados.
 
-> **Passo 2, ler o formato de cliente instalado.** Leia
+> **Passo 2, ler o formato de cliente instalado (novo).** Leia
 > `.squad-consultor/formato_cliente.json` com a ferramenta `read`. Campo
 > `clientes`, lista de `claude` e/ou `copilot`. Arquivo ausente, trate
 > como `["claude"]`, mesmo comportamento de hoje, instalacao antiga sem
-> marcador nunca quebra. Monte o valor pra `--formato-cliente`, lista
-> separada por virgula, e repasse ao invocar `squad_builder.py` no passo
-> seguinte.
+> marcador nunca quebra. Guarde o valor, lista separada por virgula, por
+> exemplo `claude,copilot`, pra usar no Passo 4.
+>
+> **Passo 3 (era Passo 2), git init.** Sem mudanca de conteudo, so
+> renumerado. Pergunte ao humano, "Este diretorio ja possui um
+> repositorio Git? Se nao, deseja que eu inicialize um (git init) agora?".
+>
+> **Passo 4 (era Passo 3), invocar o construtor deterministico (linha de
+> comando alterada).** Invoque
+> `python scripts/squad_builder.py --run-file squad_run.json --formato-cliente <valor-do-passo-2>`,
+> com `--git-init` anexado se o Passo 3 pediu inicializacao. `<valor-do-passo-2>`
+> e a lista separada por virgula lida no novo Passo 2, por exemplo
+> `claude,copilot` ou so `claude` no fallback de marcador ausente.
 
 ## Plano de testes
 
@@ -331,23 +381,63 @@ Seguir a disciplina de Reproducao Isolada de `docs/MVP-HARDENING-PLAN.md`,
 vermelho antes contra o comportamento atual, verde depois, mesmo padrao
 que SPEC-057 ja aplicou.
 
-1. `tests/test_squad_instantiator_formato_cliente.py`, novo.
+**Correcoes e adicoes feitas na revisao adversarial desta spec**, oito
+lacunas reais achadas contra o padrao ja estabelecido no repositorio,
+listadas antes da renumeracao final abaixo pra rastreabilidade.
+
+1. `tests/test_formato_cliente_adapter.py`, novo, faltava por completo
+   na redacao original, o modulo novo do item 2 do Plano de correcao
+   nao tinha nenhum teste de unidade proprio, so seria tocado
+   indiretamente pelo teste de integracao do item seguinte. Padrao de
+   `tests/test_squad_instantiator_if_hub.py`, chama as duas funcoes
+   direto, sem tocar disco.
+   1. `tools_claude_para_lista("Read, Grep, Glob, Bash, Write")` devolve
+      a lista de nomes VS Code esperada, contra a tabela fechada no
+      Limites atualizado desta spec.
+   2. `traduzir_agente_isolado_para_copilot` chamada duas vezes seguidas
+      sobre o mesmo texto de entrada produz o mesmo resultado, `'agent'`
+      nao duplica, mesma guarda de idempotencia que SPEC-057 ja tem.
+2. `tests/test_squad_instantiator_formato_cliente.py`, novo.
    1. `--formato-cliente claude` (ou omitido, default), alvo instanciado
       NAO tem `.github/agents/`, comportamento identico ao de hoje.
    2. `--formato-cliente copilot`, alvo instanciado tem
       `.github/agents/agente-vic-reviewer.agent.md`,
       `agente-vic-qa.agent.md`, `agente-vic-reviewer-guardrails.agent.md`,
-      cada um com `tools` em formato de colchetes, `disable-model-invocation`
-      e `user-invocable` presentes, nenhuma linha `infer:` sobrando.
+      cada um com `tools` em formato de colchetes, `disable-model-invocation: true`
+      exato (valor travado, nao so presenca, os tres fontes ja tem
+      `disable-model-invocation: true`, a traducao preserva sem alterar,
+      mesmo rigor de `test_triagem_disable_true_os_outros_cinco_false`
+      de SPEC-057) e `user-invocable: true` presente, nenhuma linha
+      `infer:` sobrando.
    3. `--formato-cliente copilot`, `.claude/agents/*.md` continua
       presente no alvo, byte a byte igual ao fonte, a materializacao
       Copilot e aditiva, nunca substitui a fonte Claude.
    4. `--formato-cliente claude,copilot`, ambos os diretorios presentes
       e corretos.
    5. `--formato-cliente copilot`, `.github/skills/` continua NAO
-      existindo no alvo, confirma a decisao deliberada do item 3 do
-      Plano de correcao, sem duplicacao de skill.
-2. `tests/test_instalar_formato_cliente_marcador.py`, novo.
+      existindo no alvo. Nota de rigor, achado da revisao adversarial,
+      este caso e verdadeiro hoje pra QUALQUER formato, inclusive antes
+      desta spec existir, porque `template/` nunca teve `.github/skills/`
+      fisicamente. Mantido como rede de seguranca contra regressao
+      futura, mas registrado aqui que ele nao prova de forma ativa a
+      decisao do item 3 do Plano de correcao por si so.
+   6. Idempotencia, achado da revisao adversarial, padrao ja usado em
+      `tests/test_pipeline_e2e.py` ("Golden Run" e "Idempotencia Run").
+      Rodar `squad_instantiator.py` com `--formato-cliente copilot`
+      duas vezes seguidas contra o mesmo alvo, sucesso nas duas rodadas,
+      conteudo dos tres `.agent.md` gerados identico na segunda rodada.
+   7. Regressao de formato, achado da revisao adversarial, cenario
+      inverso do 2.6. Rodar primeiro com `--formato-cliente claude,copilot`,
+      depois com `--formato-cliente claude` sozinho contra o MESMO alvo,
+      e confirmar que os tres `.agent.md` em `.github/agents/` da
+      primeira rodada foram removidos pela segunda, provando o ramo
+      `elif` de remocao de orfao do item 3 do Plano de correcao.
+   8. Alvo sem `.claude/agents/` (cenario raro, essa pasta hoje vem
+      sempre do template de forma incondicional, mas o guard existe no
+      pseudocodigo do item 3), `--formato-cliente copilot` nao quebra,
+      so imprime o aviso e segue sem materializar nada em
+      `.github/agents/`.
+3. `tests/test_instalar_formato_cliente_marcador.py`, novo.
    1. Instalacao com cliente Claude, `.squad-consultor/formato_cliente.json`
       gravado com `{"clientes": ["claude"]}`.
    2. Instalacao com cliente Copilot, `{"clientes": ["copilot"]}`.
@@ -356,31 +446,49 @@ que SPEC-057 ja aplicou.
       guard `motores_instalados`.
    4. Modo global, `is_global=True`, nenhum marcador gravado, coerente
       com `instalar_motor()` tambem nao rodar nesse modo.
-3. Teste de regressao, os seis testes de `tests/test_instalar_copilot.py`
-   de SPEC-057 continuam passando sem alteracao, confirmando que a
-   extracao do item 2 do Plano de correcao nao mudou comportamento
-   observavel da Camada 1.
-4. Validacao manual, fora do pytest, mesma ressalva estrutural que
+4. Teste de regressao, os seis testes de `tests/test_instalar_copilot.py`
+   de SPEC-057 continuam passando sem alteracao, confirmando que
+   `instalar.py` ficou byte a byte intocado no ramo `cliente == 'copilot'`,
+   correcao de escopo do item 2 do Plano de correcao.
+5. `tests/test_squad_builder.py`, novo caso, achado da revisao
+   adversarial, faltava cobertura do item 5 do Plano de correcao apesar
+   de aparecer como bullet propria do Criterio de Saida. Mesmo estilo de
+   `test_builder_golden_via_config_e_target`, ja existente, chamar
+   `squad_builder.py` via subprocess com `--formato-cliente copilot` e
+   confirmar que `squad_instantiator.py` recebeu o parametro e
+   materializou os agentes isolados no alvo.
+6. Checagem de conteudo do fallback em `squad-montador.agent.md`, achado
+   da revisao adversarial. Prosa de prompt lida por um agente LLM, nao
+   da pra testar comportamento via pytest deterministico, mas o arquivo
+   `.agent.md` em si e testavel por leitura de texto, mesmo estilo dos
+   testes de frontmatter ja existentes. Confirmar por leitura direta que
+   o novo Passo 2 contem a instrucao de fallback pra `["claude"]` quando
+   o marcador esta ausente, texto exato a decidir na implementacao.
+7. Validacao manual, fora do pytest, mesma ressalva estrutural que
    SPEC-057 registrou. Depois da correcao, abrir a squad de produto
    instanciada com `--formato-cliente copilot` dentro de uma instancia
    real de VS Code Copilot Chat e confirmar que `/vic-reviewer` ou
    `/vic-qa` conseguem de fato disparar `runSubagent` pro agente isolado
    correspondente, comparando contra o comportamento ja comprovado da
-   squad `fabrica` citado na Resolucao do refinamento de SPEC-061. Esta
-   validacao ao vivo fica registrada aqui como parte do Criterio de
-   Saida deste spec, nao precisa de um SPEC-063 separado porque o
-   formato alvo, `.github/agents/*.agent.md`, ja tem prova ao vivo
-   funcionando pra Camada 1, reduzindo o risco que motivou SPEC-059 a
-   existir separada de SPEC-057.
+   squad `fabrica` citado na Resolucao do refinamento de SPEC-061.
+   Inclui tambem rodar `squad-montador` uma vez contra uma Fabrica sem
+   `.squad-consultor/formato_cliente.json` (instalacao anterior a esta
+   spec) e confirmar o fallback pra `claude` na pratica, nao so por
+   leitura de texto. Esta validacao ao vivo fica registrada aqui como
+   parte do Criterio de Saida deste spec, nao precisa de um SPEC-063
+   separado porque o formato alvo, `.github/agents/*.agent.md`, ja tem
+   prova ao vivo funcionando pra Camada 1, reduzindo o risco que
+   motivou SPEC-059 a existir separada de SPEC-057.
 
 ## Criterio de Saida
 
-- `scripts/formato_cliente_adapter.py` novo, com a tabela de mapeamento
-  de nome de ferramenta Claude pra VS Code confirmada contra a
-  documentacao oficial atual antes de fechar, nao herdada de memoria.
-- `instalar.py` usa o modulo novo no ramo `cliente == 'copilot'`, sem
-  mudar comportamento observavel pra Camada 1, testes de SPEC-057 verdes
-  sem alteracao.
+- `scripts/formato_cliente_adapter.py` novo, usado so por
+  `squad_instantiator.py`, com a tabela de mapeamento de nome de
+  ferramenta Claude pra VS Code confirmada contra a documentacao oficial
+  atual antes de fechar, nao herdada de memoria.
+- `instalar.py` fica byte a byte intocado no ramo `cliente == 'copilot'`,
+  correcao de escopo do Plano de correcao item 2, testes de SPEC-057
+  verdes sem alteracao.
 - `instalar.py` grava `.squad-consultor/formato_cliente.json` corretamente
   nos tres cenarios, Claude, Copilot, Ambos, e nunca no modo global.
 - `scripts/squad_instantiator.py` materializa `.github/agents/*.agent.md`
@@ -391,7 +499,12 @@ que SPEC-057 ja aplicou.
   ponta, default `claude` preserva retrocompatibilidade de chamada
   direta sem a flag nova.
 - `agent/squad-montador.agent.md` le o marcador antes de montar, com
-  fallback seguro pra instalacao antiga sem marcador.
+  fallback seguro pra instalacao antiga sem marcador, checado por
+  leitura de conteudo (Plano de testes item 6) e por validacao manual
+  ao vivo (item 7).
+- Reinstanciacao com `copilot` saindo dos formatos remove os tres
+  `.github/agents/*.agent.md` orfaos da rodada anterior, Plano de testes
+  item 2.7.
 - As tres skills lancadoras, `vic-reviewer`, `vic-qa`, `guardrails-setup`,
   confirmadas neutras de cliente na propria prosa, ou ajustadas se a
   releitura do item 1 do Plano de correcao achar o contrario.
@@ -407,15 +520,53 @@ que SPEC-057 ja aplicou.
 
 ## Limites
 
-- Este spec fecha o desenho, causa raiz, plano de correcao, plano de
-  teste e criterio de saida. **Nao autoriza a implementacao comecar
-  nesta mesma sessao.** A decisao de adiar pra fora da janela de freeze
-  da Fase 10 ja foi registrada explicitamente na Resolucao do
-  refinamento de SPEC-061, escopo de nove arquivos excede o precedente
-  de um a tres arquivos de SPEC-053/055/056/057/058. Implementacao
-  autorizada so numa sessao seguinte, quando o freeze da Fase 10 acabar
-  ou o dono do produto pedir explicitamente uma excecao pontual nova
-  para este spec especifico.
+- **Excecao de freeze concedida, 2026-08-27, mesma sessao.** A redacao
+  original desta secao adiava a implementacao pra fora da janela de
+  freeze da Fase 10, escopo de nove arquivos excedendo o precedente de
+  um a tres arquivos de SPEC-056/057/058, as tres specs cuja propria
+  secao Limites usa a citacao literal "excecao deliberada pedida direto
+  pelo dono do produto durante a propria sessao de hardening" (SPEC-055
+  nao usa essa linguagem, ela segue o padrao vizinho de "desenho fechado
+  agora, implementacao autorizada em sessao seguinte" sem invocar
+  excecao de freeze nenhuma, e SPEC-053 registra sua justificativa em
+  `specifications/README.md`, nao na propria secao Limites, correcoes
+  feitas aqui apos a revisao adversarial apontar que a redacao anterior
+  citava as cinco specs juntas sem essa distincao). O dono do produto
+  disse ao vivo, nesta mesma sessao, textualmente, "temos que resolver a
+  questao do copilot hj", nao havendo nenhuma outra questao de Copilot
+  em aberto na sessao alem do gap de subagente isolado que este spec
+  documenta. Isso e tratado aqui como a mesma classe de autorizacao
+  explicita que SPEC-056/057/058 ja registraram, aplicada a este spec.
+  **Ressalva registrada pela propria revisao adversarial**, o freeze
+  (`docs/MVP-HARDENING-PLAN.md`, secao Correcao Cirurgica) exige so que
+  tocar mais de um modulo seja "discutido antes de aplicar", nao que a
+  implementacao saia fatiada em commits separados. Nao ha exigencia
+  formal de multi-commit aqui. Ainda assim, dada a dependencia real
+  entre os itens do Plano de correcao, o item 2 (modulo novo) e pre
+  requisito do item 3 (instanciador), que e pre requisito do item 5
+  (builder), que e pre requisito do item 7 (montador), enquanto o item 1
+  (releitura das tres skills) e gate de leitura que deve vir primeiro e
+  os itens 4 e 6 sao independentes, a ordem recomendada de implementacao
+  e, 1) item 1 como gate, 2) item 6 com teste novo, 3) item 2 com os
+  seis testes de regressao de SPEC-057 confirmados verdes sem alteracao,
+  4) item 3 com o Plano de testes item 2 completo, 5) item 5, 6) item 7,
+  7) item 4, com `pytest tests/ -q` inteiro verde conferido apos cada
+  etapa, nao so no final, e a validacao manual ao vivo por ultimo. Isso
+  e recomendacao de sequenciamento por risco, nao clausula de freeze.
+- SPEC-062 nao cobre desinstalacao da squad de produto (Camada 2).
+  **Achado real da revisao adversarial, nenhuma rotina de desinstalar
+  squad de produto existe hoje em lugar nenhum do repositorio**,
+  `desinstalar()` em `instalar.py` conhece so os agentes da Fabrica,
+  Camada 1, e apaga `ENGINE_DIR` inteiro, sem nenhuma nocao dos tres
+  agentes isolados nem do `.github/agents/*.agent.md` que este spec
+  passa a materializar no alvo de produto. Essa lacuna e pre-existente
+  ao spec, nao introduzida por ele, e fica deliberadamente fora do
+  escopo aqui. Decisao registrada, uma vez implementado este spec, o
+  unico jeito de remover os tres arquivos `.github/agents/*.agent.md` de
+  uma squad de produto e reinstanciar com `--formato-cliente claude`
+  sozinho, item 3 do Plano de correcao ja cobre esse caminho. Uma
+  rotina de desinstalacao completa da squad de produto fica registrada
+  como candidata a spec futura, fora desta.
 - A tabela exata de mapeamento de nome de ferramenta Claude pra nome de
   ferramenta VS Code, dentro de `traduzir_agente_isolado_para_copilot`,
   fica deliberadamente aberta neste desenho. A pesquisa de refinamento
