@@ -205,6 +205,45 @@ def test_builder_com_flag_git_init_em_alvo_ja_versionado_pula_sem_recriar():
         assert "ja e raiz de repositorio git" in git_init_stage["summary"]
 
 
+def test_builder_repassa_formato_cliente_copilot_pro_instantiator():
+    # SPEC-062, item 5 do Plano de correcao. squad_builder.py so repassa
+    # --formato-cliente pro subprocess de squad_instantiator.py, quem
+    # materializa de verdade e o instanciador, ja coberto em
+    # tests/test_squad_instantiator_formato_cliente.py. Aqui confirma so
+    # que a flag chega inteira ate o alvo final.
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo"
+        config_path = Path(temp_dir) / "squad_config.json"
+        config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+
+        cmd = [
+            sys.executable, str(_builder_script()),
+            "--config", str(config_path), "--target", str(target_dir),
+            "--formato-cliente", "copilot",
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+
+        agents_copilot_dir = target_dir / ".github" / "agents"
+        for nome in ("agente-vic-reviewer", "agente-vic-qa", "agente-vic-reviewer-guardrails"):
+            assert (agents_copilot_dir / f"{nome}.agent.md").exists(), (
+                f"{nome}.agent.md nao foi materializado, --formato-cliente nao chegou no instantiator"
+            )
+
+
+def test_builder_sem_flag_formato_cliente_preserva_default_claude():
+    # Retrocompatibilidade de chamada direta sem a flag nova.
+    with tempfile.TemporaryDirectory() as temp_dir:
+        target_dir = Path(temp_dir) / "alvo"
+        config_path = Path(temp_dir) / "squad_config.json"
+        config_path.write_text(json.dumps(get_config_data()), encoding="utf-8")
+
+        cmd = [sys.executable, str(_builder_script()), "--config", str(config_path), "--target", str(target_dir)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        assert res.returncode == 0, f"{res.stdout}\n{res.stderr}"
+        assert not (target_dir / ".github" / "agents").exists()
+
+
 def test_builder_install_hook_nao_escreve_no_repo_de_fora_quando_squad_aninhada_sem_git_proprio():
     # Regressao SPEC-025, mesma prova de squad_pipeline.py, repetida aqui.
     with tempfile.TemporaryDirectory() as temp_dir:

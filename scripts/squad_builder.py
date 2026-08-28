@@ -32,7 +32,7 @@ from pathlib import Path
 from pipeline_common import write_report, run_stage, git_init_se_pedido, instalar_hooks_git, carregar_run_file
 
 
-def run_builder(report_data: list, config_path: Path, target_dir: Path, repo_root: Path, git_init: bool = False):
+def run_builder(report_data: list, config_path: Path, target_dir: Path, repo_root: Path, git_init: bool = False, formato_cliente: str = "claude"):
     """Roda validate -> instantiate -> [git_init] -> install_hook -> verify.
 
     Falha em validate, instantiate ou verify sai do processo direto,
@@ -41,11 +41,19 @@ def run_builder(report_data: list, config_path: Path, target_dir: Path, repo_roo
     ver docstring de cada um. Quem chama esta funcao de dentro de outro
     processo, como squad_pipeline.py, so continua executando se
     validate, instantiate e verify passarem.
+
+    formato_cliente, SPEC-062, so repassado pro subprocess de
+    squad_instantiator.py, default "claude" preserva retrocompatibilidade
+    de quem chama esta funcao direto sem passar o parametro novo.
     """
     cmd_validate = [sys.executable, str(repo_root / "scripts" / "squad_config_validator.py"), str(config_path)]
     run_stage(report_data, target_dir, "validate", cmd_validate, repo_root, 2)
 
-    cmd_instantiate = [sys.executable, str(repo_root / "scripts" / "squad_instantiator.py"), "--config", str(config_path), "--target", str(target_dir)]
+    cmd_instantiate = [
+        sys.executable, str(repo_root / "scripts" / "squad_instantiator.py"),
+        "--config", str(config_path), "--target", str(target_dir),
+        "--formato-cliente", formato_cliente,
+    ]
     run_stage(report_data, target_dir, "instantiate", cmd_instantiate, repo_root, 3)
 
     git_init_se_pedido(report_data, target_dir, git_init)
@@ -61,6 +69,11 @@ def main():
     parser.add_argument("--target", help="Caminho do diretorio onde a squad sera instalada")
     parser.add_argument("--run-file", help="Caminho do squad_run.json. Substitui --config e --target.")
     parser.add_argument("--git-init", action="store_true", help="Roda git init no alvo antes do install_hook, se o alvo ainda nao for repositorio git.")
+    parser.add_argument(
+        "--formato-cliente",
+        default="claude",
+        help="Lista separada por virgula dos formatos de cliente da Fabrica instaladora, claude e/ou copilot. Repassado pro squad_instantiator.py. Default claude.",
+    )
     args = parser.parse_args()
 
     if args.run_file:
@@ -82,7 +95,7 @@ def main():
     repo_root = Path(__file__).resolve().parent.parent
     report_data = []
 
-    run_builder(report_data, config_path, target_dir, repo_root, git_init=args.git_init)
+    run_builder(report_data, config_path, target_dir, repo_root, git_init=args.git_init, formato_cliente=args.formato_cliente)
 
     write_report(target_dir, report_data)
     print("\n[PIPELINE OK]")
