@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.4-pre-alpha] - 2026-08-29
+
+### Added
+- `iniciar_gui.bat` vira preparo de ambiente completo, pergunta escopo
+  de instalacao, usuario ou administrador, checa e repara o pip,
+  ajeita o PATH da pasta de scripts do usuario, instala
+  `evals/requirements.txt`, checa e instala o GitHub CLI via winget,
+  orienta a gerar um token classico com escopo repo, SPEC-066.
+- Instalador visual ganha o card "Ambiente Tecnico" no painel
+  pos-instalacao, autenticacao do GitHub verificada de verdade via
+  `gh auth status`, nao so presenca de variavel de ambiente, com
+  opcao explicita de nao usar o GitHub CLI agora, SPEC-066.
+- Etapa "Calado do Navio" ganha o botao "Criar pra mim a estrutura
+  proposta", materializa no disco a arvore ilustrativa de pastas com
+  nomes editaveis pelo operador, SPEC-067.
+- Etapa "O Desafio" do instalador e o hero de `docs/index.html` trocam
+  o texto animado por um video de abertura com narracao em PT-BR.
+
+### Fixed
+- Teste de fogo e abertura no VS Code do instalador visual so liberam
+  depois do ambiente resolvido, pip e autenticacao do GitHub, ou
+  opt-out explicito, evitando o operador chegar no chat com o ambiente
+  quebrado sem saber.
+- Aviso de soberania humana, SPEC-065, movido pra antes do botao de
+  abrir o VS Code, com aceite explicito obrigatorio via checkbox.
+
 ## [0.1.3-pre-alpha] - 2026-08-28
 
 ### Fixed
