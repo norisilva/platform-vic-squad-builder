@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject } from '@angular/core';
+import { Component, signal, computed, inject, ViewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
@@ -16,6 +16,9 @@ const INTRO_SFX_BASE64 = 'UklGRlpJAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YT
 })
 export class App {
   private http = inject(HttpClient);
+
+  @ViewChild('logTerminal') logTerminal?: ElementRef<HTMLElement>;
+  @ViewChild('sovereignNote') sovereignNote?: ElementRef<HTMLElement>;
 
   readonly totalSteps = 4;
   currentStep = signal(1);
@@ -55,21 +58,142 @@ export class App {
   archExampleIndex = signal(0);
   activeArchExample = computed(() => this.archExamples[this.archExampleIndex()]);
 
+  // SPEC-067. Copia editavel das pastas filhas do exemplo ativo, o
+  // operador pode renomear mas o esqueleto, raiz mais a mesma
+  // quantidade de pastas, fica fixo. Reseta ao trocar de aba.
+  editableBranches = signal<string[]>([...this.archExamples[0].branches]);
+  creatingStructure = signal(false);
+  structureMessage = signal('');
+
+  selectArchExample(i: number) {
+    this.archExampleIndex.set(i);
+    this.editableBranches.set([...this.archExamples[i].branches]);
+    this.structureMessage.set('');
+  }
+
+  trackByIndex(index: number) {
+    // Sem isso o *ngFor compara os itens por valor, cada tecla troca a
+    // string do indice e o Angular destroi e recria o <input>, tirando
+    // o foco a cada letra digitada.
+    return index;
+  }
+
+  updateBranchName(i: number, valor: string) {
+    const atual = [...this.editableBranches()];
+    atual[i] = valor;
+    this.editableBranches.set(atual);
+  }
+
   agentSelection = signal('1');
   repoUrl = signal('https://github.com/norisilva/squad-consultor');
 
   statusMessage = signal('');
   isLoading = signal(false);
   isSelectingFolder = signal(false);
+  requirementsInstalled = signal(false);
+
+  // Caixa sys.log fica grudada no topo enquanto pinLog() nao expira.
+  // logPinned sobrevive ao fim da acao de proposito, dando tempo do
+  // operador ler o resultado antes de voltar sozinho.
+  logPinned = signal(false);
+  private unpinTimer?: ReturnType<typeof setTimeout>;
+  private readonly UNPIN_DELAY_MS = 20000;
+
+  private scrollToLog() {
+    setTimeout(() => {
+      this.logTerminal?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  private pinLog() {
+    if (this.unpinTimer) {
+      clearTimeout(this.unpinTimer);
+      this.unpinTimer = undefined;
+    }
+    this.logPinned.set(true);
+    this.scrollToLog();
+  }
+
+  private scheduleUnpin() {
+    if (this.unpinTimer) {
+      clearTimeout(this.unpinTimer);
+    }
+    this.unpinTimer = setTimeout(() => this.backToTop(), this.UNPIN_DELAY_MS);
+  }
+
+  backToTop() {
+    if (this.unpinTimer) {
+      clearTimeout(this.unpinTimer);
+      this.unpinTimer = undefined;
+    }
+    this.logPinned.set(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Aceite explicito do aviso de soberania humana antes de abrir o VS
+  // Code. Sem isso o operador pode nunca ler o card, so avisar nao
+  // bastava, precisa confirmar que entendeu.
+  sovereignAcknowledged = signal(false);
+
+  private scrollToSovereignNote() {
+    setTimeout(() => {
+      this.sovereignNote?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
 
   showOnboarding = signal(false);
   commandCopied = signal(false);
+
+  // SPEC-066, card de ambiente do painel pos-instalacao. envStatus fica
+  // null ate a primeira checagem, a UI trata isso como "ainda nao sei".
+  envStatus = signal<{ pip: boolean; gh: boolean; github_auth: boolean } | null>(null);
+  envChecking = signal(false);
+  envMessage = signal('');
+  githubTokenInput = signal('');
+  githubOptOut = signal(false);
+
+  // Teste de fogo e abertura no VS Code so liberam com pip presente e,
+  // GitHub autenticado ou a opcao explicita de nao usar o GitHub CLI
+  // agora marcada. Sem isso o operador chega no chat com o ambiente
+  // quebrado sem saber.
+  ambienteOk = computed(() => {
+    const env = this.envStatus();
+    if (!env) return false;
+    return env.pip && (env.github_auth || this.githubOptOut());
+  });
+
+  // Se o gh auth status ja confirmou, o campo de token e o opt-out nao
+  // servem pra nada, escondidos pra nao pedir uma acao desnecessaria.
+  githubAuthConfirmed = computed(() => this.envStatus()?.github_auth === true);
+
+  // Card de ambiente comeca expandido, precisa da primeira checagem.
+  // Some sozinho quando os tres itens vem verdes, o operador ainda pode
+  // reabrir a hora que quiser pelo chevron no cabecalho do card.
+  envAllGood = computed(() => {
+    const env = this.envStatus();
+    return !!env && env.pip && env.gh && env.github_auth;
+  });
+  envExpanded = signal(true);
 
   readonly introSfxSrc = 'data:audio/wav;base64,' + INTRO_SFX_BASE64;
   readonly quickStartCommand = 'quero montar uma squad nova do zero, use o agente squad-triagem';
 
   nextStep() {
     this.currentStep.update(s => Math.min(s + 1, this.totalSteps));
+  }
+
+  // O <video> so tem loop nativo infinito, sem contagem. Toca sozinho
+  // no autoplay, ai cada 'ended' conta como mais uma repeticao, ate
+  // fechar tres no total, depois para no ultimo quadro.
+  private introVideoPlays = 1;
+  private readonly INTRO_VIDEO_MAX_PLAYS = 3;
+
+  replayIntroVideo(video: HTMLVideoElement) {
+    this.introVideoPlays++;
+    if (this.introVideoPlays <= this.INTRO_VIDEO_MAX_PLAYS) {
+      video.currentTime = 0;
+      video.play().catch(() => { });
+    }
   }
 
   advanceFromIntro(audioEl: HTMLAudioElement) {
@@ -117,6 +241,29 @@ export class App {
     });
   }
 
+  createProposedStructure() {
+    if (this.missingProjectPath()) {
+      this.structureMessage.set('Preencha o Caminho da Fábrica antes de criar a estrutura.');
+      return;
+    }
+    this.creatingStructure.set(true);
+    this.structureMessage.set('Criando estrutura...');
+    const body = {
+      destino: this.targetProject(),
+      pastas: this.editableBranches()
+    };
+    this.http.post<any>(this.getApiUrl('create-structure'), body).subscribe({
+      next: (res) => {
+        this.structureMessage.set(res.message);
+        this.creatingStructure.set(false);
+      },
+      error: (err) => {
+        this.structureMessage.set('Erro ao criar a estrutura, ' + err.message);
+        this.creatingStructure.set(false);
+      }
+    });
+  }
+
   install() {
     if (this.missingProjectPath()) {
       this.statusMessage.set('Selecione a pasta da fábrica antes de instalar.');
@@ -124,6 +271,7 @@ export class App {
     }
     this.isLoading.set(true);
     this.statusMessage.set('Instalando...');
+    this.pinLog();
     const body = {
       destino: this.targetType() === 'global' ? 'global' : this.targetProject(),
       agentes: this.agentSelection()
@@ -132,13 +280,16 @@ export class App {
       next: (res) => {
         this.statusMessage.set(res.message);
         this.isLoading.set(false);
+        this.scheduleUnpin();
         if (res.status === 'success') {
           this.showOnboarding.set(true);
+          this.checkEnv();
         }
       },
       error: (err) => {
         this.statusMessage.set('Erro na instalação: ' + err.message);
         this.isLoading.set(false);
+        this.scheduleUnpin();
       }
     });
   }
@@ -150,6 +301,7 @@ export class App {
     }
     this.isLoading.set(true);
     this.statusMessage.set('Desinstalando...');
+    this.pinLog();
     this.showOnboarding.set(false);
     const body = {
       destino: this.targetType() === 'global' ? 'global' : this.targetProject()
@@ -158,26 +310,35 @@ export class App {
       next: (res) => {
         this.statusMessage.set(res.message);
         this.isLoading.set(false);
+        this.scheduleUnpin();
       },
       error: (err) => {
         this.statusMessage.set('Erro na desinstalação: ' + err.message);
         this.isLoading.set(false);
+        this.scheduleUnpin();
       }
     });
   }
 
   openInEditor() {
+    if (!this.sovereignAcknowledged()) {
+      this.scrollToSovereignNote();
+      return;
+    }
     this.isLoading.set(true);
     this.statusMessage.set('Abrindo no VS Code...');
+    this.pinLog();
     const body = { destino: this.targetProject() };
     this.http.post<any>(this.getApiUrl('open-editor'), body).subscribe({
       next: (res) => {
         this.statusMessage.set(res.message);
         this.isLoading.set(false);
+        this.scheduleUnpin();
       },
       error: (err) => {
         this.statusMessage.set('Não consegui abrir o VS Code: ' + err.message);
         this.isLoading.set(false);
+        this.scheduleUnpin();
       }
     });
   }
@@ -193,9 +354,75 @@ export class App {
     this.showOnboarding.set(false);
   }
 
+  // SPEC-066, card de ambiente. checkEnv le o estado sem instalar nada,
+  // installRequirements e saveGithubToken reusam statusMessage e o
+  // painel terminal existente pra mostrar o resultado.
+  checkEnv() {
+    this.envChecking.set(true);
+    this.http.get<any>(this.getApiUrl('env-status')).subscribe({
+      next: (res) => {
+        this.envChecking.set(false);
+        if (!res?.error) {
+          this.envStatus.set(res);
+          this.envExpanded.set(!this.envAllGood());
+        }
+      },
+      error: () => {
+        this.envChecking.set(false);
+      }
+    });
+  }
+
+  installRequirements() {
+    this.isLoading.set(true);
+    this.statusMessage.set('Instalando dependencias do projeto...');
+    this.pinLog();
+    this.http.post<any>(this.getApiUrl('install-requirements'), {}).subscribe({
+      next: (res) => {
+        this.statusMessage.set(res.message);
+        this.isLoading.set(false);
+        this.scheduleUnpin();
+        if (res.status === 'success') {
+          this.requirementsInstalled.set(true);
+          this.checkEnv();
+        }
+      },
+      error: (err) => {
+        this.statusMessage.set('Erro ao instalar dependencias, ' + err.message);
+        this.isLoading.set(false);
+        this.scheduleUnpin();
+      }
+    });
+  }
+
+  saveGithubToken() {
+    const token = this.githubTokenInput().trim();
+    if (!token) {
+      this.envMessage.set('Cole o token antes de salvar.');
+      return;
+    }
+    this.isLoading.set(true);
+    this.envMessage.set('Salvando token...');
+    this.http.post<any>(this.getApiUrl('set-github-token'), { token }).subscribe({
+      next: (res) => {
+        this.envMessage.set(res.message);
+        this.isLoading.set(false);
+        if (res.status === 'success') {
+          this.githubTokenInput.set('');
+          this.checkEnv();
+        }
+      },
+      error: (err) => {
+        this.envMessage.set('Erro ao salvar o token, ' + err.message);
+        this.isLoading.set(false);
+      }
+    });
+  }
+
   update() {
     this.isLoading.set(true);
     this.statusMessage.set('Atualizando...');
+    this.pinLog();
     const body = {
       repo_url: this.repoUrl()
     };
@@ -203,10 +430,12 @@ export class App {
       next: (res) => {
         this.statusMessage.set(res.message);
         this.isLoading.set(false);
+        this.scheduleUnpin();
       },
       error: (err) => {
         this.statusMessage.set('Erro na atualização: ' + err.message);
         this.isLoading.set(false);
+        this.scheduleUnpin();
       }
     });
   }

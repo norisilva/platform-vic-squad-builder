@@ -321,6 +321,8 @@ em SPEC-042 ainda nao esta implementada.
 | [SPEC-061](SPEC-061-formato-copilot-para-personas-de-produto.md) | Personas de produto e utilitarios do template so nascem em formato Claude, Copilot nunca ganha agente nem skill nativa | planejado |
 | [SPEC-064](SPEC-064-fonte-de-evidencia-gate-1.md) | Gate 1 do QUALITY_GATES.md ganha fonte de evidencia e teto de prova por fase, vic-arch para de cobrar prova medida de vic-solution-arch | corrigido |
 | [SPEC-065](SPEC-065-soberania-humana-divergencia-personas.md) | Aviso destacado de soberania humana quando personas divergem, doc de usuario e UI do instalador | corrigido |
+| [SPEC-066](SPEC-066-instalador-preparo-ambiente-github.md) | iniciar_gui.bat vira preparo de ambiente completo, pip, PATH, requirements, GitHub CLI e GITHUB_TOKEN, mesma ajuda no instalador visual | corrigido |
+| [SPEC-067](SPEC-067-criar-estrutura-proposta-etapa2.md) | Instalador visual cria no disco a estrutura de pastas ilustrada na etapa Calado do Navio, nomes editaveis | corrigido |
 
 Feature freeze declarado em `docs/MVP-HARDENING-PLAN.md`, tres dias de
 blindagem e correcao de bug antes do fim do MVP. BUG-003, achado no Dia
@@ -446,3 +448,27 @@ painel pos-instalacao Primeira Rota, avisando que a decisao final entre
 personas divergentes e sempre humana, curadoria tecnica e soberania do
 orquestrador humano, nunca se transfere pra IA. So texto doutrinario, nenhum
 mecanismo novo. Status `corrigido`.
+
+SPEC-066 fecha um buraco real de `iniciar_gui.bat`, que so garantia o
+Python e saia fora, sem checar pip, sem ajeitar PATH, sem instalar as
+dependencias de terceiros que o projeto e `template/` usam, e sem
+preparar nada de GitHub, `gh` e `GITHUB_TOKEN`, que `board_sync.py`
+exige. Pedido direto do dono do produto, oito itens numerados. O `.bat`
+virou fluxo linear sem saida antecipada, as checagens de GitHub CLI e
+GITHUB_TOKEN passam a rodar sempre, mesmo com Python ja instalado. Um
+achado de bastidor durante a validacao manual, `for /f` misturando
+aspas simples e duplas pra capturar saida do Python quebra o parser do
+`cmd.exe` silenciosamente, corrigido trocando por arquivo temporario
+mais `set /p`. `instalar_gui.py` e a UI Angular ganharam o mesmo reforco,
+card "Ambiente Tecnico" no painel pos-instalacao, pro caso do operador
+pular o `.bat`. Status `corrigido`, oito testes novos, suite completa
+verde. Refinado na mesma rodada, checagem de token trocada por
+`gh auth status` de verdade, e o teste de fogo mais o botao de abrir o
+VS Code passaram a exigir ambiente ok ou opt-out explicito de GitHub CLI.
+
+SPEC-067 acrescenta um botao na etapa Calado do Navio, "criar pra mim a
+estrutura proposta", que materializa no disco a arvore ilustrativa de
+raiz mais pastas filhas, deixando o operador renomear cada pasta antes
+de criar. Esqueleto do exemplo escolhido fica fixo, so o nome muda.
+Sanitizacao contra `..` e caminho absoluto, nunca escreve fora da raiz
+escolhida. Status `corrigido`, seis testes novos.

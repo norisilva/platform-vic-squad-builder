@@ -30,7 +30,32 @@
     <span class="eyebrow">Vic Squad Builder</span>
     <h1 id="uma-fabrica-que-constroi-squads-agenticas-nao-um-chat-que-da-conselho">Uma fábrica que constrói <em>squads</em> agênticas, não um chat que dá conselho.</h1>
     <p class="lede">Você responde uma entrevista curta. A Fábrica monta cinco personas especializadas dentro do próprio repositório, cada uma com domínio e proibições próprias, e mantém TDD, revisão de código e teste automatizado como regra mecânica, nunca como sugestão que alguém esquece de seguir.</p>
-    <p class="pitch">Mil anos atrás, sem satélite, sem mapa fixo, o navegador nórdico cruzava o Atlântico Norte guiado por estrela, corrente e instinto calibrado por travessia real. Hoje o oceano mudou de forma, dado distribuído no lugar de água aberta, arquitetura que muda sob os pés, prazo que não espera bonança. O Vic Squad Builder não promete piloto automático nem sorte. Promete instrumento de precisão, rota clara antes da partida, e uma tripulação especializada pronta antes da tempestade chegar.</p>
+    <video class="hero-video" id="hero-video" src="assets/media/vic_intro.mp4" controls playsinline
+      preload="auto" autoplay poster="assets/media/vic_intro_poster.jpg">
+      Seu navegador não suporta vídeo, o texto completo, Mil anos atrás, sem satélite, sem mapa fixo, o navegador
+      nórdico cruzava o Atlântico Norte guiado por estrela, corrente e instinto calibrado por travessia real. Hoje
+      o oceano mudou de forma, dado distribuído no lugar de água aberta, arquitetura que muda sob os pés, prazo
+      que não espera bonança. O Vic Squad Builder não promete piloto automático nem sorte. Promete instrumento de
+      precisão, rota clara antes da partida, e uma tripulação especializada pronta antes da tempestade chegar.
+    </video>
+    <p class="hero-video-hint">Aperte o play e suba o som, essa travessia é pra ouvir.</p>
+    <script>
+      // O <video> so tem loop nativo infinito, sem contagem. Autoplay
+      // conta como a primeira, cada 'ended' soma mais uma, ate fechar
+      // tres no total, depois para no ultimo quadro.
+      (function () {
+        var v = document.getElementById('hero-video');
+        if (!v) return;
+        var plays = 1;
+        v.addEventListener('ended', function () {
+          plays++;
+          if (plays <= 3) {
+            v.currentTime = 0;
+            v.play().catch(function () { });
+          }
+        });
+      })();
+    </script>
     <div class="cta-row">
       <a class="btn primary" href="comece-aqui.html">Começar agora, passo a passo</a>
       <a class="btn ghost" href="guia-do-usuario.html">Ver o guia completo</a>

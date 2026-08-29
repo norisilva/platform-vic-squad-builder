@@ -156,41 +156,22 @@ h1 {
 
 .intro-card h2 { font-size: 1.3rem; margin-bottom: 1.1rem; }
 
-.pitch {
-  color: var(--ink-soft);
-  font-size: 1.18rem;
-  line-height: 1.8;
-  max-width: 60ch;
-  margin: 0 auto;
-  text-align: left;
-}
-
-.pitch .reveal-block {
+.intro-video {
   display: block;
-  margin-bottom: 0.9rem;
-  opacity: 0;
-  transform: translateY(16px);
-  animation: reveal-rise 0.9s ease forwards;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #000;
+  box-shadow: 0 20px 40px -28px rgba(0, 0, 0, 0.8);
 }
 
-.pitch .reveal-block:last-child { margin-bottom: 0; }
-
-.pitch .reveal-block:nth-child(1) { animation-delay: 0.1s; }
-.pitch .reveal-block:nth-child(2) { animation-delay: 0.55s; }
-.pitch .reveal-block:nth-child(3) { animation-delay: 1s; }
-.pitch .reveal-block:nth-child(4) { animation-delay: 1.35s; }
-
-@keyframes reveal-rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pitch .reveal-block {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
+.intro-video-hint {
+  margin-top: 0.8rem;
+  color: var(--ink-faint);
+  font-size: 0.85rem;
+  font-style: italic;
 }
 
 /* ---------- Cards de vidro ---------- */
@@ -225,6 +206,18 @@ h1 {
   height: 1.15rem;
   color: var(--accent);
   flex-shrink: 0;
+}
+
+.card-head .btn-icon {
+  margin-left: auto;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+}
+
+.card-head .btn-icon svg {
+  color: inherit;
+  transition: transform 0.2s ease;
 }
 
 h2 {
@@ -407,6 +400,24 @@ input[type="text"]:focus {
 .tree-label em {
   color: var(--ink-faint);
   font-style: normal;
+}
+
+.tree-label-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding: 0 0.1rem;
+}
+
+.tree-label-input:hover,
+.tree-label-input:focus {
+  border-bottom-color: var(--line-strong);
+  outline: none;
 }
 
 .warning {
@@ -677,6 +688,39 @@ h2 .badge-soon {
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 20px 40px -28px rgba(0, 0, 0, 0.8);
+}
+
+.terminal.pinned {
+  position: sticky;
+  top: 1rem;
+  z-index: 5;
+  box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.9);
+}
+
+.back-to-top-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.back-to-top-btn svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.back-to-top-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .terminal-header {

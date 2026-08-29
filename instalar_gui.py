@@ -35,6 +35,103 @@ def desinstalar(clientes, is_global):
     # a divergencia de uma copia local defasada.
     instalar.desinstalar(clientes, is_global=is_global)
 
+def verificar_autenticacao_gh():
+    # Roda o mesmo comando que board_sync.py usa antes de sincronizar,
+    # 'gh auth status', pra garantir funcionamento de verdade, nao so
+    # checar se uma variavel de ambiente com um nome especifico existe.
+    # Cobre tanto quem logou via 'gh auth login' quanto quem exportou
+    # GH_TOKEN ou GITHUB_TOKEN, os dois unicos nomes que o gh reconhece,
+    # GITHUB_PAT ou qualquer outro nome nao autentica nada sozinho.
+    if shutil.which("gh") is None:
+        return False
+    try:
+        resultado = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True)
+        return resultado.returncode == 0
+    except Exception:
+        return False
+
+def checar_ambiente():
+    # SPEC-066. Leitura pura do estado do ambiente que a instalacao de
+    # squads depende, pip, GitHub CLI e autenticacao real do gh, sem
+    # instalar nem gravar nada. O card de ambiente da UI consulta essa
+    # rota assim que a instalacao termina, pra avisar o que ainda falta.
+    pip_ok = False
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "pip", "--version"],
+            check=True, capture_output=True,
+        )
+        pip_ok = True
+    except Exception:
+        pip_ok = False
+    return {
+        "pip": pip_ok,
+        "gh": shutil.which("gh") is not None,
+        "github_auth": verificar_autenticacao_gh(),
+    }
+
+def instalar_requirements():
+    # Reusa evals/requirements.txt, a mesma fonte unica que ja cobre as
+    # dependencias de terceiros de todo o repositorio, incluindo
+    # template/. Sempre --user, mesmo default recomendado do golden
+    # path, nunca exige elevar o processo da GUI. Segue o contrato dos
+    # outros comandos de do_POST, print em sucesso, raise em falha.
+    requirements_path = pathlib.Path(__file__).parent / "evals" / "requirements.txt"
+    if not requirements_path.exists():
+        raise RuntimeError(f"Nao encontrei {requirements_path}")
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "--user", "-r", str(requirements_path)],
+            check=True, capture_output=True, text=True,
+        )
+    except subprocess.CalledProcessError as e:
+        detalhe = (e.stderr or e.stdout or str(e)).strip()
+        raise RuntimeError(f"Falha ao instalar dependencias, {detalhe[-800:]}")
+    print("Dependencias do projeto instaladas com sucesso")
+
+def criar_estrutura(destino, pastas):
+    # SPEC-067. Materializa no disco a arvore ilustrativa da etapa
+    # Calado do Navio, a raiz mais as pastas filhas com os nomes que o
+    # operador editou. instalar() ja cria seus proprios diretorios via
+    # mkdir(parents=True), esse botao e so conveniencia de scaffolding
+    # do projeto do operador, nunca escreve fora de destino.
+    if not destino:
+        raise RuntimeError("Escolha o Caminho da Fabrica antes de criar a estrutura")
+    raiz = pathlib.Path(destino).resolve()
+    raiz.mkdir(parents=True, exist_ok=True)
+
+    criadas = []
+    for nome in pastas or []:
+        nome = (nome or "").strip().strip("/\\")
+        if not nome:
+            continue
+        if ".." in pathlib.Path(nome).parts or pathlib.Path(nome).is_absolute():
+            raise RuntimeError(f"Nome de pasta invalido, {nome!r}")
+        pasta = (raiz / nome).resolve()
+        if raiz not in pasta.parents and pasta != raiz:
+            raise RuntimeError(f"Nome de pasta invalido, {nome!r}")
+        pasta.mkdir(parents=True, exist_ok=True)
+        criadas.append(nome)
+
+    print(f"Estrutura criada em {raiz}, pastas, {', '.join(criadas) if criadas else 'nenhuma alem da raiz'}")
+
+def salvar_github_token(token):
+    # Grava via setx, pra valer em terminais futuros, e atualiza o
+    # processo atual, pra checar_ambiente refletir na hora sem precisar
+    # reabrir a GUI. Nunca grava o valor em arquivo nem em log.
+    token = (token or "").strip()
+    if not token:
+        raise RuntimeError("Token vazio, nada foi salvo")
+    try:
+        subprocess.run(["setx", "GITHUB_TOKEN", token], check=True, capture_output=True, text=True)
+    except Exception as e:
+        raise RuntimeError(f"Falha ao salvar GITHUB_TOKEN, {e}")
+    os.environ["GITHUB_TOKEN"] = token
+    if verificar_autenticacao_gh():
+        print("GITHUB_TOKEN salvo e gh auth status confirmou a autenticacao. Feche e abra um novo terminal para outros programas enxergarem o valor.")
+    else:
+        print("GITHUB_TOKEN salvo, mas gh auth status ainda nao reconhece o token. Confira se o token tem o escopo repo, se nao expirou, e se o GitHub CLI esta instalado.")
+
 def atualizar(repo_url):
     print("Atualizando Vic Squad Builder do repositório oficial...")
     base_dir = pathlib.Path(__file__).parent.resolve()
@@ -93,6 +190,16 @@ class GUIHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
             self.wfile.write(json.dumps(response).encode('utf-8'))
+        elif self.path.startswith("/api/env-status"):
+            try:
+                response = checar_ambiente()
+            except Exception as e:
+                response = {"error": str(e)}
+            self.send_response(200)
+            self.send_header("Content-type", "application/json")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self.wfile.write(json.dumps(response).encode('utf-8'))
         else:
             super().do_GET()
 
@@ -144,6 +251,15 @@ class GUIHandler(http.server.SimpleHTTPRequestHandler):
                     elif self.path == "/api/open-editor":
                         destino = data.get("destino", "")
                         abrir_no_editor(destino)
+
+                    elif self.path == "/api/create-structure":
+                        criar_estrutura(data.get("destino", ""), data.get("pastas", []))
+
+                    elif self.path == "/api/install-requirements":
+                        instalar_requirements()
+
+                    elif self.path == "/api/set-github-token":
+                        salvar_github_token(data.get("token", ""))
 
                     else:
                         self.send_error(404, "API not found")
