@@ -340,7 +340,7 @@ def imprimir_primeiros_passos(clientes, is_global=False):
     # inicio, um passo por vez, em vez de despejar o manual inteiro.
     base_dir = pathlib.Path(__file__).parent.resolve()
     docs_index = base_dir / "docs" / "index.html"
-    demo_roteiro = base_dir / "demo" / "prompts_respostas_fabrica.demo"
+    demo_roteiro = base_dir / "demo" / "prompts" / "prompts_respostas_fabrica.demo"
     nomes = [c for c, _ in clientes]
 
     if is_global:
