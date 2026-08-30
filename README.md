@@ -101,7 +101,3 @@ python -m pytest tests/ -q
 ```
 
 Harness de avaliação E2E por modelo, duas fases, entrevista e pipeline, em `evals/`. Consome API real, então valide a camada determinística primeiro. Detalhe completo em [evals/README.md](evals/README.md).
-
-## Licença
-
-Apache License 2.0. Ver [LICENSE](LICENSE) e [NOTICE](NOTICE) pra detalhe.

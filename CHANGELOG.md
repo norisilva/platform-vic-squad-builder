@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5-pre-alpha] - 2026-08-30
+
+### Added
+- `template/requirements.txt` vira a fonte unica de dependencias que o
+  usuario normal precisa pra USAR a squad instanciada, separada de
+  `evals/requirements.txt`, harness de avaliacao de quem desenvolve a
+  propria Fabrica, agora oferecido a parte como "modo dev de IA"
+  opcional em `iniciar_gui.bat`.
+- `instalar_gui.py --diagnostico` roda as 5 checagens de ambiente
+  (Python, pip, dependencias do projeto, GitHub CLI, autenticacao) sem
+  abrir a GUI. `iniciar_gui.bat` chama esse mesmo diagnostico em vez de
+  reimplementar as checagens em batch, uma unica fonte de verdade, e
+  pula direto pra interface visual quando tudo ja esta pronto.
+- `iniciar_gui.bat` ganha fallback de download direto do GitHub CLI
+  quando o `winget` falta ou falha, recarrega o PATH da sessao apos a
+  instalacao pra reconhecer o `gh` recem-instalado sem precisar abrir
+  um terminal novo, confere autenticacao real via `gh auth status` em
+  vez de so checar variavel de ambiente, com ponte automatica de
+  `GITHUB_PAT` para `GITHUB_TOKEN`, e tenta corrigir sozinho falhas de
+  `pip install` por certificado SSL interceptado por antivirus/proxy.
+- Identidade visual de terminal, azul e laranja da marca, no
+  `instalar.py`, `instalar_gui.py` e `iniciar_gui.bat`.
+
+### Changed
+- Consolida os arquivos de demo soltos na raiz de `demo/` dentro de
+  `demo/prompts/`.
+- Remove a secao de licenca do `README.md` e `README.en.md`.
+
+### Removed
+- Remove os agentes e skills legados em `.claude/agents/` e
+  `.claude/skills/`, ja substituidos pelas versoes atuais em `agent/`
+  e `skills/`, e o `copilot-instructions.md` obsoleto.
+
+### Fixed
+- Instalador de Python sem administrador, opcao 1 de
+  `iniciar_gui.bat`, para de pedir UAC por causa da flag
+  `InstallLauncherAllUsers`, que vem ligada por padrao no instalador
+  oficial independente de `InstallAllUsers`.
+
 ## [0.1.4-pre-alpha] - 2026-08-29
 
 ### Added

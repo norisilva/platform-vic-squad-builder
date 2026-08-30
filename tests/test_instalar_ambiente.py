@@ -42,10 +42,12 @@ def test_checar_ambiente_reporta_tudo_presente(monkeypatch):
         "gh": _Resultado(0),
     }))
     monkeypatch.setattr(instalar_gui.shutil, "which", lambda nome: "/usr/bin/gh")
+    monkeypatch.setattr(instalar_gui, "verificar_versao_python", lambda: True)
+    monkeypatch.setattr(instalar_gui, "verificar_dependencias_projeto", lambda: True)
 
     estado = instalar_gui.checar_ambiente()
 
-    assert estado == {"pip": True, "gh": True, "github_auth": True}
+    assert estado == {"python": True, "pip": True, "dependencias": True, "gh": True, "github_auth": True}
 
 
 def test_checar_ambiente_reporta_tudo_ausente(monkeypatch):
@@ -53,10 +55,12 @@ def test_checar_ambiente_reporta_tudo_ausente(monkeypatch):
         "pip": subprocess.CalledProcessError(1, "pip"),
     }))
     monkeypatch.setattr(instalar_gui.shutil, "which", lambda nome: None)
+    monkeypatch.setattr(instalar_gui, "verificar_versao_python", lambda: False)
+    monkeypatch.setattr(instalar_gui, "verificar_dependencias_projeto", lambda: False)
 
     estado = instalar_gui.checar_ambiente()
 
-    assert estado == {"pip": False, "gh": False, "github_auth": False}
+    assert estado == {"python": False, "pip": False, "dependencias": False, "gh": False, "github_auth": False}
 
 
 def test_checar_ambiente_gh_instalado_mas_nao_autenticado(monkeypatch):
@@ -68,10 +72,60 @@ def test_checar_ambiente_gh_instalado_mas_nao_autenticado(monkeypatch):
         "gh": _Resultado(1),
     }))
     monkeypatch.setattr(instalar_gui.shutil, "which", lambda nome: "/usr/bin/gh")
+    monkeypatch.setattr(instalar_gui, "verificar_versao_python", lambda: True)
+    monkeypatch.setattr(instalar_gui, "verificar_dependencias_projeto", lambda: True)
 
     estado = instalar_gui.checar_ambiente()
 
-    assert estado == {"pip": True, "gh": True, "github_auth": False}
+    assert estado == {"python": True, "pip": True, "dependencias": True, "gh": True, "github_auth": False}
+
+
+def test_verificar_versao_python_abaixo_do_minimo(monkeypatch):
+    monkeypatch.setattr(instalar_gui.sys, "version_info", (3, 8, 0))
+    assert instalar_gui.verificar_versao_python() is False
+
+
+def test_verificar_versao_python_no_minimo_ou_acima(monkeypatch):
+    monkeypatch.setattr(instalar_gui.sys, "version_info", (3, 11, 9))
+    assert instalar_gui.verificar_versao_python() is True
+
+
+def test_verificar_dependencias_projeto_sem_arquivo_retorna_falso(tmp_path):
+    caminho = tmp_path / "requirements.txt"  # nao criado
+    assert instalar_gui.verificar_dependencias_projeto(caminho) is False
+
+
+def test_verificar_dependencias_projeto_le_o_arquivo_de_verdade(tmp_path, monkeypatch):
+    # Nao mais uma lista fixa de "import yaml, pytest" dentro do
+    # instalador, o que estiver escrito no requirements.txt e o que e
+    # checado, inclusive pin de versao e comentario.
+    caminho = tmp_path / "requirements.txt"
+    caminho.write_text("pacote-que-nao-existe==1.0\n# comentario\n\n", encoding="utf-8")
+
+    assert instalar_gui.verificar_dependencias_projeto(caminho) is False
+
+    import importlib.metadata as metadata
+    monkeypatch.setattr(metadata, "distribution", lambda nome: object())
+
+    assert instalar_gui.verificar_dependencias_projeto(caminho) is True
+
+
+def test_imprimir_diagnostico_ambiente_retorna_true_so_com_tudo_ok(monkeypatch, capsys):
+    monkeypatch.setattr(instalar_gui, "checar_ambiente", lambda: {
+        "python": True, "pip": True, "dependencias": True, "gh": True, "github_auth": True,
+    })
+    assert instalar_gui.imprimir_diagnostico_ambiente() is True
+    saida = capsys.readouterr().out
+    assert "OK" in saida and "FALTA" not in saida
+
+
+def test_imprimir_diagnostico_ambiente_retorna_false_se_algo_faltar(monkeypatch, capsys):
+    monkeypatch.setattr(instalar_gui, "checar_ambiente", lambda: {
+        "python": True, "pip": True, "dependencias": False, "gh": True, "github_auth": True,
+    })
+    assert instalar_gui.imprimir_diagnostico_ambiente() is False
+    saida = capsys.readouterr().out
+    assert "FALTA Dependencias do projeto" in saida
 
 
 def test_verificar_autenticacao_gh_sem_gh_instalado_nao_chama_subprocess(monkeypatch):
@@ -107,6 +161,36 @@ def test_instalar_requirements_chama_pip_com_user_e_arquivo_certo(monkeypatch):
     assert cmd[1:4] == ["-m", "pip", "install"]
     assert "--user" in cmd
     assert cmd[-1].endswith("requirements.txt")
+
+
+def test_instalar_requirements_default_usa_template_nao_evals(monkeypatch):
+    chamadas = {}
+
+    def _fake_run(cmd, **kwargs):
+        chamadas["cmd"] = cmd
+        return _Resultado(0)
+
+    monkeypatch.setattr(subprocess, "run", _fake_run)
+
+    instalar_gui.instalar_requirements()
+
+    caminho = chamadas["cmd"][-1].replace("\\", "/")
+    assert caminho.endswith("template/requirements.txt")
+
+
+def test_instalar_requirements_dev_usa_evals(monkeypatch):
+    chamadas = {}
+
+    def _fake_run(cmd, **kwargs):
+        chamadas["cmd"] = cmd
+        return _Resultado(0)
+
+    monkeypatch.setattr(subprocess, "run", _fake_run)
+
+    instalar_gui.instalar_requirements(dev=True)
+
+    caminho = chamadas["cmd"][-1].replace("\\", "/")
+    assert caminho.endswith("evals/requirements.txt")
 
 
 def test_instalar_requirements_propaga_falha_do_pip(monkeypatch):

@@ -103,7 +103,3 @@ python -m pytest tests/ -q
 ```
 
 Per model E2E evaluation harness, two phases, interview and pipeline, in `evals/`. It consumes real API calls, so validate the deterministic layer first. Full detail in [evals/README.md](evals/README.md), Portuguese only for now.
-
-## License
-
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for detail.

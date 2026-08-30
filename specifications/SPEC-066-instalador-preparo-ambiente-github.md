@@ -244,3 +244,121 @@ antes de build, sem chegar a rodar no navegador.
 - Rotas novas de `instalar_gui.py` seguem o mesmo contrato de erro dos
   endpoints existentes.
 - `pytest tests/ -q` verde.
+
+## Achado 8, pos-release v0.1.4, fallback de download do GitHub CLI
+
+Pedido direto do dono do produto, o limite original desta spec dizia
+que sem `winget` o script so orienta instalacao manual, pra nao
+depender de um link de instalador que fica desatualizado a cada
+release do `gh`. Decisao revista, o dono do produto forneceu a URL
+fixa do pacote zip oficial, `v2.98.0`, e a estrutura de pastas
+esperada, aceitando o custo de precisar atualizar essa versao no
+`.bat` de tempos em tempos.
+
+`iniciar_gui.bat` agora tenta `winget` primeiro, e se faltar ou o
+`winget install` falhar, baixa
+`https://github.com/cli/cli/releases/download/v2.98.0/gh_2.98.0_windows_amd64.zip`
+via PowerShell, extrai em `%USERPROFILE%\github` e ajeita o PATH do
+usuario pra apontar pra `%USERPROFILE%\github\bin`, mesmo mecanismo
+seguro de `[Environment]::SetEnvironmentVariable` ja usado pra pasta
+Scripts do Python, nunca `setx` direto sobre `%PATH%` inteiro. Testado
+de ponta a ponta baixando o pacote de verdade, `gh.exe` roda e reporta
+a versao correta depois da extracao. A estrutura real do zip e plana,
+`LICENSE` e `bin/gh.exe` na raiz, sem pasta com nome de versao por
+cima, confirmado batendo o zip de verdade antes de escrever o script.
+
+URL fixa em `v2.98.0` comentada no `.bat` apontando pro item 1 de
+`specifications/RADAR-IDEIAS-FUTURAS.md`, painel de controle agentico
+do instalador resolveria essa classe de versao fixa de raiz, um agente
+consultando a API de releases do GitHub em vez de link hardcoded.
+
+## Achado 9, GITHUB_PAT no lugar de GITHUB_TOKEN, ordem importa
+
+Achado do dono do produto, pode ser que a variavel do token esteja
+guardada como `GITHUB_PAT` em vez de `GITHUB_TOKEN` dependendo do
+sistema. Trocada a checagem por `gh auth status` de verdade, igual a
+SPEC-066 ja fez em `instalar_gui.py`, e adicionada uma ponte
+`GITHUB_PAT` para `GITHUB_TOKEN` quando a checagem inicial falha.
+
+Bug real pego em teste contra esta maquina de desenvolvimento, que tem
+`GITHUB_PAT` invalida definida e um login valido no keyring do `gh`. A
+primeira versao do script setava `GITHUB_TOKEN` a partir de
+`GITHUB_PAT` sem checar antes se a autenticacao ja estava ok, e o `gh`
+da prioridade pra variavel de ambiente sobre a sessao logada, entao um
+`GITHUB_PAT` invalido e ja presente na maquina do operador derrubaria
+um login que ja funcionava. Corrigido invertendo a ordem, `gh auth
+status` roda primeiro sem nenhuma alteracao de ambiente, a ponte
+`GITHUB_PAT` so e tentada se essa checagem falhar e `GITHUB_TOKEN`
+ainda nao existir, e desfeita se nao ajudar, pra nao deixar a sessao
+pior do que estava pro resto do script.
+
+Quatro cenarios testados com um `gh` falso compilado em C# na hora,
+`csc.exe` do .NET Framework ja disponivel no Windows, autenticacao ja
+ok, ponte que ajuda, ponte que nao ajuda e reverte, nada definido.
+Todos batem o comportamento esperado.
+
+## Achado 10, transparencia total e deteccao de ambiente ja pronto
+
+Pedido direto do dono do produto, o `.bat` deve ser transparente sobre
+tudo que vai conferir e instalar, apresentacao mais amigavel, deixar
+claro logo de cara que depois a interface visual abre e o operador nao
+precisa instalar nada de novo, e ter inteligencia pra detectar sozinho
+quando o ambiente ja esta pronto.
+
+Secao 0 nova, diagnostico so leitura antes de qualquer pergunta,
+resolve `PYTHON_EXE` de forma equivalente a secao 2 sem baixar nada,
+confere pip, um import de sonda contra os cinco pacotes reais de
+`evals/requirements.txt` pra nao precisar rodar `pip install` de novo
+so pra confirmar que ja esta tudo la, `gh` no PATH e `gh auth status`.
+Imprime uma lista OK ou FALTA por item. Se os cinco vierem OK, pula
+direto pro lancamento da GUI via `goto :lancar_gui`, sem nem perguntar
+o escopo de instalacao. Se alguma coisa faltar, avisa que so vai cuidar
+do que estiver marcado FALTA e que da proxima vez o `.bat` reconhece
+sozinho que ja esta pronto.
+
+Bug real pego durante o teste desta secao, nao relacionado a ela.
+`if not defined GH_OK ( ... )`, dentro da secao 6, tinha um bloco de
+seis linhas de comentario `::` referenciando o item do painel de
+controle agentico, e comentario `::` dentro de bloco parentizado quebra
+o parser do `cmd.exe`, "O sistema nao pode encontrar a unidade
+especificada", tres vezes, sem abortar o script mas sujando a saida.
+Corrigido trocando por `rem`, unico jeito seguro de comentar dentro de
+bloco em batch. Auditado o arquivo inteiro atras de outras ocorrencias
+do mesmo padrao, so essa existia.
+
+Testado com um `gh` falso compilado em C#, PATH restrito excluindo a
+pasta do GitHub CLI real pra simular ausencia sem quebrar Python nem
+winget, dois cenarios, tudo ja instalado pula direto pra GUI sem
+perguntar nada, e falta GitHub CLI mostra a lista certa e segue o fluxo
+normal ate o fim sem erro.
+
+## Achado 11, template/requirements.txt separa usuario normal de quem desenvolve a Fabrica
+
+Achado do dono do produto, `evals/requirements.txt` e pesado demais
+pro usuario normal, carrega `claude-agent-sdk` e `anthropic`, coisa de
+quem desenvolve ou testa a propria Fabrica, nao de quem so quer montar
+uma squad. `template/requirements.txt`, arquivo novo criado pelo dono
+do produto com `pyyaml` e `pytest`, e o que a squad instanciada
+realmente precisa pra funcionar no dia a dia.
+
+`iniciar_gui.bat`, secao 5, e `instalar_gui.py`,
+`instalar_requirements`, agora instalam `template/requirements.txt`
+por padrao. `instalar_requirements` ganhou parametro `dev=False`, com
+`dev=True` apontando pra `evals/requirements.txt`, a rota HTTP
+continua chamando sem o parametro, sem opcao de modo dev na GUI ainda,
+so a funcao pura fica pronta pra isso.
+
+Secao 8 nova no `.bat`, depois do token e antes do lancamento, pergunta
+opcional, "instalar os componentes de teste de hardening agora", padrao
+nao, Enter mantem. Se sim, confere `where claude` e avisa se faltar,
+`claude_agent_sdk` chama o comando `claude` por baixo pra dirigir
+sessao, depois instala `evals/requirements.txt`. Secao 0, diagnostico,
+tambem trocou a sonda de import de cinco pacotes pra so `yaml` e
+`pytest`, batendo o novo arquivo alvo do usuario normal.
+
+Dois testes novos em `tests/test_instalar_ambiente.py` travando qual
+arquivo cada modo usa, `dev=False` bate `template/requirements.txt`,
+`dev=True` bate `evals/requirements.txt`. Testado de ponta a ponta com
+PATH restrito simulando GitHub CLI ausente, respondendo a pergunta do
+modo dev com "s", `claude` encontrado, os dois `pip install` rodam
+contra os arquivos certos e terminam limpos.

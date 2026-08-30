@@ -81,6 +81,19 @@ repositorio pedir pra tocar este item, discovery de verdade, mesmo
 processo que abriu a Fase 6, causa raiz real por tras do pedido antes
 de desenhar solucao.
 
+### Adendo, 2026-08-30, achado concreto que este item resolveria
+
+`iniciar_gui.bat`, SPEC-066, ganhou fallback de download direto do
+GitHub CLI quando `winget` falta ou falha, URL fixa apontando pra
+`v2.98.0`, decisao consciente do dono do produto aceitando o custo de
+precisar bump manual dessa versao no `.bat` de tempos em tempos. Um
+painel de controle agentico, este item 1, resolveria essa classe de
+problema de raiz, um agente consultando a API de releases do GitHub na
+hora em vez de link fixo hardcoded num script estatico, mesmo raciocinio
+provavelmente vale pra outras versoes fixas que o instalador acumular
+com o tempo. Nao vira gatilho pra tocar este item agora, so registro do
+achado no lugar certo pra nao se perder.
+
 ## Item 2, agente de organizacao continua da squad instanciada, historico em camadas por dominio
 
 Capturado em 2026-08-23. Ideia crua do dono do repositorio, ainda

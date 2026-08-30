@@ -16,6 +16,12 @@ import instalar
 PORT = 8000
 WEB_DIR = pathlib.Path(__file__).parent / "installer-ui" / "dist" / "installer-ui" / "browser"
 
+# Python mais antigo do que isso quebra em import time em varios modulos
+# do proprio projeto, que usam "X | None" sem "from __future__ import
+# annotations". Nao e um numero arbitrario, e o piso real que o codigo
+# ja exige hoje.
+VERSAO_PYTHON_MINIMA = (3, 10)
+
 def obter_clientes(base_path, is_global, escolha):
     # escolha: "1" = copilot, "2" = claude, "3" = ambos. Golden path,
     # SPEC-060, mesma semantica do instalar.py e dos radios da UI.
@@ -50,11 +56,47 @@ def verificar_autenticacao_gh():
     except Exception:
         return False
 
+def verificar_versao_python():
+    return sys.version_info >= VERSAO_PYTHON_MINIMA
+
+def verificar_dependencias_projeto(caminho_requirements=None):
+    # Le template/requirements.txt de verdade em vez de manter uma lista
+    # de imports duplicada a mao no instalador. Antes existia so aqui e
+    # so cobria "yaml, pytest" hardcoded, que ficava defasado assim que
+    # o arquivo ganhasse uma dependencia nova. importlib.metadata sabe
+    # resolver nome de distribuicao (ex., pyyaml) sem precisar saber o
+    # nome do modulo importado (ex., yaml).
+    import importlib.metadata as metadata
+    import re
+
+    caminho = caminho_requirements or (pathlib.Path(__file__).parent / "template" / "requirements.txt")
+    if not caminho.exists():
+        return False
+    try:
+        linhas = caminho.read_text(encoding="utf-8").splitlines()
+    except Exception:
+        return False
+    for linha in linhas:
+        nome = linha.split("#", 1)[0].strip()
+        if not nome:
+            continue
+        nome = re.split(r"[<>=!~\[; ]", nome, maxsplit=1)[0].strip()
+        if not nome:
+            continue
+        try:
+            metadata.distribution(nome)
+        except Exception:
+            return False
+    return True
+
 def checar_ambiente():
     # SPEC-066. Leitura pura do estado do ambiente que a instalacao de
-    # squads depende, pip, GitHub CLI e autenticacao real do gh, sem
-    # instalar nem gravar nada. O card de ambiente da UI consulta essa
-    # rota assim que a instalacao termina, pra avisar o que ainda falta.
+    # squads depende, Python, pip, dependencias do projeto, GitHub CLI
+    # e autenticacao real do gh, sem instalar nem gravar nada. O card
+    # de ambiente da UI consulta essa rota assim que a instalacao
+    # termina, pra avisar o que ainda falta. iniciar_gui.bat chama
+    # "python instalar_gui.py --diagnostico", que usa esta mesma
+    # funcao, pra nao manter duas listas de checagem divergentes.
     pip_ok = False
     try:
         subprocess.run(
@@ -65,18 +107,67 @@ def checar_ambiente():
     except Exception:
         pip_ok = False
     return {
+        "python": verificar_versao_python(),
         "pip": pip_ok,
+        "dependencias": verificar_dependencias_projeto(),
         "gh": shutil.which("gh") is not None,
         "github_auth": verificar_autenticacao_gh(),
     }
 
-def instalar_requirements():
-    # Reusa evals/requirements.txt, a mesma fonte unica que ja cobre as
-    # dependencias de terceiros de todo o repositorio, incluindo
-    # template/. Sempre --user, mesmo default recomendado do golden
-    # path, nunca exige elevar o processo da GUI. Segue o contrato dos
-    # outros comandos de do_POST, print em sucesso, raise em falha.
-    requirements_path = pathlib.Path(__file__).parent / "evals" / "requirements.txt"
+def imprimir_diagnostico_ambiente():
+    # Usado por --diagnostico. Mesmo texto e mesma ordem que
+    # iniciar_gui.bat sempre mostrou, so que lendo de uma unica fonte
+    # de verdade, checar_ambiente(), em vez de reimplementar as 5
+    # checagens em batch. Devolve True só quando os 5 itens estao OK.
+    # Cor sempre envolvendo a linha inteira, nunca cortando "FALTA" do
+    # rotulo no meio, pra nao quebrar as strings-ancora que os testes
+    # em tests/test_instalar_ambiente.py procuram.
+    C = instalar.Colors
+    estado = checar_ambiente()
+    rotulos = [
+        ("python", "Python"),
+        ("pip", "pip"),
+        ("dependencias", "Dependencias do projeto"),
+        ("gh", "GitHub CLI"),
+        ("github_auth", "Autenticacao do GitHub"),
+    ]
+    print(f"{C.BOLD}{C.BLUE}Lendo as estrelas...{C.RESET} isso e o que encontrei agora neste computador,")
+    for chave, rotulo in rotulos:
+        ok = estado.get(chave)
+        marcador = "OK   " if ok else "FALTA"
+        glifo = "✓" if ok else "~"
+        cor = C.GREEN if ok else C.ORANGE
+        print(f"  {cor}{glifo} {marcador} {rotulo}{C.RESET}")
+    tudo_ok = all(estado.get(chave) for chave, _ in rotulos)
+    if tudo_ok:
+        print(f"{C.GREEN}{C.BOLD}Rota livre, o casco esta pronto para zarpar.{C.RESET}")
+    return tudo_ok
+
+def imprimir_banner_porto_seguro():
+    # Beat de chegada, chamado quando o servidor da GUI sobe de
+    # verdade. Traco fino "blueprint", nordico/nautico, ecoando a
+    # frase de venda do docs/index.html, sem exagerar no texto.
+    C = instalar.Colors
+    print(f"""{C.BLUE}
+                 |
+                /|\\
+               / | \\
+              /__|__\\
+      {C.RESET}{C.CYAN}~~~~~~~~~~~~~~~~~~~~{C.RESET}
+{C.GREEN}{C.BOLD}Porto seguro. Abrindo a interface visual...{C.RESET}
+""")
+
+def instalar_requirements(dev=False):
+    # template/requirements.txt e o que o usuario normal precisa pra
+    # USAR a squad instanciada. evals/requirements.txt e o harness de
+    # avaliacao end-to-end de quem desenvolve ou testa a propria
+    # Fabrica, testes de hardening, nao e coisa de usuario normal, so
+    # entra com dev=True. Sempre --user, mesmo default recomendado do
+    # golden path, nunca exige elevar o processo da GUI. Segue o
+    # contrato dos outros comandos de do_POST, print em sucesso, raise
+    # em falha.
+    nome_arquivo = "evals/requirements.txt" if dev else "template/requirements.txt"
+    requirements_path = pathlib.Path(__file__).parent / nome_arquivo
     if not requirements_path.exists():
         raise RuntimeError(f"Nao encontrei {requirements_path}")
     try:
@@ -296,6 +387,7 @@ def run(port=PORT):
         print(f"AVISO: O diretório frontend {WEB_DIR} não existe. Rode 'ng build' na pasta installer-ui.")
     
     with socketserver.TCPServer(("", port), GUIHandler) as httpd:
+        imprimir_banner_porto_seguro()
         print(f"Servidor GUI rodando em http://localhost:{port}")
         # Abre o navegador automaticamente
         webbrowser.open(f"http://localhost:{port}")
@@ -308,5 +400,11 @@ def run(port=PORT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=PORT)
+    parser.add_argument(
+        "--diagnostico", action="store_true",
+        help="So verifica o ambiente e sai, sem abrir a GUI. Usado pelo iniciar_gui.bat.",
+    )
     args = parser.parse_args()
+    if args.diagnostico:
+        sys.exit(0 if imprimir_diagnostico_ambiente() else 1)
     run(port=args.port)

@@ -324,6 +324,12 @@ class Colors:
     CYAN = '\033[96m'
     RESET = '\033[0m'
     BOLD = '\033[1m'
+    # Truecolor da marca, docs/assets/site.css, --blueprint e --accent.
+    # Usados pra dar identidade visual ao terminal do instalador, o
+    # mesmo azul e laranja do site, em vez de so vermelho/verde/amarelo
+    # genericos de sempre.
+    BLUE = '\033[38;2;27;58;92m'
+    ORANGE = '\033[38;2;176;98;31m'
 
 # Habilita cores no terminal do Windows
 if os.name == 'nt':

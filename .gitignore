@@ -2,6 +2,10 @@ evals/results/
 __pycache__/
 *.pyc
 
+# Cache de build do Angular, installer-ui/ e vic-pilot/. Regenerado a
+# cada "ng build"/"ng serve", nunca conteudo versionavel.
+.angular/
+
 # Artefatos temporarios de runtime da montagem de squad e do harness de evals.
 # Nascem na raiz durante a entrevista e a instanciacao, nunca sao versionados.
 squad_config.json
